@@ -1,0 +1,37 @@
+name: Decode Open Graph images
+on:
+  push:
+    paths:
+      - "**/og-image.png.b64"
+      - ".github/workflows/decode-og-images.yml"
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode PNG files and commit
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64
+          wrote = []
+          for p in Path(".").rglob("og-image.png.b64"):
+              out = p.with_name("og-image.png")
+              out.write_bytes(base64.b64decode(p.read_text()))
+              p.unlink()
+              wrote.append(str(out))
+              print("wrote", out)
+          if not wrote:
+              raise SystemExit("no og-image.png.b64 files found")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A pinecrest/og-image.png tamarack/og-image.png pinecrest/og-image.png.b64 tamarack/og-image.png.b64
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "Add decoded Open Graph PNG images"
+            git push
+          fi
