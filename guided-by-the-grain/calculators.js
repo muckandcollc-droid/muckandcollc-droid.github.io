@@ -9,8 +9,8 @@
  *    Leave a value as "" and its button shows the "Launching" notice.
  * ==================================================================== */
 var BOOK_LINKS = {
-  hardcover: "",            // e.g. "https://www.amazon.com/dp/XXXXXXXXXX"
-  paperback: "",            // e.g. "https://www.amazon.com/dp/XXXXXXXXXX"
+  hardcover: "https://www.amazon.com/dp/B0HVWZWNPQ",
+  paperback: "https://www.amazon.com/dp/B0HVXM4B15",
   googleBooks: "",          // optional Google Books preview URL
   hardcoverPrice: "$49.99",
   paperbackPrice: "$29.99",
