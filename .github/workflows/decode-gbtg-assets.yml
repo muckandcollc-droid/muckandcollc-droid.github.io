@@ -17,6 +17,16 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import base64
+          # Rejoin large base64 files pushed as <name>.b64.partNN chunks
+          groups = {}
+          for p in sorted(Path("guided-by-the-grain").rglob("*.b64.part*")):
+              base = p.name.split(".b64.part")[0] + ".b64"
+              groups.setdefault(p.with_name(base), []).append(p)
+          for out, ps in groups.items():
+              out.write_text("".join(p.read_text() for p in sorted(ps)))
+              for p in ps:
+                  p.unlink()
+              print("joined", out)
           for p in Path("guided-by-the-grain").rglob("*.b64"):
               out = p.with_name(p.name[:-4])
               out.write_bytes(base64.b64decode(p.read_text()))
