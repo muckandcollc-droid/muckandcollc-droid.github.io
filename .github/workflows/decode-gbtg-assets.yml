@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - "guided-by-the-grain/**/*.b64"
+      - "guided-by-the-grain/**/*.b64.part*"
       - ".github/workflows/decode-gbtg-assets.yml"
   workflow_dispatch:
 permissions:
