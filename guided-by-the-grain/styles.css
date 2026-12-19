@@ -332,3 +332,11 @@ p{margin:0 0 1em}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media (max-width:760px){.promo-grid{grid-template-columns:1fr;gap:28px}.promo-copy{text-align:left}}
 @media print{.promo-section{display:none!important}}
+
+/* Conversion upgrades: hero proof strip + calculator-to-book CTA */
+.proof-strip{margin:16px 0 0;font:700 .86rem/1.5 var(--sans);letter-spacing:.02em;color:var(--gold-2)}
+.proof-strip + .status{margin-top:6px}
+.calc-book-cta{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--rule-dark);font-size:.88rem;line-height:1.5;color:#D9CFC0;text-align:center}
+.calc-book-cta a{color:var(--gold-2);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.footer-links{flex-wrap:wrap;justify-content:flex-end}
+@media print{.calc-book-cta,.proof-strip{display:none!important}}
