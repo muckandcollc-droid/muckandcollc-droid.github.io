@@ -137,7 +137,7 @@ gtag('config', 'G-X2PEZX1Q7W');
   <div class="wrap promo-grid">
     <div class="promo-card">
       <div class="promo-frame">
-        <video id="gbtg-promo" playsinline preload="none" poster="assets/video/poster-720.jpg" width="720" height="1280" aria-label="Guided by the Grain promo video, 25 seconds">
+        <video id="gbtg-promo" playsinline webkit-playsinline preload="metadata" poster="assets/video/poster-720.jpg" width="720" height="1280" aria-label="Guided by the Grain promo video, 25 seconds">
           <source src="assets/video/gbtg-promo-v4-720.mp4" type="video/mp4">
         </video>
         <button type="button" class="promo-play" aria-controls="gbtg-promo"><span aria-hidden="true">&#9654;</span> Watch &middot; 0:25<span class="sr-only"> — play the Guided by the Grain promo video with sound</span></button>
@@ -363,14 +363,33 @@ gtag('config', 'G-X2PEZX1Q7W');
   var v = document.getElementById('gbtg-promo');
   var b = document.querySelector('#promo .promo-play');
   if (!v || !b) return;
-  b.addEventListener('click', function () {
+  function start() {
     v.controls = true;
     v.muted = false;
     var pr = v.play();
     if (pr && pr.catch) pr.catch(function () {});
     b.hidden = true;
-  });
+  }
+  b.addEventListener('click', start);
+  // Tapping the video itself (poster area) also starts playback.
+  v.addEventListener('click', function () { if (!b.hidden && v.paused) start(); });
   v.addEventListener('play', function () { b.hidden = true; v.controls = true; });
+  // If the MP4 fails to load, fall back to a direct link to the file.
+  v.addEventListener('error', showFallback, true);
+  var src = v.querySelector('source');
+  if (src) src.addEventListener('error', showFallback);
+  function showFallback() {
+    if (document.getElementById('gbtg-promo-fallback')) return;
+    b.hidden = true;
+    var p = document.createElement('p');
+    p.id = 'gbtg-promo-fallback';
+    p.className = 'promo-note';
+    var a = document.createElement('a');
+    a.href = (src && src.getAttribute('src')) || 'assets/video/gbtg-promo-v4-720.mp4';
+    a.textContent = 'Open the promo video (MP4, 25 seconds)';
+    p.appendChild(a);
+    v.parentElement.parentElement.appendChild(p);
+  }
 })();
 </script>
 </body>

@@ -205,8 +205,9 @@ if (typeof document !== "undefined") (function () {
       a.addEventListener("click", function () { activate(a.getAttribute("data-open-tool")); });
     });
     var h = (location.hash || "").slice(1);
-    activate($("#" + h + ".tool-panel") ? h : tabs[0].getAttribute("aria-controls"));
-    if ($("#" + h + ".tool-panel")) { var c = $("#calculators"); if (c) c.scrollIntoView(); }
+    var isTool = /^[A-Za-z][\w-]*$/.test(h) && !!$("#" + h + ".tool-panel");
+    activate(isTool ? h : tabs[0].getAttribute("aria-controls"));
+    if (isTool) { var c = $("#calculators"); if (c) c.scrollIntoView(); }
   }
 
   /* ---------- Print one tool ---------- */
