@@ -13,7 +13,7 @@ var BOOK_LINKS = {
   paperback: "https://www.amazon.com/dp/B0HVXM4B15",
   googleBooks: "",          // optional Google Books preview URL
   hardcoverPrice: "$49.99",
-  paperbackPrice: "$29.99",
+  paperbackPrice: "$24.99",
   hardcoverIsbn: "979-8-1515-0745-5",
   pendingLabel: "Launching on Amazon KDP — Hardcover ISBN 979-8-1515-0745-5"
 };
