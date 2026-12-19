@@ -133,6 +133,30 @@ gtag('config', 'G-X2PEZX1Q7W');
   </div>
 </section>
 
+<section class="section promo-section" id="promo" aria-labelledby="promo-title">
+  <div class="wrap promo-grid">
+    <div class="promo-card">
+      <div class="promo-frame">
+        <video id="gbtg-promo" playsinline preload="none" poster="assets/video/poster-720.jpg" width="720" height="1280" aria-label="Guided by the Grain promo video, 25 seconds">
+          <source src="assets/video/gbtg-promo-v4-720.mp4" type="video/mp4">
+        </video>
+        <button type="button" class="promo-play" aria-controls="gbtg-promo"><span aria-hidden="true">&#9654;</span> Watch &middot; 0:25<span class="sr-only"> — play the Guided by the Grain promo video with sound</span></button>
+      </div>
+      <noscript><p class="promo-note"><a href="assets/video/gbtg-promo-v4-720.mp4">Open the promo video (MP4, 25 seconds)</a></p></noscript>
+    </div>
+    <div class="promo-copy">
+      <p class="eyebrow">25-second studio promo</p>
+      <h2 id="promo-title">From raw timber to showroom</h2>
+      <p class="lede">See the studio behind <em>Guided by the Grain</em>: the wrapped truck and trailer, epoxy river tables, and the craft that turns slabs into finished pieces.</p>
+      <p class="promo-note">Plays with sound only when you press play &middot; 25 seconds</p>
+      <div class="cta-row">
+        <a class="btn btn-gold" data-book="hardcover" role="button"><span class="btn-label">Hardcover &middot; $49.99</span><span class="btn-sub">Launching on Amazon KDP</span></a>
+        <a class="btn btn-line btn-line-dark" data-book="paperback" role="button"><span class="btn-label">Paperback &middot; $29.99</span><span class="btn-sub">Launching on Amazon KDP</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="section tools-section" id="calculators">
   <div class="wrap">
     <div class="section-head">
@@ -334,5 +358,20 @@ gtag('config', 'G-X2PEZX1Q7W');
   </div>
 </footer>
 <script src="calculators.js" defer></script>
+<script>
+(function () {
+  var v = document.getElementById('gbtg-promo');
+  var b = document.querySelector('#promo .promo-play');
+  if (!v || !b) return;
+  b.addEventListener('click', function () {
+    v.controls = true;
+    v.muted = false;
+    var pr = v.play();
+    if (pr && pr.catch) pr.catch(function () {});
+    b.hidden = true;
+  });
+  v.addEventListener('play', function () { b.hidden = true; v.controls = true; });
+})();
+</script>
 </body>
 </html>
