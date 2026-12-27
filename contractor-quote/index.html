@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FieldQuote — Estimate &amp; Invoice PDF Maker for Solo Contractors</title>
+<meta name="description" content="Make clean estimate and invoice PDFs from your phone. Built for solo contractors and handymen. Free to use, or unlock Pro once for $19. No subscription, no account.">
+<link rel="canonical" href="https://muckandcollc-droid.github.io/contractor-quote/">
+<meta name="theme-color" content="#111827">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FieldQuote — Estimate &amp; Invoice PDFs for Solo Contractors">
+<meta property="og:description" content="Build estimates, turn them into invoices, and download clean PDFs from your truck. $19 once for Pro. No monthly fee.">
+<meta property="og:url" content="https://muckandcollc-droid.github.io/contractor-quote/">
+<meta property="og:site_name" content="FieldQuote">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23111827'/%3E%3Cpath d='M18 14h28v8H27v8h15v8H27v14h-9z' fill='%23D97706'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "FieldQuote",
+  "url": "https://muckandcollc-droid.github.io/contractor-quote/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web browser (iPhone, Android, desktop)",
+  "description": "Estimate and invoice PDF builder for solo contractors, handymen and trades. Works in the browser, saves on your device, no account needed.",
+  "offers": [
+    { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Pro (one-time)", "price": "19", "priceCurrency": "USD" }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#tool" aria-label="FieldQuote home"><span class="brand-mark">F</span> FieldQuote</a>
+    <nav class="tabs" aria-label="App sections">
+      <button type="button" class="tab active" data-view="builder" id="tab-builder">Builder</button>
+      <button type="button" class="tab" data-view="tracker" id="tab-tracker">Who Owes Me</button>
+    </nav>
+    <button type="button" class="btn btn-pro" id="btn-pro">Pro · $19</button>
+  </div>
+</header>
+
+<main>
+<section id="tool" class="wrap tool">
+  <div class="tool-head">
+    <h1>Estimates &amp; invoices, ready to send from your phone</h1>
+    <p class="lede">Fill it in, tap Download PDF, send it to your customer. No account. Your jobs stay on this device.</p>
+  </div>
+
+  <!-- ================= BUILDER ================= -->
+  <div id="view-builder" class="view">
+    <div class="docbar card">
+      <div class="seg" role="group" aria-label="Document type">
+        <button type="button" class="seg-btn active" data-type="estimate" id="type-estimate">Estimate</button>
+        <button type="button" class="seg-btn" data-type="invoice" id="type-invoice">Invoice</button>
+      </div>
+      <div class="docbar-meta">
+        <span class="doc-number" id="doc-number-label">EST-1001</span>
+        <span class="badge" id="doc-status-badge">Draft</span>
+        <span class="saved-note" id="saved-note">Not saved yet</span>
+      </div>
+      <div class="docbar-actions">
+        <button type="button" class="btn btn-ghost" id="btn-new">New</button>
+        <button type="button" class="btn btn-dark" id="btn-save">Save Job</button>
+        <button type="button" class="btn btn-ghost" id="btn-convert">Convert to Invoice</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="card" aria-labelledby="h-biz">
+        <h2 id="h-biz">Your Business</h2>
+        <div class="fields">
+          <label class="full">Business name<input id="biz-name" type="text" autocomplete="organization" placeholder="e.g. Miller Home Repair"></label>
+          <label>Phone<input id="biz-phone" type="tel" autocomplete="tel" placeholder="(555) 555-0100"></label>
+          <label>Email<input id="biz-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+          <label class="full">Address<input id="biz-address" type="text" autocomplete="street-address" placeholder="Street, City, State ZIP"></label>
+          <label class="full">License # <span class="opt">(optional)</span><input id="biz-license" type="text" placeholder="License number"></label>
+        </div>
+        <div class="pro-row">
+          <div class="pro-field">
+            <span class="lbl">Logo <span class="pro-tag">PRO</span></span>
+            <div class="logo-ctl">
+              <button type="button" class="btn btn-ghost" id="btn-logo">Upload Logo</button>
+              <img id="logo-preview" alt="Your logo" hidden>
+              <button type="button" class="link-btn" id="btn-logo-remove" hidden>Remove</button>
+              <input type="file" id="logo-input" accept="image/png,image/jpeg,image/webp" hidden>
+            </div>
+          </div>
+          <div class="pro-field">
+            <label class="lbl" for="brand-color">Brand color <span class="pro-tag">PRO</span></label>
+            <input type="color" id="brand-color" value="#D97706">
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-client">
+        <h2 id="h-client">Client &amp; Job</h2>
+        <div class="pro-row client-pro">
+          <button type="button" class="btn btn-ghost" id="btn-pick-client">Pick Saved Client <span class="pro-tag">PRO</span></button>
+          <button type="button" class="btn btn-ghost" id="btn-save-client">Save Client <span class="pro-tag">PRO</span></button>
+        </div>
+        <div class="fields">
+          <label class="full">Client name<input id="cl-name" type="text" autocomplete="off" placeholder="Customer name"></label>
+          <label>Phone<input id="cl-phone" type="tel" placeholder="(555) 555-0100"></label>
+          <label>Email<input id="cl-email" type="email" placeholder="customer@example.com"></label>
+          <label class="full">Job title<input id="job-title" type="text" placeholder="e.g. Kitchen faucet replacement"></label>
+          <label class="full">Job site address<input id="job-address" type="text" placeholder="Where the work is done"></label>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="h-doc">
+      <h2 id="h-doc">Document Details</h2>
+      <div class="fields fields-4">
+        <label>Number<input id="doc-number" type="text"></label>
+        <label>Date<input id="doc-date" type="date"></label>
+        <label><span id="due-label">Valid until</span><input id="doc-due" type="date"></label>
+        <label>Status
+          <select id="doc-status">
+            <option>Draft</option><option>Sent</option><option>Deposit Paid</option><option>Paid</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-items">
+      <div class="card-head">
+        <h2 id="h-items">Line Items</h2>
+        <button type="button" class="btn btn-ghost" id="btn-pricebook">+ Add from Price Book <span class="pro-tag">PRO</span></button>
+      </div>
+      <div id="items" class="items"></div>
+      <button type="button" class="btn btn-dark btn-block-sm" id="btn-add-item">+ Add Line Item</button>
+    </section>
+
+    <div class="grid-2">
+      <section class="card" aria-labelledby="h-terms">
+        <h2 id="h-terms">Pricing &amp; Terms</h2>
+        <div class="fields fields-3">
+          <label>Markup %<input id="markup" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
+          <label>Tax %<input id="tax" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
+          <label>Deposit %<input id="deposit" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0"></label>
+        </div>
+        <div class="fields">
+          <label class="full">Payment terms
+            <select id="terms">
+              <option>Due on Receipt</option>
+              <option>Net 15</option>
+              <option>Net 30</option>
+              <option>50% Deposit / 50% on Completion</option>
+              <option value="custom">Custom…</option>
+            </select>
+          </label>
+          <label class="full" id="terms-custom-wrap" hidden>Custom terms<input id="terms-custom" type="text" placeholder="e.g. Net 10, check or Zelle"></label>
+          <label class="full">Notes / Scope of work<textarea id="notes" rows="4" placeholder="Scope of work, exclusions, warranty, how to pay…"></textarea></label>
+        </div>
+      </section>
+
+      <section class="card totals" aria-labelledby="h-totals">
+        <h2 id="h-totals">Totals</h2>
+        <dl>
+          <div><dt>Subtotal</dt><dd id="t-subtotal">$0.00</dd></div>
+          <div id="row-markup"><dt>Markup <span id="t-markup-pct"></span></dt><dd id="t-markup">$0.00</dd></div>
+          <div id="row-tax"><dt>Tax <span id="t-tax-pct"></span></dt><dd id="t-tax">$0.00</dd></div>
+          <div class="grand"><dt>Total</dt><dd id="t-total">$0.00</dd></div>
+          <div><dt>Deposit Due <span id="t-deposit-pct"></span></dt><dd id="t-deposit">$0.00</dd></div>
+          <div class="balance"><dt>Balance Due</dt><dd id="t-balance">$0.00</dd></div>
+        </dl>
+        <p class="hint" id="balance-hint">Balance Due = Total minus the deposit.</p>
+        <div class="totals-actions">
+          <button type="button" class="btn btn-primary" id="btn-pdf">Download PDF</button>
+          <button type="button" class="btn btn-ghost" id="btn-print">Print / Save PDF</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================= TRACKER ================= -->
+  <div id="view-tracker" class="view" hidden>
+    <div class="summary">
+      <div class="sum-card"><span>Total Unpaid / Owed</span><strong id="s-owed">$0.00</strong></div>
+      <div class="sum-card sum-overdue"><span>Overdue</span><strong id="s-overdue">0 · $0.00</strong></div>
+      <div class="sum-card sum-paid"><span>Paid Total</span><strong id="s-paid">$0.00</strong></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Saved Jobs <span class="count" id="jobs-count"></span></h2>
+        <div class="backup">
+          <button type="button" class="btn btn-ghost" id="btn-export">Export Backup <span class="pro-tag">PRO</span></button>
+          <button type="button" class="btn btn-ghost" id="btn-import">Import Backup <span class="pro-tag">PRO</span></button>
+          <input type="file" id="import-input" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <p class="hint" id="free-limit-note"></p>
+      <div id="jobs-list" class="jobs"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LANDING ================= -->
+<section class="landing" id="about">
+  <div class="wrap">
+    <h2>Clean paperwork without a monthly bill</h2>
+    <p>Most estimate and invoice apps charge every month. Joist and Invoice2go run about $15–$25 a month, and bigger field-service platforms like Jobber and Housecall Pro start around $79 a month. If all you need is a clean estimate or invoice PDF to hand or text to a customer, that's a lot to pay for.</p>
+    <p>FieldQuote runs in your phone's browser. Fill in the job, add your line items, and download a sharp PDF. Turn an accepted estimate into an invoice with one tap, and check the Who Owes Me list to see who still hasn't paid.</p>
+
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <p class="price">$0</p>
+        <ul>
+          <li>Full estimate &amp; invoice builder with live totals</li>
+          <li>PDF download and print</li>
+          <li>Estimate → invoice conversion</li>
+          <li>Who Owes Me tracker, up to 3 saved jobs</li>
+          <li>Small "Made with FieldQuote" line at the bottom of the PDF</li>
+        </ul>
+        <a class="btn btn-dark" href="#tool">Start an estimate</a>
+      </div>
+      <div class="plan plan-pro">
+        <h3>Pro <span class="pro-tag">ONE-TIME</span></h3>
+        <p class="price">$19 <small>once, no subscription</small></p>
+        <ul>
+          <li>Everything in Free</li>
+          <li>Your logo and brand color on every PDF</li>
+          <li>No FieldQuote footer</li>
+          <li>Saved clients, one tap to fill</li>
+          <li>Price book of your common services and materials</li>
+          <li>Unlimited saved jobs</li>
+          <li>JSON backup export &amp; import</li>
+        </ul>
+        <button type="button" class="btn btn-primary" id="btn-pro-landing">Get Pro · $19 once</button>
+      </div>
+    </div>
+
+    <h2>Questions</h2>
+    <div class="faq">
+      <details><summary>Does it work on iPhone and Android?</summary><p>Yes. It runs in Safari on iPhone and Chrome on Android, and on a desktop browser. Download PDF saves a real PDF file; Print / Save PDF is there as a backup.</p></details>
+      <details><summary>Does it work without signal?</summary><p>Once the page has loaded, the builder and calculations work offline. The PDF download uses a small library that your browser usually keeps cached after the first visit; if it isn't available, use Print / Save PDF.</p></details>
+      <details><summary>Where is my data stored?</summary><p>On your device, in this browser's storage. Nothing is sent to a server. Clearing browser data removes it, so Pro users can export a JSON backup.</p></details>
+      <details><summary>Do I need an account?</summary><p>No. Open the page and start typing.</p></details>
+      <details><summary>Is Pro a subscription?</summary><p>No. Pro is $19 one time. After purchase you unlock it with the link or unlock code you receive.</p></details>
+    </div>
+    <p class="fine">FieldQuote is a paperwork tool. Check your totals and tax before sending.</p>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer"><div class="wrap">FieldQuote · Estimates and invoices for solo contractors</div></footer>
+
+<div class="actionbar" id="actionbar">
+  <button type="button" class="btn btn-dark" id="ab-save">Save</button>
+  <button type="button" class="btn btn-ghost" id="ab-print">Print</button>
+  <button type="button" class="btn btn-primary" id="ab-pdf">Download PDF</button>
+</div>
+
+<!-- ================= MODALS ================= -->
+<div class="modal" id="pro-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pro-title">
+  <div class="modal-box">
+    <button type="button" class="modal-x" data-close aria-label="Close">×</button>
+    <h2 id="pro-title">FieldQuote Pro — $19 once</h2>
+    <p id="pro-reason" class="pro-reason" hidden></p>
+    <ul class="pro-list">
+      <li>Your logo and brand color on PDFs</li>
+      <li>No FieldQuote footer on PDFs</li>
+      <li>Saved clients and price book</li>
+      <li>Unlimited saved jobs + JSON backup</li>
+    </ul>
+    <p class="fine">One-time payment. No subscription.</p>
+    <a class="btn btn-primary btn-block" id="pro-buy" href="#" target="_blank" rel="noopener">Unlock Pro · $19 once</a>
+    <p class="notice" id="pro-checkout-note" hidden>Checkout coming online — enter your unlock code below.</p>
+    <div class="unlock">
+      <label for="unlock-code">Already purchased? Enter unlock code</label>
+      <div class="unlock-row">
+        <input id="unlock-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Unlock code">
+        <button type="button" class="btn btn-dark" id="btn-unlock">Unlock</button>
+      </div>
+      <p class="unlock-msg" id="unlock-msg" role="status"></p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="list-modal" hidden role="dialog" aria-modal="true" aria-labelledby="list-title">
+  <div class="modal-box">
+    <button type="button" class="modal-x" data-close aria-label="Close">×</button>
+    <h2 id="list-title">Saved Clients</h2>
+    <div id="list-body"></div>
+    <form id="pb-form" class="fields fields-pb" hidden>
+      <label>Category<select id="pb-cat"><option>Labor</option><option>Materials</option><option>Flat Rate</option></select></label>
+      <label class="grow">Description<input id="pb-desc" type="text" placeholder="e.g. Service call"></label>
+      <label>Price<input id="pb-price" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+      <button type="submit" class="btn btn-dark">Add to Price Book</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<!-- Print / Save PDF template -->
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
