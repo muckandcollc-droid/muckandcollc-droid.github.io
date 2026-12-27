@@ -15,7 +15,7 @@ window.FIELDQUOTE_CONFIG = {
         Buyers who land back on the app with that link are unlocked automatically.
      While the placeholder is still here, the Pro modal shows
      "Checkout coming online — enter your unlock code below" instead of a buy button. */
-  STRIPE_PAYMENT_LINK: 'https://buy.stripe.com/REPLACE_WITH_LIVE_PAYMENT_LINK',
+  STRIPE_PAYMENT_LINK: 'https://buy.stripe.com/aFafZh5wo3ew1jw4XVcfK00',
 
   /* Unlock codes are stored as SHA-256 hashes so the plain codes are not in the page source.
      To add a code: run  node -e "console.log(require('crypto').createHash('sha256').update('YOUR-CODE').digest('hex'))"
