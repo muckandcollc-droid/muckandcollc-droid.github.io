@@ -145,6 +145,7 @@
     state.pro = !!on;
     if (on) localStorage.setItem(PRO_KEY, '1');
     updateProButton();
+    if (isPro()) scheduleReviewPrompt(3500);
   }
 
   function updateProButton() {
@@ -899,6 +900,7 @@
     updateProButton();
     if (!had) $('saved-note').textContent = 'Sample loaded';
     handleUrlUnlock();
+    scheduleReviewPrompt(4000);
     window.CleanCV = {
       state: state,
       isPro: isPro,
@@ -920,4 +922,54 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  /* ---------------- Review prompt (Pro only) ----------------
+     Small, dismissible "Enjoying it? Leave a review" card. Shown a few seconds after Pro is
+     unlocked (code entry or ?unlock= redirect) and on later visits while Pro is active.
+     The link comes from REVIEW_URL in config.js. Stores only one boolean dismiss/clicked flag. */
+  var REVIEW_DONE_KEY = 'cleancv_review_prompt_done';
+  var reviewTimer = null;
+  function reviewDone() { try { return localStorage.getItem(REVIEW_DONE_KEY) === '1'; } catch (e) { return false; } }
+  function markReviewDone() { try { localStorage.setItem(REVIEW_DONE_KEY, '1'); } catch (e) {} }
+  function hideReviewPrompt() { var el = document.getElementById('review-prompt'); if (el && el.parentNode) el.parentNode.removeChild(el); }
+  function showReviewPrompt() {
+    var url = String(CFG.REVIEW_URL || '').trim();
+    if (!url || !(isPro()) || reviewDone() || document.getElementById('review-prompt')) return;
+    if (!document.getElementById('review-prompt-style')) {
+      var st = document.createElement('style');
+      st.id = 'review-prompt-style';
+      st.textContent = '#review-prompt{position:fixed;right:14px;bottom:18px;z-index:35;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 28px);padding:10px 10px 10px 14px;background:var(--card, #fffdf8);color:var(--ink, #1b2421);border:1px solid var(--line, #e2d9cb);border-left:4px solid var(--green-2, #2f6b5a);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.16);font:inherit;font-size:.92rem}' +
+        '#review-prompt span{font-weight:600}' +
+        '#review-prompt .rp-link{display:inline-block;padding:7px 12px;border-radius:8px;background:var(--green-2, #2f6b5a);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}' +
+        '#review-prompt .rp-close{background:none;border:0;color:inherit;font-size:1.3rem;line-height:1;padding:4px 6px;cursor:pointer;opacity:.7}' +
+        '' +
+        '@media print{#review-prompt{display:none!important}}';
+      document.head.appendChild(st);
+    }
+    var box = document.createElement('div');
+    box.id = 'review-prompt';
+    box.className = 'review-prompt';
+    box.setAttribute('role', 'status');
+    var txt = document.createElement('span');
+    txt.textContent = 'Enjoying it? Leave a review';
+    var link = document.createElement('a');
+    link.className = 'rp-link';
+    link.href = url;
+    link.textContent = 'Leave a review';
+    if (/^https?:/i.test(url)) { link.target = '_blank'; link.rel = 'noopener'; }
+    link.addEventListener('click', function () { markReviewDone(); setTimeout(hideReviewPrompt, 300); });
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'rp-close';
+    close.setAttribute('aria-label', 'Dismiss review prompt');
+    close.innerHTML = '&times;';
+    close.addEventListener('click', function () { markReviewDone(); hideReviewPrompt(); });
+    box.appendChild(txt); box.appendChild(link); box.appendChild(close);
+    document.body.appendChild(box);
+  }
+  function scheduleReviewPrompt(delay) {
+    if (!String(CFG.REVIEW_URL || '').trim() || !(isPro()) || reviewDone()) return;
+    clearTimeout(reviewTimer);
+    reviewTimer = setTimeout(showReviewPrompt, delay || 3500);
+  }
 })();
