@@ -558,6 +558,28 @@
     renderPreview();
   }
 
+  var purchaseTracked = false;
+  function trackCheckout() {
+    try {
+      if (typeof gtag === 'function') {
+        gtag('event', 'begin_checkout', { currency: 'USD', value: 9, items: [{ item_id: 'cleancv_pro', item_name: 'CleanCV Pro' }] });
+      }
+    } catch (e) { /* Analytics must not interrupt checkout. */ }
+  }
+  function trackPurchase() {
+    try {
+      var key = 'cleancv.purchaseTracked';
+      var seen = purchaseTracked;
+      try { seen = seen || sessionStorage.getItem(key) === '1'; } catch (e) {}
+      if (seen) return;
+      if (typeof gtag === 'function') {
+        gtag('event', 'purchase', { currency: 'USD', value: 9, transaction_id: 'cleancv_' + Date.now(), items: [{ item_id: 'cleancv_pro', item_name: 'CleanCV Pro' }] });
+        purchaseTracked = true;
+        try { sessionStorage.setItem(key, '1'); } catch (e) {}
+      }
+    } catch (e) { /* Analytics must not interrupt unlocking. */ }
+  }
+
   function openPro(reason) {
     $('pro-reason').textContent = reason || 'Unlock all 5 ATS templates, clean PDF and Word exports, the cover letter PDF, and unlimited saved versions. No subscription.';
     $('unlock-msg').textContent = '';
@@ -600,6 +622,7 @@
       var qs = params.toString();
       history.replaceState({}, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
       $('saved-note').textContent = 'Pro unlocked';
+      trackPurchase();
     }
   }
 
@@ -746,6 +769,8 @@
     $('tab-cover').addEventListener('click', function () { setDoc('cover'); });
     $('btn-pro').addEventListener('click', function () { openPro(); });
     $('pro-close').addEventListener('click', closePro);
+    $('stripe-link').addEventListener('click', trackCheckout);
+    $('stripe-link').addEventListener('auxclick', function (ev) { if (ev.button === 1) trackCheckout(); });
     $('pro-modal').addEventListener('click', function (ev) { if (ev.target === $('pro-modal')) closePro(); });
     $('unlock-form').addEventListener('submit', async function (ev) {
       ev.preventDefault();

@@ -301,19 +301,51 @@
   }
   function requirePro(reason) { if (state.pro) return true; openPro(reason); return false; }
 
+  var purchaseTracked = false;
+  function trackCheckout() {
+    try {
+      if (typeof gtag === 'function') {
+        gtag('event', 'begin_checkout', { currency: 'USD', value: 19, items: [{ item_id: 'fieldquote_pro', item_name: 'FieldQuote Pro' }] });
+      }
+    } catch (e) { /* Analytics must not interrupt checkout. */ }
+  }
+  function trackPurchase() {
+    try {
+      var key = 'fieldquote.purchaseTracked';
+      var seen = purchaseTracked;
+      try { seen = seen || sessionStorage.getItem(key) === '1'; } catch (e) {}
+      if (seen) return;
+      if (typeof gtag === 'function') {
+        gtag('event', 'purchase', { currency: 'USD', value: 19, transaction_id: 'fieldquote_' + Date.now(), items: [{ item_id: 'fieldquote_pro', item_name: 'FieldQuote Pro' }] });
+        purchaseTracked = true;
+        try { sessionStorage.setItem(key, '1'); } catch (e) {}
+      }
+    } catch (e) { /* Analytics must not interrupt unlocking. */ }
+  }
+
   function stripeReady() {
     var u = CFG.STRIPE_PAYMENT_LINK || '';
     return /^https:\/\//.test(u) && u.indexOf('REPLACE_WITH') === -1;
+  }
+  function syncCheckout() {
+    var ready = stripeReady();
+    var note = $('pro-checkout-note');
+    $('pro-buy').hidden = !ready;
+    note.hidden = ready;
+    if (ready) {
+      $('pro-buy').href = CFG.STRIPE_PAYMENT_LINK;
+      note.textContent = '';
+    } else {
+      note.textContent = 'Checkout coming online — enter your unlock code below.';
+    }
+    return ready;
   }
   function openModal(id) { $(id).hidden = false; document.body.style.overflow = 'hidden'; }
   function closeModals() { $('pro-modal').hidden = true; $('list-modal').hidden = true; document.body.style.overflow = ''; }
   function openPro(reason) {
     if (state.pro) { toast('Pro is unlocked on this device.'); return; }
     var r = $('pro-reason'); r.hidden = !reason; r.textContent = reason || '';
-    var ready = stripeReady();
-    $('pro-buy').hidden = !ready;
-    $('pro-checkout-note').hidden = ready;
-    if (ready) $('pro-buy').href = CFG.STRIPE_PAYMENT_LINK;
+    var ready = syncCheckout();
     $('unlock-msg').textContent = ''; $('unlock-msg').className = 'unlock-msg';
     openModal('pro-modal');
   }
@@ -341,7 +373,7 @@
     var code = params.get('unlock');
     if (!code) return;
     tryUnlock(code).then(function (ok) {
-      if (ok) toast('Pro unlocked. Thanks for your purchase!');
+      if (ok) { toast('Pro unlocked. Thanks for your purchase!'); trackPurchase(); }
       params.delete('unlock');
       var q = params.toString();
       history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
@@ -777,6 +809,8 @@
         else { msg.textContent = 'That code did not work. Check it and try again.'; msg.className = 'unlock-msg err'; }
       }).catch(function () { msg.textContent = 'Unlock needs a secure (https) connection.'; msg.className = 'unlock-msg err'; });
     }
+    $('pro-buy').addEventListener('click', function () { if (stripeReady()) trackCheckout(); });
+    $('pro-buy').addEventListener('auxclick', function (ev) { if (ev.button === 1 && stripeReady()) trackCheckout(); });
     $('btn-unlock').addEventListener('click', submitCode);
     $('unlock-code').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submitCode(); } });
   }
@@ -788,6 +822,7 @@
     if (!doc.client) doc.client = { name: '', phone: '', email: '' };
     document.body.classList.toggle('is-pro', !!state.pro);
     $('btn-pro').textContent = state.pro ? 'Pro ✓' : 'Pro · ' + (CFG.PRICE_DISPLAY || '$19');
+    syncCheckout();
     bind();
     fillBusiness();
     renderDoc();
