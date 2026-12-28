@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Envelope Studio — Pre-Built Payment &amp; Bill-Pay Cash Envelope Planner ($12 Once)</title>
+<meta name="description" content="Enter your paycheck and Envelope Studio splits it into pre-built payment envelopes for every bill, cash category, and sinking fund. Track due dates, print labeled cash envelopes and a bill-pay checklist. Free to try. Pro is $12 once — no subscription. Your budget stays in your browser.">
+<link rel="canonical" href="https://muckandcollc-droid.github.io/envelope-studio/">
+<meta name="theme-color" content="#1c3d36">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Envelope Studio — Pre-Built Payment &amp; Bill-Pay Envelopes · $12 Once">
+<meta property="og:description" content="Split each paycheck into pre-built bill-payment envelopes, track due dates and sinking funds, and print labeled cash envelopes plus a bill-pay checklist. No subscription.">
+<meta property="og:url" content="https://muckandcollc-droid.github.io/envelope-studio/">
+<meta property="og:site_name" content="Envelope Studio">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231c3d36'/%3E%3Cpath d='M12 22h40v28H12z' fill='%23f4efe6'/%3E%3Cpath d='M12 22l20 14 20-14' fill='none' stroke='%231c3d36' stroke-width='4'/%3E%3C/svg%3E">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X2PEZX1Q7W"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-X2PEZX1Q7W');
+</script>
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Envelope Studio",
+  "url": "https://muckandcollc-droid.github.io/envelope-studio/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Web browser",
+  "description": "Pre-built payment and bill-pay cash envelope planner. Splits each paycheck into bill envelopes, cash categories, and sinking funds, tracks due dates, and prints labeled envelopes and a bill-pay checklist. Pro is a one-time $12 unlock.",
+  "offers": [
+    { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Envelope Studio Pro (one-time)", "price": "12", "priceCurrency": "USD" }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#tool"><span class="brand-mark">E</span> Envelope Studio</a>
+    <div class="top-actions">
+      <button type="button" class="btn btn-help" id="btn-help" aria-haspopup="dialog" aria-controls="help-panel" aria-expanded="false"><span aria-hidden="true">?</span> Need help?</button>
+      <button type="button" class="btn btn-pro" id="btn-pro">Pro · $12</button>
+    </div>
+  </div>
+</header>
+
+<div class="price-banner">
+  <div class="wrap">Free: plan up to 12 envelopes and print with a small footer · Pro is <strong>$12 once</strong> for unlimited envelopes, clean printable envelopes, bill-pay checklist PDF, cash breakdown, and saved pay periods. No subscription.</div>
+</div>
+
+<main id="tool" class="wrap">
+  <section class="hero">
+    <h1>Pre-built payment envelopes for every paycheck</h1>
+    <p>Type in your take-home pay. Envelope Studio sets aside the right share of each bill before it's due, funds your sinking funds, and shows exactly what to stuff or pay. Nothing leaves this browser.</p>
+    <p class="sample-note" id="sample-note">Showing a sample January paycheck. Change any number to make it yours.</p>
+  </section>
+
+  <section class="summary" id="summary" aria-live="polite"></section>
+
+  <div class="layout">
+    <section class="panel" aria-labelledby="pay-h">
+      <h2 id="pay-h">1 · Your paycheck</h2>
+      <div class="grid-2">
+        <label>Take-home pay this check
+          <input id="pay-amount" type="number" inputmode="decimal" min="0" step="0.01">
+        </label>
+        <label>Pay schedule
+          <select id="pay-freq">
+            <option value="weekly">Weekly</option>
+            <option value="biweekly">Every 2 weeks</option>
+            <option value="semimonthly">Twice a month</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </label>
+        <label>Payday
+          <input id="pay-date" type="date">
+        </label>
+        <label>Label (optional)
+          <input id="pay-label" type="text" maxlength="40" placeholder="e.g. January paycheck 1">
+        </label>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="btn btn-ghost btn-small" id="btn-sample">Reload sample</button>
+        <button type="button" class="btn btn-ghost btn-small" id="btn-clear">Start blank</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="env-h">
+      <div class="panel-head">
+        <h2 id="env-h">2 · Bills, cash &amp; sinking funds</h2>
+        <span class="count" id="env-count"></span>
+      </div>
+      <div id="env-list" class="env-list"></div>
+      <div class="row-actions">
+        <button type="button" class="btn btn-small" id="btn-add-bill">+ Bill</button>
+        <button type="button" class="btn btn-small" id="btn-add-cash">+ Cash category</button>
+        <button type="button" class="btn btn-small" id="btn-add-sinking">+ Sinking fund</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="split-h">
+    <div class="panel-head">
+      <h2 id="split-h">3 · This paycheck, split into envelopes</h2>
+    </div>
+    <div id="split" class="split"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="print-h">
+    <h2 id="print-h">4 · Print or save as PDF</h2>
+    <p class="muted">Envelopes print 3 per Letter page with cut-and-fold guides, sized for a standard #10 envelope when folded. Use your browser's print dialog and choose "Save as PDF" if you want a file.</p>
+    <div class="row-actions">
+      <button type="button" class="btn" id="btn-print-env">Print labeled envelopes</button>
+      <button type="button" class="btn" id="btn-print-check">Print bill-pay checklist</button>
+      <button type="button" class="btn btn-ghost" id="btn-pdf-env">Download envelopes PDF</button>
+      <button type="button" class="btn btn-ghost" id="btn-pdf-check">Download checklist PDF</button>
+    </div>
+    <div class="row-actions pro-tools">
+      <button type="button" class="btn btn-ghost btn-small" id="btn-save-period">Save this pay period</button>
+      <button type="button" class="btn btn-ghost btn-small" id="btn-backup">Download backup (JSON)</button>
+      <label class="btn btn-ghost btn-small file-btn">Restore backup<input type="file" id="restore-file" accept="application/json,.json" hidden></label>
+    </div>
+    <div id="saved-periods" class="saved-periods"></div>
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Why pre-built payment envelopes?</h2>
+    <p>A monthly bill that lands between paychecks is easy to underfund. Envelope Studio divides each bill across the paychecks that arrive before its due date, so the money is already sitting in that bill's envelope when it's time to pay. Sinking funds work the same way for yearly costs like car registration, insurance renewals, or holidays.</p>
+    <p class="muted">Envelope Studio is a planning tool, not financial advice. Your numbers stay in this browser's storage on this device.</p>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="wrap">Built by Muck &amp; Co LLC (Michigan) · No subscriptions, ever · <a href="mailto:muckandcollc@gmail.com?subject=Envelope%20Studio%20help">muckandcollc@gmail.com</a> · <a href="https://muckandcollc-droid.github.io/tools/">More tools</a></div></footer>
+
+<div id="print-root" aria-hidden="true"></div>
+
+<div class="modal-backdrop hidden" id="pro-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pro-title">
+    <button type="button" class="modal-close" id="pro-close" aria-label="Close">×</button>
+    <h2 id="pro-title">Envelope Studio Pro · $12 once</h2>
+    <p id="pro-reason" class="muted"></p>
+    <ul class="pro-list">
+      <li>Unlimited envelopes, bills, and sinking funds</li>
+      <li>Clean printable labeled envelopes with no footer</li>
+      <li>Bill-pay checklist PDF sorted by due date</li>
+      <li>Cash breakdown: which bills to pull for each envelope</li>
+      <li>Save multiple pay periods and back up your plan</li>
+    </ul>
+    <a class="btn btn-pro btn-block" id="stripe-link" href="https://buy.stripe.com/6oUaEX5wocP6bYa61ZcfK02" rel="noopener">Unlock Pro for $12</a>
+    <p class="checkout-trust">Sold by Muck &amp; Co LLC (Michigan). Payment is handled on Stripe's secure checkout page; we never see your card details. After you pay, Stripe sends you right back here and Pro unlocks automatically in this browser. You can also enter your unlock code below. One-time payment, no subscription.</p>
+    <form id="unlock-form" class="unlock-form">
+      <label>Already paid? Enter your unlock code
+        <input id="unlock-code" autocomplete="off" autocapitalize="characters" placeholder="Unlock code">
+      </label>
+      <button type="submit" class="btn">Unlock</button>
+    </form>
+    <p class="unlock-msg" id="unlock-msg" role="status"></p>
+    <p class="help-foot">Need help? Email <a href="mailto:muckandcollc@gmail.com?subject=Envelope%20Studio%20help">muckandcollc@gmail.com</a></p>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="help-panel" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <button type="button" class="modal-close" id="help-close" aria-label="Close">×</button>
+    <h2 id="help-title">Need help?</h2>
+    <h3>Quick guide</h3>
+    <ol class="guide">
+      <li><strong>Your paycheck:</strong> enter take-home pay, how often you're paid, and the payday.</li>
+      <li><strong>Bills &amp; funds:</strong> add each bill with its monthly amount and due day. Pick <em>Split before due date</em> to pre-build the payment across paychecks, or <em>Full amount</em> to fund it all from this check.</li>
+      <li><strong>Sinking funds:</strong> enter the goal, what you've saved, and the target date. The app works out the set-aside per paycheck.</li>
+      <li><strong>Print:</strong> print labeled envelopes and the bill-pay checklist, or save them as PDFs.</li>
+    </ol>
+    <h3>Pro unlock help</h3>
+    <ul class="guide">
+      <li><strong>After paying:</strong> Stripe redirects you back here and Pro unlocks automatically.</li>
+      <li><strong>Manual unlock:</strong> tap <em>Pro · $12</em>, type your unlock code into "Already paid? Enter your unlock code", and tap <em>Unlock</em>.</li>
+      <li><strong>Saved on this device:</strong> your plan and Pro unlock stay in this browser. On another device or browser, enter the unlock code again.</li>
+    </ul>
+    <h3>Want personal help?</h3>
+    <p class="muted">Email Muck &amp; Co and a real person will get back to you.</p>
+    <a class="btn btn-block" href="mailto:muckandcollc@gmail.com?subject=Envelope%20Studio%20help">Email support (muckandcollc@gmail.com)</a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
