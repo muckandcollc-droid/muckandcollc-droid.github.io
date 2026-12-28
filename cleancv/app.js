@@ -387,11 +387,18 @@
     }).join('');
   }
 
+  function notifyAssist() {
+    if (typeof window.CleanCVOnResumeChange === 'function') {
+      try { window.CleanCVOnResumeChange(); } catch (e) {}
+    }
+  }
+
   function changed() {
     renderPreview();
     runChecker();
     saveStore();
     $('saved-note').textContent = 'Saved on this device';
+    notifyAssist();
   }
 
   function bindBasics() {
@@ -421,6 +428,7 @@
       state.jd = $('jd').value;
       runChecker();
       saveStore();
+      notifyAssist();
     });
   }
 
@@ -696,6 +704,7 @@
       fillForm();
       changed();
       $('saved-note').textContent = 'Sample loaded';
+      notifyAssist();
     });
     $('btn-cover-sample').addEventListener('click', function () {
       state.draft.cover = sampleCover();
@@ -871,7 +880,16 @@
       resumePlainText: resumePlainText,
       runChecker: runChecker,
       wordDocument: wordDocument,
-      tryUnlock: tryUnlock
+      tryUnlock: tryUnlock,
+      refresh: function () {
+        fillForm();
+        renderPreview();
+        runChecker();
+        saveStore();
+        $('saved-note').textContent = 'Saved on this device';
+        notifyAssist();
+      },
+      openPro: openPro
     };
   }
 

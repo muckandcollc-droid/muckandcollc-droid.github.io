@@ -53,6 +53,7 @@
       <button type="button" class="tab active" id="tab-resume" data-doc="resume" role="tab" aria-selected="true">Resume</button>
       <button type="button" class="tab" id="tab-cover" data-doc="cover" role="tab" aria-selected="false">Cover Letter</button>
     </div>
+    <button type="button" class="btn btn-help" id="btn-help" aria-haspopup="dialog" aria-controls="assist-panel" aria-expanded="false"><span aria-hidden="true">?</span> Need Help?</button>
     <button type="button" class="btn btn-pro" id="btn-pro">Pro · $9</button>
   </div>
 </header>
@@ -94,11 +95,18 @@
         <label>Location<input id="f-location"></label>
         <label>LinkedIn / portfolio URL<input id="f-url"></label>
       </div>
-      <label>Professional summary<textarea id="f-summary" rows="4"></textarea></label>
+      <div class="field-head">
+        <label for="f-summary">Professional summary</label>
+        <button type="button" class="help-link" data-assist-open="write" data-assist-focus="summary">Need a starter summary?</button>
+      </div>
+      <label class="field-bare"><span class="sr-only">Professional summary</span><textarea id="f-summary" rows="4"></textarea></label>
 
       <div class="section-head">
         <h3>Work experience</h3>
-        <button type="button" class="btn btn-small" id="btn-add-role">Add role</button>
+        <span class="section-head-actions">
+          <button type="button" class="help-link" data-assist-open="write" data-assist-focus="bullets">Bullet ideas</button>
+          <button type="button" class="btn btn-small" id="btn-add-role">Add role</button>
+        </span>
       </div>
       <div id="roles"></div>
 
@@ -206,6 +214,101 @@
 
 <div id="print-root" aria-hidden="true"></div>
 
+<div class="assist-backdrop hidden" id="assist-backdrop" hidden></div>
+<aside class="assist-panel hidden" id="assist-panel" role="dialog" aria-modal="true" aria-labelledby="assist-title" hidden>
+  <div class="assist-head">
+    <div>
+      <h2 id="assist-title">CleanCV Assistant</h2>
+      <p class="assist-sub">Private help that runs in your browser. Nothing is uploaded.</p>
+    </div>
+    <button type="button" class="assist-close" id="assist-close" aria-label="Close assistant">×</button>
+  </div>
+  <div class="assist-tabs" role="tablist" aria-label="Assistant sections">
+    <button type="button" class="assist-tab active" id="assist-tab-check" role="tab" aria-selected="true" aria-controls="assist-pane-check" data-assist-tab="check">Smart Checkup</button>
+    <button type="button" class="assist-tab" id="assist-tab-write" role="tab" aria-selected="false" aria-controls="assist-pane-write" data-assist-tab="write" tabindex="-1">Writing Helper</button>
+    <button type="button" class="assist-tab" id="assist-tab-guide" role="tab" aria-selected="false" aria-controls="assist-pane-guide" data-assist-tab="guide" tabindex="-1">Guide &amp; Support</button>
+  </div>
+  <div class="assist-body">
+    <section class="assist-pane" id="assist-pane-check" role="tabpanel" aria-labelledby="assist-tab-check" tabindex="0">
+      <div class="assist-score" id="assist-score" aria-live="polite"></div>
+      <ul class="check-list" id="assist-checks"></ul>
+      <p class="assist-note">The checkup updates as you type. It is a guide, not a guarantee — tailor every line to the job you want.</p>
+    </section>
+
+    <section class="assist-pane hidden" id="assist-pane-write" role="tabpanel" aria-labelledby="assist-tab-write" tabindex="0" hidden>
+      <label class="assist-track-label" for="assist-track">Choose your field
+        <select id="assist-track"></select>
+      </label>
+
+      <h3 class="assist-h">Professional summary starters</h3>
+      <p class="assist-note">Pick one, then edit the bracketed parts so it matches your real experience.</p>
+      <div id="assist-summaries"></div>
+      <p class="assist-status" id="assist-summary-status" role="status"></p>
+
+      <h3 class="assist-h">Impact bullet starters</h3>
+      <p class="assist-note">Formula: <strong>Action verb + task + measurable result</strong>. Replace the brackets with your own numbers.</p>
+      <label class="assist-track-label" for="assist-role">Add bullets to
+        <select id="assist-role"></select>
+      </label>
+      <div id="assist-bullets"></div>
+      <p class="assist-status" id="assist-bullet-status" role="status"></p>
+
+      <h3 class="assist-h">Action verbs</h3>
+      <p class="assist-note">Tap a verb to copy it, then start a bullet with it.</p>
+      <div id="assist-verbs"></div>
+      <p class="assist-status" id="assist-verb-status" role="status"></p>
+    </section>
+
+    <section class="assist-pane hidden" id="assist-pane-guide" role="tabpanel" aria-labelledby="assist-tab-guide" tabindex="0" hidden>
+      <h3 class="assist-h">Quick guide</h3>
+      <ol class="guide-steps">
+        <li><strong>Fill in your details</strong> or click <em>Load Sample Resume</em> to see how a finished resume looks.</li>
+        <li><strong>Paste a job description</strong> into the Live ATS keyword checker to see your match and missing keywords.</li>
+        <li><strong>Export</strong> with Print / PDF preview, copy the ATS plain text, or use Word (.doc) with Pro.</li>
+      </ol>
+
+      <h3 class="assist-h">Free vs Pro</h3>
+      <div class="plan-grid">
+        <div class="plan">
+          <h4>Free</h4>
+          <ul>
+            <li>Classic ATS template</li>
+            <li>Live ATS keyword checker</li>
+            <li>Plain-text copy and Print / PDF preview (small “Built with CleanCV Free” footer)</li>
+            <li>1 saved version</li>
+            <li>This Assistant</li>
+          </ul>
+        </div>
+        <div class="plan plan-pro">
+          <h4>Pro · $9 once</h4>
+          <ul>
+            <li>All 5 ATS templates</li>
+            <li>Clean PDF with no footer</li>
+            <li>Word (.doc) export</li>
+            <li>Cover letter PDF</li>
+            <li>Unlimited saved versions and JSON backup</li>
+          </ul>
+        </div>
+      </div>
+      <p class="assist-note"><strong>No subscription.</strong> Pro is a single $9 payment.</p>
+      <button type="button" class="btn btn-pro btn-small" id="assist-pro">See Pro</button>
+
+      <h3 class="assist-h">Pro unlock help</h3>
+      <ul class="guide-list">
+        <li><strong>Enter your unlock code:</strong> click <em>Pro · $9</em> at the top, type the code from your purchase into “Already paid? Enter your unlock code”, and click <em>Unlock</em>.</li>
+        <li><strong>After paying:</strong> the Stripe confirmation page sends you back to CleanCV with Pro unlocked. If it did not, use the unlock code from your receipt email.</li>
+        <li><strong>Saved in this browser:</strong> your resume and Pro unlock stay in this browser’s storage on this device. A different browser, device, or clearing site data means you enter the unlock code again.</li>
+        <li><strong>JSON backup (Pro):</strong> click <em>JSON backup</em> to download a copy of your resume and saved versions. Use <em>Restore JSON</em> to load it back.</li>
+      </ul>
+
+      <h3 class="assist-h">Want personal help?</h3>
+      <p class="assist-note">Email Muck &amp; Co and a real person will get back to you.</p>
+      <a class="btn btn-block" id="assist-email" href="mailto:muckandcollc@gmail.com?subject=CleanCV%20Assistance">Email Support (muckandcollc@gmail.com)</a>
+    </section>
+  </div>
+</aside>
+
+
 <div class="modal hidden" id="pro-modal" role="dialog" aria-modal="true" aria-labelledby="pro-title">
   <div class="modal-card">
     <button type="button" class="modal-close" id="pro-close" aria-label="Close">×</button>
@@ -230,5 +333,6 @@
 
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script src="assist.js"></script>
 </body>
 </html>
