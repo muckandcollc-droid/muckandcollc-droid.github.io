@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CleanCV — No-Subscription ATS Resume &amp; Cover Letter PDF Builder ($9 Once)</title>
+<meta name="description" content="Build a recruiter-ready ATS resume and matching cover letter in your browser. Free Classic template, live job-description keyword checker, and plain-text export. Pro is $9 once — no subscription, no account. Files stay on your device.">
+<link rel="canonical" href="https://muckandcollc-droid.github.io/cleancv/">
+<meta name="theme-color" content="#1c3d36">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CleanCV — ATS Resume &amp; Cover Letter PDF Builder · $9 Once, No Subscription">
+<meta property="og:description" content="No-subscription ATS resume and cover letter PDF builder. Free to try. Pro is $9 once for 5 templates, clean PDF and Word export, and unlimited saved versions.">
+<meta property="og:url" content="https://muckandcollc-droid.github.io/cleancv/">
+<meta property="og:site_name" content="CleanCV">
+<meta property="og:image" content="https://muckandcollc-droid.github.io/cleancv/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CleanCV ATS resume preview with the headline CleanCV — ATS Resume and Cover Letter PDF Builder, $9 once, no subscription">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CleanCV — ATS Resume &amp; Cover Letter PDF Builder · $9 Once, No Subscription">
+<meta name="twitter:description" content="Build an ATS resume and matching cover letter in your browser. $9 once for Pro. No subscription.">
+<meta name="twitter:image" content="https://muckandcollc-droid.github.io/cleancv/og-preview.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231c3d36'/%3E%3Cpath d='M18 16h20c6 0 10 4 10 9s-4 9-10 9H27v14h-9V16zm9 7v4h10c2 0 3-1 3-2s-1-2-3-2H27z' fill='%23f4efe6'/%3E%3C/svg%3E">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X2PEZX1Q7W"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-X2PEZX1Q7W');
+</script>
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "CleanCV",
+  "url": "https://muckandcollc-droid.github.io/cleancv/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web browser",
+  "description": "No-subscription ATS resume and cover letter PDF builder that runs in the browser. Free Classic template and keyword checker. Pro is a one-time $9 unlock.",
+  "offers": [
+    { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "CleanCV Pro (one-time)", "price": "9", "priceCurrency": "USD" }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#tool"><span class="brand-mark">C</span> CleanCV</a>
+    <div class="tabs" role="tablist" aria-label="Document">
+      <button type="button" class="tab active" id="tab-resume" data-doc="resume" role="tab" aria-selected="true">Resume</button>
+      <button type="button" class="tab" id="tab-cover" data-doc="cover" role="tab" aria-selected="false">Cover Letter</button>
+    </div>
+    <button type="button" class="btn btn-pro" id="btn-pro">Pro · $9</button>
+  </div>
+</header>
+
+<div class="price-banner" id="price-banner">
+  <div class="wrap">
+    <strong>Free:</strong> Classic ATS builder, live ATS keyword checker &amp; plain-text/preview export · <strong>Pro ($9 once, no subscription):</strong> 5 ATS templates, clean PDF &amp; Word (.doc) export, Cover Letter PDF &amp; unlimited saved versions.
+  </div>
+</div>
+
+<main id="tool" class="wrap">
+  <div class="hero">
+    <h1>ATS resume &amp; cover letter PDFs, without a monthly bill</h1>
+    <p>Edit on the left, see the page on the right. Everything stays in this browser. No account.</p>
+  </div>
+
+  <div class="toolbar card">
+    <button type="button" class="btn" id="btn-sample">Load Sample Resume</button>
+    <label class="inline-label">Template
+      <select id="template-select" aria-label="Resume template"></select>
+    </label>
+    <label class="inline-label">Saved versions
+      <select id="version-select" aria-label="Saved resume versions"></select>
+    </label>
+    <button type="button" class="btn btn-ghost" id="btn-save">Save version</button>
+    <button type="button" class="btn btn-ghost" id="btn-save-as">Save as new</button>
+    <button type="button" class="btn btn-ghost" id="btn-delete-version">Delete</button>
+    <span class="saved-note" id="saved-note">Sample loaded</span>
+  </div>
+
+  <div class="layout">
+    <section class="editor card" id="editor-resume" aria-label="Resume editor">
+      <h2>Resume details</h2>
+      <div class="grid2">
+        <label>Full name<input id="f-name" autocomplete="name"></label>
+        <label>Target title<input id="f-title"></label>
+        <label>Email<input id="f-email" type="email" autocomplete="email"></label>
+        <label>Phone<input id="f-phone" type="tel" autocomplete="tel"></label>
+        <label>Location<input id="f-location"></label>
+        <label>LinkedIn / portfolio URL<input id="f-url"></label>
+      </div>
+      <label>Professional summary<textarea id="f-summary" rows="4"></textarea></label>
+
+      <div class="section-head">
+        <h3>Work experience</h3>
+        <button type="button" class="btn btn-small" id="btn-add-role">Add role</button>
+      </div>
+      <div id="roles"></div>
+
+      <div class="section-head">
+        <h3>Education</h3>
+        <button type="button" class="btn btn-small" id="btn-add-edu">Add education</button>
+      </div>
+      <div id="education"></div>
+
+      <label>Skills <span class="hint">comma-separated</span>
+        <input id="f-skills" placeholder="Project scheduling, Vendor management, Excel">
+      </label>
+      <div class="chips" id="skill-chips" aria-live="polite"></div>
+
+      <div class="section-head">
+        <h3>Certifications</h3>
+        <button type="button" class="btn btn-small" id="btn-add-cert">Add certification</button>
+      </div>
+      <div id="certs"></div>
+
+      <div class="section-head">
+        <h3>Projects</h3>
+        <button type="button" class="btn btn-small" id="btn-add-project">Add project</button>
+      </div>
+      <div id="projects"></div>
+    </section>
+
+    <section class="editor card hidden" id="editor-cover" aria-label="Cover letter editor">
+      <h2>Cover letter <span class="pro-pill">Pro export</span></h2>
+      <p class="hint-block">Sender details come from your resume. You can preview the letter for free. PDF and Word export of the cover letter are part of Pro.</p>
+      <div class="grid2">
+        <label>Company<input id="c-company"></label>
+        <label>Hiring manager<input id="c-manager"></label>
+        <label>Role<input id="c-role"></label>
+        <label>Date<input id="c-date"></label>
+      </div>
+      <button type="button" class="btn btn-small" id="btn-cover-sample">Load sample cover letter</button>
+      <label>Opening paragraph<textarea id="c-p1" rows="4"></textarea></label>
+      <label>Middle paragraph<textarea id="c-p2" rows="5"></textarea></label>
+      <label>Closing paragraph<textarea id="c-p3" rows="4"></textarea></label>
+    </section>
+
+    <aside class="preview-col">
+      <div class="preview-actions card">
+        <button type="button" class="btn" id="btn-copy">Copy ATS plain text</button>
+        <button type="button" class="btn" id="btn-print">Print / PDF preview</button>
+        <button type="button" class="btn btn-ghost" id="btn-word">Word (.doc)</button>
+        <button type="button" class="btn btn-ghost" id="btn-json">JSON backup</button>
+        <label class="btn btn-ghost file-btn">Restore JSON<input type="file" id="json-file" accept="application/json,.json" hidden></label>
+        <p class="disclosure" id="export-note">Free print/PDF includes a small “Built with CleanCV Free” footer. Pro removes it.</p>
+      </div>
+      <div class="paper-wrap">
+        <article id="preview" class="paper tpl-classic" aria-live="polite"></article>
+      </div>
+    </aside>
+  </div>
+
+  <section class="card checker" id="checker">
+    <h2>Live ATS keyword checker <span class="free-pill">Free</span></h2>
+    <p>Paste a job posting. CleanCV compares it with the resume on this page and shows a match score, keywords you already use, and keywords you may want to add.</p>
+    <textarea id="jd" rows="6" placeholder="Paste the job description here…"></textarea>
+    <div class="score-row">
+      <div class="score" id="score">—</div>
+      <div>
+        <div class="score-label" id="score-label">Paste a job description to see your match.</div>
+        <div class="bar"><span id="score-bar"></span></div>
+      </div>
+    </div>
+    <div class="kw-cols">
+      <div>
+        <h3>Matched keywords</h3>
+        <div class="chips" id="matched"></div>
+      </div>
+      <div>
+        <h3>Missing keywords</h3>
+        <div class="chips" id="missing"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <h2>Questions job seekers ask</h2>
+    <details open>
+      <summary>Is CleanCV ATS compatible?</summary>
+      <p>Yes. All five templates are single-column text layouts. They do not use tables, text boxes, or graphics that trip up applicant tracking parsers. Headings are real text, so a recruiter system can read your name, roles, and skills in order.</p>
+    </details>
+    <details>
+      <summary>Is this a subscription?</summary>
+      <p>No. The Classic ATS builder, keyword checker, and plain-text or preview export are free. Pro is $9 once, not a weekly or monthly plan. Some resume sites advertise a low trial and then bill around $25 a month. CleanCV does not.</p>
+    </details>
+    <details>
+      <summary>Does my resume get uploaded?</summary>
+      <p>No. CleanCV runs in your browser. Your resume, cover letter, and saved versions stay in this browser’s local storage on this device. Clearing browser data removes them, so Pro includes a JSON backup you can keep yourself.</p>
+    </details>
+    <details>
+      <summary>Can I export PDF and Word?</summary>
+      <p>Free users can copy ATS plain text and use Print / PDF preview, which adds a small “Built with CleanCV Free” footer. Pro exports a clean PDF with no footer, a Word .doc file that opens in Microsoft Word and Google Docs, the matching cover letter, and unlimited saved versions.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="site-foot wrap">
+  <p>CleanCV by Muck &amp; Co LLC · Runs locally in your browser · <a href="https://muckandcollc-droid.github.io/cleancv/">muckandcollc-droid.github.io/cleancv/</a></p>
+</footer>
+
+<div id="print-root" aria-hidden="true"></div>
+
+<div class="modal hidden" id="pro-modal" role="dialog" aria-modal="true" aria-labelledby="pro-title">
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="pro-close" aria-label="Close">×</button>
+    <h2 id="pro-title">CleanCV Pro — $9 once</h2>
+    <p id="pro-reason">Unlock all 5 ATS templates, clean PDF and Word exports, the cover letter PDF, and unlimited saved versions. No subscription.</p>
+    <ul class="pro-list">
+      <li>Modern Executive, Tech &amp; Engineering, Trades &amp; Operations, and Compact 1-Page templates</li>
+      <li>Watermark-free PDF and Word (.doc) export</li>
+      <li>Matching cover letter PDF</li>
+      <li>Unlimited saved resume versions and JSON backup</li>
+    </ul>
+    <a class="btn btn-pro btn-block" id="stripe-link" href="https://buy.stripe.com/bJeaEX5wo7uM8LY3TRcfK01" target="_blank" rel="noopener">Unlock Pro for $9</a>
+    <form id="unlock-form" class="unlock-form">
+      <label>Already paid? Enter your unlock code
+        <input id="unlock-code" autocomplete="off" placeholder="Unlock code">
+      </label>
+      <button type="submit" class="btn">Unlock</button>
+    </form>
+    <p class="unlock-msg" id="unlock-msg" role="status"></p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
