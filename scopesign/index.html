@@ -42,6 +42,24 @@
   ]
 }
 </script>
+<style>
+/* Visual refresh: hero */
+.hero-refresh{--hr-accent:#2f6b5a;--hr-accent2:#1c3d36;--hr-soft:#e5f2ea;display:grid;gap:18px;align-items:center;margin:6px 0 22px;padding:20px 18px;border-radius:22px;background:linear-gradient(135deg,#fffdf8 0%,var(--hr-soft) 100%);border:1px solid rgba(0,0,0,.06);box-shadow:0 10px 30px rgba(28,40,34,.07)}
+.hero-refresh h1{margin-top:0}
+.hero-copy{min-width:0}
+.hero-shot{margin:0;min-width:0}
+.hero-shot img{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 14px 34px rgba(28,40,34,.16)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hero-cta .hero-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:13px;font:inherit;font-weight:750;font-size:15px;text-decoration:none;cursor:pointer;border:2px solid transparent;transition:transform .15s,box-shadow .15s,background .15s}
+.hero-cta .hero-btn:hover{transform:translateY(-2px)}
+.hero-cta .hero-btn:focus-visible{outline:3px solid var(--hr-accent);outline-offset:3px}
+.hero-try{background:#fff;color:var(--hr-accent2);border-color:var(--hr-accent)!important}
+.hero-try:hover{background:var(--hr-soft)}
+.hero-unlock{background:linear-gradient(135deg,var(--hr-accent),var(--hr-accent2));color:#fff;box-shadow:0 8px 18px rgba(28,40,34,.18)}
+@media(max-width:560px){.hero-cta .hero-btn{flex:1 1 140px}}
+@media(min-width:860px){.hero-refresh{grid-template-columns:1.05fr .95fr;gap:32px;padding:30px 32px}}
+@media(prefers-reduced-motion:reduce){.hero-cta .hero-btn{transition:none}}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -59,13 +77,23 @@
 </div>
 
 <main id="tool" class="wrap">
-  <section class="hero">
+  <section class="hero hero-refresh">
+  <div class="hero-copy">
     <h1>Service agreements and change orders, signed on screen</h1>
     <p>Pick your trade, fill in the job, and hand your client a clear plain-English agreement. Both of you can sign right on the screen with a finger or mouse. Nothing leaves this browser.</p>
     <p class="disclaimer-note">Plain-English agreement template tool — not legal advice. Have a local attorney review terms for high-value or regulated jobs.</p>
-  </section>
 
-  <section class="panel" aria-labelledby="mode-h">
+    <div class="hero-cta">
+      <a class="hero-btn hero-try" href="#start">Try free</a>
+      <button type="button" class="hero-btn hero-unlock" data-hero-unlock>Unlock Pro · $15 once</button>
+    </div>
+  </div>
+  <figure class="hero-shot">
+    <img src="/assets/storefront/hero-scopesign.webp" width="900" height="680" alt="Sample ScopeSign service agreement with scope of work, payment schedule, and signature lines" decoding="async">
+  </figure>
+</section>
+
+  <section class="panel" id="start" aria-labelledby="mode-h">
     <h2 id="mode-h">1 · Choose a document</h2>
     <div class="mode-switch" role="tablist" aria-label="Document type">
       <button type="button" class="mode-btn active" id="mode-agreement" role="tab" aria-selected="true">Service Agreement</button>
@@ -302,5 +330,16 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script>
+(function(){
+  var b=document.querySelector('[data-hero-unlock]');
+  if(!b) return;
+  b.addEventListener('click',function(){
+    var p=document.getElementById('btn-pro');
+    if(p){p.click();return;}
+    var t=document.getElementById('tool'); if(t) t.scrollIntoView();
+  });
+})();
+</script>
 </body>
 </html>
