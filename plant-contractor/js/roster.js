@@ -32,6 +32,17 @@
     return { expired: expired, expiring: expiring };
   };
 
+  function exportRosterCsv() {
+    if (!BD.requirePro('CSV Roster Export')) return;
+    const header = ['Name', 'Company', 'Trade', 'Role', 'BadgeNo', 'Phone', 'Email', 'Certifications'];
+    const lines = [header.join(',')].concat(BD.state.roster.map(function (p) {
+      const certs = (p.certs || []).map(function (c) { return c.name + (c.expiry ? ' (exp ' + c.expiry + ')' : ''); }).join('; ');
+      return [p.name, p.company, p.trade, p.role, p.badgeNo, p.phone, p.email, certs].map(BD.csvCell).join(',');
+    }));
+    BD.downloadText('BayDesk-Roster-' + BD.todayIso(0) + '.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+    BD.showToast('Exported ' + BD.state.roster.length + ' roster records to CSV.', false);
+  }
+
   BD.renderRoster = function (container) {
     const people = BD.state.roster;
     const companies = Array.from(new Set(people.map(function (p) { return p.company; }).filter(Boolean))).sort();
@@ -55,6 +66,7 @@
       '<div class="view-header">' +
         '<div><h2>Contractor Access Roster</h2><p class="muted">Track badges, trades, and training expirations by company.</p></div>' +
         '<div class="view-actions">' +
+          '<button type="button" class="btn btn-sm" id="btn-roster-csv">Export CSV</button>' +
           '<button type="button" class="btn btn-sm" id="btn-roster-pdf">Roster Cards PDF</button>' +
           '<button type="button" class="btn btn-primary" id="btn-new-person">+ Add Contractor</button>' +
         '</div>' +
@@ -92,6 +104,7 @@
     const emp = BD.$('empty-new-person');
     if (emp) emp.addEventListener('click', function () { BD.openPersonModal(null); });
     BD.$('btn-roster-pdf').addEventListener('click', function () { BD.exportRosterCardsPdf(); });
+    BD.$('btn-roster-csv').addEventListener('click', exportRosterCsv);
 
     BD.$('roster-company-filter').addEventListener('change', function (e) {
       companyFilter = e.target.value;

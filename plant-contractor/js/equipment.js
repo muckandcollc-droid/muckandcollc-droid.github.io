@@ -5,6 +5,18 @@
 
   const EQ_TYPES = ['Conveyor', 'ASRS', 'Robot', 'Crane / Hoist', 'Press', 'Other'];
 
+  function exportEquipmentCsv() {
+    if (!BD.requirePro('CSV Equipment Export')) return;
+    const header = ['ID', 'Tag', 'Name', 'Type', 'Area', 'ColumnLine', 'Serial', 'Status', 'DowntimeEvents', 'TotalDowntimeMin'];
+    const lines = [header.join(',')].concat(BD.state.equipment.map(function (eq) {
+      const dts = eq.downtimes || [];
+      const mins = dts.reduce(function (s, d) { return s + (Number(d.minutes) || 0); }, 0);
+      return [eq.id, eq.tag, eq.name, eq.type, eq.area, eq.colLine, eq.serial, eq.status, dts.length, mins].map(BD.csvCell).join(',');
+    }));
+    BD.downloadText('BayDesk-Equipment-' + BD.todayIso(0) + '.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+    BD.showToast('Exported ' + BD.state.equipment.length + ' equipment records to CSV.', false);
+  }
+
   BD.renderEquipment = function (container) {
     const eqs = BD.state.equipment;
     const stats = BD.plantMttr();
@@ -13,6 +25,7 @@
       '<div class="view-header">' +
         '<div><h2>Equipment &amp; Downtime Log</h2><p class="muted">Track conveyors, ASRS, robots, cranes, presses, downtime MTTR, PM checklists, and MRO parts cost.</p></div>' +
         '<div class="view-actions">' +
+          '<button type="button" class="btn btn-sm" id="btn-equipment-csv">Export CSV</button>' +
           '<button type="button" class="btn btn-primary" id="btn-new-eq">+ Add Equipment</button>' +
         '</div>' +
       '</div>' +
@@ -26,6 +39,7 @@
         : '<div class="cards-grid">' + eqs.map(renderEqCard).join('') + '</div>');
 
     BD.$('btn-new-eq').addEventListener('click', function () { BD.openEquipmentModal(null); });
+    BD.$('btn-equipment-csv').addEventListener('click', exportEquipmentCsv);
     const emp = BD.$('empty-new-eq');
     if (emp) emp.addEventListener('click', function () { BD.openEquipmentModal(null); });
 

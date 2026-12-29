@@ -189,12 +189,12 @@
     const body =
       (reasonMsg ? '<div class="banner banner-accent" style="margin-bottom:12px">' + BD.esc(reasonMsg) + '</div>' : '') +
       (pro
-        ? '<div class="banner banner-ok"><strong>BayDesk Pro is unlocked in this browser.</strong><div style="margin-top:4px">Saved code: <code class="mono">' + BD.esc(BD.getSavedUnlockCode() || 'Unlocked') + '</code></div></div>'
+        ? '<div class="banner banner-ok"><strong>BayDesk Pro is unlocked in this browser.</strong><div style="margin-top:6px">Saved code: <code class="mono">' + BD.esc(BD.getSavedUnlockCode() || 'Unlocked') + '</code></div><p class="muted" style="margin:6px 0 0;font-size:0.86rem">Save this code or bookmark your restore link to unlock Pro on another tablet or browser. Support: <a href="mailto:muckandcollc@gmail.com?subject=BayDesk%20Support">muckandcollc@gmail.com</a></p></div>'
         : '<p style="margin-top:0"><strong>BayDesk Pro (' + BD.esc(BD.CFG.PRICE_DISPLAY || '$49') + ' one-time)</strong> unlocks unlimited plants, crew, permits, requests, equipment, MRO parts &amp; POs, plus all PDFs, CSV export, and QR labels.</p>' +
           (hasLiveStripe
             ? '<div style="margin:14px 0"><a class="btn btn-primary btn-block" href="' + BD.esc(link) + '" target="_blank" rel="noopener">Buy BayDesk Pro — ' + BD.esc(BD.CFG.PRICE_DISPLAY || '$49') + ' Once (Stripe)</a></div>'
             : '<div class="notice-disclaimer">Checkout opens once live Stripe checkout is connected. Already have an unlock or review code? Enter it below.</div>') +
-          '<div class="field" style="margin-top:12px"><label for="pro-code-input">Unlock Code</label><div style="display:flex;gap:8px"><input id="pro-code-input" placeholder="e.g. PLANT-XXXXXXXX" style="flex:1"><button type="button" class="btn btn-primary" id="pro-code-submit">Unlock</button></div><div id="pro-code-err" style="color:var(--danger);font-size:0.85rem;margin-top:6px"></div></div>');
+          '<div class="field" style="margin-top:12px"><label for="pro-code-input">Unlock Code</label><div style="display:flex;gap:8px"><input id="pro-code-input" placeholder="e.g. PLANT-XXXXXXXX" style="flex:1"><button type="button" class="btn btn-primary" id="pro-code-submit">Unlock</button></div><div id="pro-code-err" style="color:var(--danger);font-size:0.85rem;margin-top:6px"></div><p class="muted" style="font-size:0.84rem;margin:10px 0 0">One-time payment via Stripe · 14-day refund · Support: <a href="mailto:muckandcollc@gmail.com?subject=BayDesk%20Support">muckandcollc@gmail.com</a></p></div>');
 
     BD.openModal(pro ? 'BayDesk Pro Active' : 'Unlock BayDesk Pro', body, '<button type="button" class="btn" id="pro-close-btn">Close</button>', function () {
       BD.$('pro-close-btn').addEventListener('click', BD.closeModal);
@@ -233,6 +233,24 @@
     if (lnk && BD.CFG.REVIEW_URL) lnk.href = BD.CFG.REVIEW_URL;
     el.classList.toggle('hidden', !BD.shouldShowReviewPrompt());
   }
+
+  /* ---- In-App Help & FAQ Modal ---- */
+  BD.openHelpModal = function () {
+    const code = BD.getSavedUnlockCode();
+    const restoreUrl = code ? (location.origin + location.pathname + '?unlock=' + encodeURIComponent(code)) : '';
+    const body =
+      '<div style="display:grid;gap:12px;font-size:0.93rem;line-height:1.5">' +
+        '<div><strong>1. Getting started</strong><p class="muted" style="margin:4px 0 0">Use <em>Try sample plant</em> in the top bar to explore a filled-in plant with permits, work requests, roster, equipment, and MRO stock, or run <em>Setup Guide</em> to configure your own plant.</p></div>' +
+        '<div><strong>2. Your data stays in this browser</strong><p class="muted" style="margin:4px 0 0">All permits, signatures, photos, equipment logs, and MRO stock are stored locally in this browser (localStorage &amp; IndexedDB) — nothing is uploaded to a server. <strong>Clearing browser data removes your records.</strong> Use <em>Backup</em> in the top bar regularly to download a JSON backup and move your data to another device or tablet.</p></div>' +
+        '<div><strong>3. Restore Pro on another device or browser</strong><p class="muted" style="margin:4px 0 0">Pro unlock is saved per browser and is not inside JSON backups. On a new tablet or browser, open <em>Unlock Pro</em> and enter your unlock code, or open your bookmarked restore link.' +
+        (restoreUrl ? '<div style="margin-top:6px;padding:8px;border:1px solid var(--border);border-radius:6px;word-break:break-all;font-size:0.84rem"><strong>Your restore link:</strong> <code class="mono">' + BD.esc(restoreUrl) + '</code></div>' : '') +
+        '</p></div>' +
+        '<div><strong>4. Support &amp; 14-day refund</strong><p class="muted" style="margin:4px 0 0">Questions, lost unlock code, or need a refund within 14 days? Email <a href="mailto:muckandcollc@gmail.com?subject=BayDesk%20Support">muckandcollc@gmail.com</a> (Muck &amp; Co LLC, Michigan).</p></div>' +
+      '</div>';
+    BD.openModal('BayDesk Help & FAQ', body, '<button type="button" class="btn btn-primary" id="help-close-btn">Close</button>', function () {
+      BD.$('help-close-btn').addEventListener('click', BD.closeModal);
+    });
+  };
 
   /* ---- Backup & Restore JSON (includes photos/sigs, excludes Pro) ---- */
   BD.openBackupModal = function () {
@@ -388,6 +406,18 @@
     BD.$('app-home-btn').addEventListener('click', BD.showLanding);
     BD.$('app-wizard-btn').addEventListener('click', BD.openWizardModal);
     BD.$('app-backup-btn').addEventListener('click', BD.openBackupModal);
+    if (BD.$('app-help-btn')) BD.$('app-help-btn').addEventListener('click', BD.openHelpModal);
+    if (BD.$('copy-unlock-code-btn')) BD.$('copy-unlock-code-btn').addEventListener('click', function () {
+      const c = (BD.$('saved-unlock-code') && BD.$('saved-unlock-code').textContent) || BD.getSavedUnlockCode();
+      if (c && navigator.clipboard) { navigator.clipboard.writeText(c).then(function () { BD.showToast('Unlock code copied.', false); }).catch(function () {}); }
+    });
+    if (BD.$('copy-restore-link-btn')) BD.$('copy-restore-link-btn').addEventListener('click', function () {
+      const c = (BD.$('saved-unlock-code') && BD.$('saved-unlock-code').textContent) || BD.getSavedUnlockCode();
+      if (c && navigator.clipboard) {
+        const url = location.origin + location.pathname + '?unlock=' + encodeURIComponent(c);
+        navigator.clipboard.writeText(url).then(function () { BD.showToast('Restore link copied — bookmark it for another device.', false); }).catch(function () {});
+      }
+    });
     BD.$('toast-undo-btn').addEventListener('click', BD.undoLast);
     BD.$('dismiss-unlock-banner').addEventListener('click', function () {
       BD.$('unlock-code-banner').classList.add('hidden');

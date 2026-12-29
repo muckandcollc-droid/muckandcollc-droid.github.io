@@ -75,6 +75,16 @@
     });
   };
 
+  function exportPermitsCsv() {
+    if (!BD.requirePro('CSV Permits Export')) return;
+    const header = ['PermitID', 'Type', 'Area', 'ColumnLine', 'Contractor', 'IssuedBy', 'FireWatch', 'Status', 'ExpiresAt', 'Scope', 'CreatedAt'];
+    const lines = [header.join(',')].concat(BD.state.permits.map(function (p) {
+      return [p.id, p.type, p.area, p.colLine, p.contractor, p.issuedBy, p.fireWatch, p.status, p.expiresAt, p.scope, p.createdAt].map(BD.csvCell).join(',');
+    }));
+    BD.downloadText('BayDesk-Permits-' + BD.todayIso(0) + '.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+    BD.showToast('Exported ' + BD.state.permits.length + ' permits to CSV.', false);
+  }
+
   BD.renderPermits = function (container) {
     const all = BD.state.permits;
     const open = all.filter(function (p) { return p.status === 'Open'; });
@@ -95,6 +105,7 @@
       '<div class="view-header">' +
         '<div><h2>Safety Permits Board</h2><p class="muted">Live shift permits with drawn issuer &amp; receiver sign-offs. Shift ends at <strong class="mono">' + BD.esc(BD.state.plant.shiftEnd || '18:00') + '</strong>.</p></div>' +
         '<div class="view-actions">' +
+          '<button type="button" class="btn btn-sm" id="btn-permits-csv">Export CSV</button>' +
           '<button type="button" class="btn btn-sm" id="btn-shift-time">Shift End: ' + BD.esc(BD.state.plant.shiftEnd || '18:00') + '</button>' +
           '<button type="button" class="btn btn-primary" id="btn-new-permit">+ New Permit</button>' +
         '</div>' +
@@ -114,6 +125,7 @@
     const empBtn = BD.$('empty-new-permit');
     if (empBtn) empBtn.addEventListener('click', function () { BD.openPermitModal(null); });
     BD.$('btn-shift-time').addEventListener('click', openShiftEndModal);
+    BD.$('btn-permits-csv').addEventListener('click', exportPermitsCsv);
 
     container.querySelectorAll('[data-pf]').forEach(function (btn) {
       btn.addEventListener('click', function () {

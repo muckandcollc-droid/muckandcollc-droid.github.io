@@ -22,6 +22,16 @@
     return 'badge-danger';
   }
 
+  function exportRequestsCsv() {
+    if (!BD.requirePro('CSV Work Requests Export')) return;
+    const header = ['RequestID', 'Title', 'Priority', 'Status', 'Area', 'ColumnLine', 'EquipmentID', 'Requester', 'Assignee', 'DueDate', 'CreatedAt', 'SignedBy'];
+    const lines = [header.join(',')].concat(BD.state.requests.map(function (r) {
+      return [r.id, r.title, r.priority, r.status, r.area, r.colLine, r.equipmentId, r.requester, r.assignee, r.dueDate, r.createdAt, r.signedBy].map(BD.csvCell).join(',');
+    }));
+    BD.downloadText('BayDesk-Work-Requests-' + BD.todayIso(0) + '.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+    BD.showToast('Exported ' + BD.state.requests.length + ' work requests to CSV.', false);
+  }
+
   BD.renderRequests = function (container) {
     const all = BD.state.requests;
     const openCnt = all.filter(function (r) { return r.status !== 'Signed off'; }).length;
@@ -35,6 +45,7 @@
       '<div class="view-header">' +
         '<div><h2>Work Requests</h2><p class="muted">Track plant area, column line, photos, status pipeline, and completion sign-off.</p></div>' +
         '<div class="view-actions">' +
+          '<button type="button" class="btn btn-sm" id="btn-requests-csv">Export CSV</button>' +
           '<button type="button" class="btn btn-sm" id="btn-area-qr">Area QR</button>' +
           '<button type="button" class="btn btn-primary" id="btn-new-req">+ New Work Request</button>' +
         '</div>' +
@@ -49,6 +60,7 @@
         : '<div class="cards-grid">' + list.map(renderReqCard).join('') + '</div>');
 
     BD.$('btn-new-req').addEventListener('click', function () { BD.openRequestModal(null); });
+    BD.$('btn-requests-csv').addEventListener('click', exportRequestsCsv);
     const emp = BD.$('empty-new-req');
     if (emp) emp.addEventListener('click', function () { BD.openRequestModal(null); });
 
