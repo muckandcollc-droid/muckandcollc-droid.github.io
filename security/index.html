@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Security & Privacy Architecture — Muck & Co LLC</title>
+<meta name="description" content="How Muck & Co LLC tools protect your data: 100% client-side execution over HTTPS, local browser storage, and Stripe-hosted checkout.">
+<meta name="theme-color" content="#0f172a">
+<link rel="canonical" href="https://muckandcollc.com/security/">
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Muck &amp; Co LLC">
+<meta property="og:title" content="Security & Privacy Architecture — Muck & Co LLC">
+<meta property="og:description" content="How Muck & Co LLC tools protect your data: 100% client-side execution over HTTPS, local browser storage, and Stripe-hosted checkout.">
+<meta property="og:url" content="https://muckandcollc.com/security/">
+<meta property="og:image" content="https://muckandcollc.com/facility-maintenance/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Security & Privacy Architecture — Muck & Co LLC">
+<meta name="twitter:description" content="How Muck & Co LLC tools protect your data: 100% client-side execution over HTTPS, local browser storage, and Stripe-hosted checkout.">
+<meta name="twitter:image" content="https://muckandcollc.com/facility-maintenance/og-preview.png">
+
+<link rel="stylesheet" href="/assets/site.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X2PEZX1Q7W"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-X2PEZX1Q7W');
+</script>
+</head>
+<body>
+<header class="mc-header">
+  <div class="wrap mc-header-inner">
+    <a class="mc-brand" href="/">
+      <img class="mc-brand-mark" src="/assets/brand/favicon.svg" alt="Muck &amp; Co LLC" width="36" height="36">
+      <span>Muck &amp; Co<span class="mc-brand-sub">LLC &middot; Michigan</span></span>
+    </a>
+    <button type="button" class="mc-menu-btn" aria-expanded="false" aria-controls="mc-primary-nav" onclick="var n=document.getElementById('mc-primary-nav');var o=n.classList.toggle('is-open');this.setAttribute('aria-expanded',o);">Menu</button>
+    <nav class="mc-nav" id="mc-primary-nav" aria-label="Primary">
+      <a href="/for-business/">For Business</a>
+      <a href="/#individuals">For Individuals</a>
+      <a href="/tools/">All Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/security/" aria-current="page">Security</a>
+      <a href="/about/">About</a>
+      <a href="/contact/" class="mc-nav-cta">Contact</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow eyebrow-dark">Security &amp; Privacy Architecture</span>
+    <h1>Your operational records never touch our servers.</h1>
+    <p>Every Muck &amp; Co tool is built as a local-first web application delivered over HTTPS. Here is exactly how your data and payments are handled.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="info-grid" style="margin-bottom:28px;">
+      <div class="info-card">
+        <h3>100% Client-Side Execution</h3>
+        <p>Our tools run entirely inside your web browser as static HTML, CSS, and JavaScript served over HTTPS. There is no Muck &amp; Co application database collecting or storing your work orders, safety permits, estimates, contracts, resumes, or budgets.</p>
+      </div>
+      <div class="info-card">
+        <h3>Data Stays on Your Device</h3>
+        <p>Records you enter are saved locally in your browser's storage on your own computer or tablet. You can export full JSON backups or printable PDFs at any time, and clearing browser data removes your records immediately.</p>
+      </div>
+      <div class="info-card">
+        <h3>Stripe-Hosted Checkout Only</h3>
+        <p>All Pro purchases are processed exclusively on Stripe's hosted checkout pages (<code>buy.stripe.com</code>). Credit card numbers, billing addresses, and payment credentials never pass through Muck &amp; Co's site or code.</p>
+      </div>
+      <div class="info-card">
+        <h3>No Accounts, No Password Sprawl</h3>
+        <p>Because there are no user accounts or cloud logins, there are no Muck &amp; Co passwords to manage, rotate, or expose in a credential breach. Pro access unlocks locally on your device after checkout.</p>
+      </div>
+    </div>
+
+    <div class="prose-card">
+      <h2>What IT &amp; procurement teams should know</h2>
+      <ul>
+        <li><strong>Transport security:</strong> All pages and assets are served over HTTPS (TLS).</li>
+        <li><strong>No third-party data resale:</strong> We do not sell, rent, or share user data. We don't even have access to the content you create inside our apps.</li>
+        <li><strong>Aggregate site analytics:</strong> We use Google Analytics 4 (<code>G-X2PEZX1Q7W</code>) on marketing and app pages strictly for aggregate page-view and navigation counts. Form inputs, work orders, permits, client names, and document contents are never sent to analytics.</li>
+        <li><strong>Backups &amp; device transfers:</strong> Because records live on your device, we recommend exporting a periodic JSON backup (built into our tools) or PDF archive—especially before clearing browser data or replacing a tablet.</li>
+      </ul>
+
+      <h2>Related policies &amp; contact</h2>
+      <p>For full legal details, review our <a href="/privacy/">Privacy Policy</a>, <a href="/refund-policy/">14-Day Refund Policy</a>, and <a href="/terms/">Terms of Use</a>. If your security or procurement team has a specific question, email <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a>.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="mc-footer">
+  <div class="wrap">
+    <div class="mc-footer-grid">
+      <div class="mc-footer-brand">
+        <a class="mc-brand" href="/" style="color:#ffffff;">
+          <img class="mc-brand-mark" src="/assets/brand/favicon.svg" alt="Muck &amp; Co LLC" width="34" height="34">
+          <span>Muck &amp; Co LLC</span>
+        </a>
+        <p>Practical browser software built in White Lake, Michigan by people from construction. Pay once, own your records locally, and never deal with a monthly subscription.</p>
+        <p style="margin-top:12px;"><a href="mailto:muckandcollc@gmail.com" style="color:#e2e8f0;font-weight:600;">muckandcollc@gmail.com</a></p>
+      </div>
+      <div>
+        <h4>For Business</h4>
+        <ul>
+          <li><a href="/facility-maintenance/">FacilityDesk ($29)</a></li>
+          <li><a href="/plant-contractor/">BayDesk ($49)</a></li>
+          <li><a href="/contractor-quote/">FieldQuote ($19)</a></li>
+          <li><a href="/scopesign/">ScopeSign ($15)</a></li>
+          <li><a href="/for-business/">Multi-Site &amp; Invoicing</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>For Individuals</h4>
+        <ul>
+          <li><a href="/cleancv/">CleanCV ($9)</a></li>
+          <li><a href="/envelope-studio/">Envelope Studio ($12)</a></li>
+          <li><a href="/wedding-planner/">Wedding Planner Studio ($19)</a></li>
+          <li><a href="/tools/">All Tools Hub</a></li>
+          <li><a href="/guides/">Free Guides &amp; Templates</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company &amp; Legal</h4>
+        <ul>
+          <li><a href="/about/">About Muck &amp; Co</a></li>
+          <li><a href="/security/">Security &amp; Architecture</a></li>
+          <li><a href="/contact/">Contact &amp; Support</a></li>
+          <li><a href="/privacy/">Privacy Policy</a></li>
+          <li><a href="/refund-policy/">14-Day Refund Policy</a></li>
+          <li><a href="/terms/">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="mc-footer-bottom">
+      <span>&copy; 2026 Muck &amp; Co LLC &middot; White Lake, Michigan, USA</span>
+      <span>Payments processed securely by Stripe &middot; 14-day refund guarantee &middot; <a href="https://www.youtube.com/@muckandcotools" rel="noopener">YouTube</a> &middot; <a href="https://bsky.app/profile/muckandcotools.bsky.social" rel="noopener">Bluesky</a></span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
