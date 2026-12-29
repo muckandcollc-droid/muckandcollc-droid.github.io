@@ -1283,15 +1283,15 @@
             '<li>Unlimited parts &amp; tools catalog + unlimited bulk CSV import</li>' +
             '<li>Clean corporate Purchase Requisition PDFs (no watermark)</li>' +
             '<li>Full CSV exports (Catalog, Reorder List, Cycle Count Variance, History, Machine BOMs)</li>' +
-            '<li>Unlimited printable QR / barcode bin label sheets</li>' +
+            '<li>Unlimited printable QR bin label sheets</li>' +
             '<li>Unlimited Machine BOMs (Plan for Every Part) &amp; Cycle Count Variance PDFs</li>' +
-            '<li>14-day no-questions-asked refund guarantee · Support at ' + CD.esc(CFG.SUPPORT_EMAIL) + '</li>' +
+            '<li>14-day refund policy · Support at ' + CD.esc(CFG.SUPPORT_EMAIL) + '</li>' +
           '</ul>' +
           '<div style="margin-bottom:16px">' +
             (payLink
-              ? '<a class="btn btn-primary" style="width:100%" href="' + CD.esc(payLink) + '" target="_blank" rel="noopener">Buy CribDesk Pro — ' + CD.esc(CFG.PRICE_DISPLAY || '$69') + ' Once (Stripe)</a>'
+              ? '<a class="btn btn-primary" style="width:100%" href="' + CD.esc(payLink) + '" target="_blank" rel="noopener">Get CribDesk Pro · ' + CD.esc(CFG.PRICE_DISPLAY || '$69') + ' one-time</a>'
               : '<button type="button" class="btn btn-primary" style="width:100%" id="pro-placeholder-buy">Buy CribDesk Pro — ' + CD.esc(CFG.PRICE_DISPLAY || '$69') + ' Once</button>' +
-                '<div id="pro-checkout-msg" class="hidden" style="margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-size:.88rem;font-weight:600">Pro checkout opening soon — email <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a></div>') +
+                '') +
           '</div>' +
           '<div style="border-top:1px solid var(--border);padding-top:14px">' +
             '<label for="unlock-code-input" style="display:block;font-size:.84rem;font-weight:700;margin-bottom:6px">Already have an unlock code?</label>' +
@@ -1336,7 +1336,7 @@
           '<p>CribDesk runs 100% client-side in your browser (<code class="mono">localStorage</code>). Nothing is uploaded to a cloud server. Export a <strong>JSON Backup</strong> weekly (and before clearing browser data) from <strong>Backup / Settings</strong> so you can restore or move your crib to another computer anytime.</p></div>' +
         '<div><h3 style="font-size:1rem;margin-bottom:4px">4. Restore Pro on Another Device</h3>' +
           '<p>After unlocking Pro, bookmark or copy your <strong>Restore Link</strong> (<code class="mono">https://muckandcollc.com/tool-crib/?unlock=YOUR-CODE</code>) or enter your unlock code inside the Pro modal on any other browser or tablet.</p></div>' +
-        '<div><h3 style="font-size:1rem;margin-bottom:4px">5. Support &amp; 14-Day Refund Guarantee</h3>' +
+        '<div><h3 style="font-size:1rem;margin-bottom:4px">5. Support &amp; 14-Day Refund Policy</h3>' +
           '<p>Questions, multi-site licensing, or W-9 vendor setup? Email <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a>. Every Pro purchase is backed by our <a href="/refund-policy/" target="_blank">14-day refund policy</a>. Also read our free <a href="/guides/tool-crib-reorder-point-calculator/" target="_blank">Tool Crib Reorder Point Calculator &amp; Guide</a>.</p></div>' +
       '</div>',
       '<button type="button" class="btn btn-primary" id="m-cancel">Got It</button>'
@@ -1439,7 +1439,7 @@
     bind('hero-sample-btn', loadSampleShop);
     bind('nav-open-btn', function () { openApp('dashboard'); });
     bind('pricing-free-btn', function () { openApp('dashboard'); });
-    bind('pricing-pro-btn', function () { openApp('dashboard'); openProModal(); });
+    bind('pricing-pro-btn', function (e) { if (CFG.PAY_LINK) return; if (e && e.preventDefault) e.preventDefault(); openApp('dashboard'); openProModal(); });
 
     // Wire app topbar & tabs
     bind('app-home-btn', openLanding);
@@ -1475,7 +1475,8 @@
 
     // Handle ?unlock= and ?part= URL parameters
     var params = new URLSearchParams(window.location.search);
-    var unlockParam = params.get('unlock');
+    var unlockParam = window.__CRIBDESK_PENDING_UNLOCK || params.get('unlock');
+    try { delete window.__CRIBDESK_PENDING_UNLOCK; } catch (e) { window.__CRIBDESK_PENDING_UNLOCK = undefined; }
     var partParam = params.get('part');
     var openParam = params.get('app');
 

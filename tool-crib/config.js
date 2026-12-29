@@ -7,9 +7,9 @@ window.CRIBDESK_CONFIG = {
   PRICE_DISPLAY: '$69',
   SUPPORT_EMAIL: 'muckandcollc@gmail.com',
 
-  /* STRIPE PAYMENT LINK — placeholder until Brad approves launch.
-     When empty, the Pro button shows "Pro checkout opening soon — email muckandcollc@gmail.com". */
-  PAY_LINK: '',
+  /* STRIPE PAYMENT LINK — live Stripe Payment Link (approved Dec 29, 2026).
+     If empty, the Pro buttons fall back to the in-app Pro modal. */
+  PAY_LINK: 'https://buy.stripe.com/14AbJ1aQI2as4vI0HFcfK08',
 
   /* Unlock codes are stored only as SHA-256 hashes (checked case-insensitively). */
   PRO_UNLOCK_CODE_HASHES: [

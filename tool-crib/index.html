@@ -39,6 +39,21 @@
   }
 }
 </script>
+<!-- Strip ?unlock= from the address bar BEFORE Google Analytics loads, so unlock codes never reach GA.
+     The code is kept in memory for js/app.js, which unlocks Pro after the page loads. -->
+<script>
+(function () {
+  try {
+    var u = new URL(window.location.href);
+    if (u.searchParams.has('unlock')) {
+      window.__CRIBDESK_PENDING_UNLOCK = u.searchParams.get('unlock');
+      u.searchParams.delete('unlock');
+      var qs = u.searchParams.toString();
+      window.history.replaceState(window.history.state, document.title, u.pathname + (qs ? '?' + qs : '') + u.hash);
+    }
+  } catch (e) {}
+})();
+</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-X2PEZX1Q7W"></script>
 <script>
@@ -119,7 +134,7 @@
           <span>Print standard QR bin labels on any office printer and scan with a phone.</span>
         </div>
         <div class="cd-trust-item">
-          <strong>14-Day Refund Guarantee</strong>
+          <strong>14-Day Refund Policy</strong>
           <span>Direct support from White Lake, MI at muckandcollc@gmail.com.</span>
         </div>
       </div>
@@ -275,17 +290,17 @@
           <div class="cd-price-card pro">
             <h3>CribDesk Pro</h3>
             <div class="cd-price-tag">$69 <span style="font-size:.95rem;font-weight:600;color:var(--muted)">one-time</span></div>
-            <div class="cd-price-sub">Pay once · No subscription · 14-day refund guarantee</div>
+            <div class="cd-price-sub">Pay once · No subscription · 14-day refund policy</div>
             <ul class="cd-price-list">
               <li><strong>Unlimited</strong> parts &amp; tools catalog + bulk CSV import</li>
               <li><strong>Clean corporate Purchase Requisition PDFs</strong> (no watermark)</li>
               <li><strong>Full CSV exports:</strong> Catalog, Reorder List, Cycle Count Variance, Transaction History &amp; Machine BOMs</li>
-              <li><strong>Unlimited</strong> printable QR / barcode bin label sheets</li>
+              <li><strong>Unlimited</strong> printable QR bin label sheets</li>
               <li><strong>Unlimited</strong> Machine BOMs (PFEP) &amp; Cycle Count Variance PDFs</li>
               <li>Restore Pro link for moving to another shop computer or tablet</li>
               <li>Direct support at muckandcollc@gmail.com</li>
             </ul>
-            <button type="button" class="btn btn-primary" id="pricing-pro-btn">Get CribDesk Pro · $69 Once</button>
+            <a class="btn btn-primary" id="pricing-pro-btn" href="https://buy.stripe.com/14AbJ1aQI2as4vI0HFcfK08" target="_blank" rel="noopener">Get CribDesk Pro · $69 one-time</a>
           </div>
         </div>
       </div>
@@ -320,11 +335,11 @@
           </details>
           <details>
             <summary>Can we use CribDesk Pro on a shop-floor tablet and an office PC?</summary>
-            <p>Yes. After unlocking Pro, you receive a personal unlock code and a one-click <strong>Restore Link</strong> to unlock Pro in another browser or tablet. Need multi-site licensing or a signed W-9 for corporate vendor setup? Visit our <a href="/for-business/">For Business page</a> or email <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a>.</p>
+            <p>Yes. After unlocking Pro, you receive a personal unlock code and a one-click <strong>Restore Link</strong> to unlock Pro in another browser or tablet. One-time license per browser. Use your code to turn on Pro in another browser or device. Need multi-site licensing or a signed W-9 for corporate vendor setup? Visit our <a href="/for-business/">For Business page</a> or email <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a>.</p>
           </details>
           <details>
             <summary>Do we need special barcode scanners or vending hardware?</summary>
-            <p>No. CribDesk generates standard QR bin labels you can print on plain paper or Avery-style adhesive sheets using any office printer. Scan them with a phone camera (which opens that exact part in CribDesk) or use the built-in camera scanner and manual SKU/bin lookup.</p>
+            <p>No. CribDesk generates standard QR bin labels you can print on plain paper or adhesive label sheets using any office printer. Scan them with a phone camera (which opens that exact part in CribDesk) or use the built-in camera scanner and manual SKU/bin lookup.</p>
           </details>
           <details>
             <summary>What if it isn't the right fit for our shop?</summary>
@@ -379,7 +394,7 @@
       </div>
       <div class="mc-footer-bottom">
         <span>&copy; 2026 Muck &amp; Co LLC &middot; White Lake, Michigan, USA</span>
-        <span>Payments processed securely by Stripe &middot; 14-day refund guarantee &middot; <a href="https://www.youtube.com/@muckandcotools" rel="noopener">YouTube</a> &middot; <a href="https://bsky.app/profile/muckandcotools.bsky.social" rel="noopener">Bluesky</a></span>
+        <span>Payments processed by Stripe &middot; 14-day refund policy &middot; <a href="https://www.youtube.com/@muckandcotools" rel="noopener">YouTube</a> &middot; <a href="https://bsky.app/profile/muckandcotools.bsky.social" rel="noopener">Bluesky</a></span>
       </div>
     </div>
   </footer>
