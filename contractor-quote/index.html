@@ -61,6 +61,7 @@
 @media(min-width:860px){.hero-refresh{grid-template-columns:1.05fr .95fr;gap:32px;padding:30px 32px}}
 @media(prefers-reduced-motion:reduce){.hero-cta .hero-btn{transition:none}}
 </style>
+<style>.trust-line{font-size:.82rem;line-height:1.5;color:var(--muted,#5c564e);margin:.55rem 0 0}.trust-line a{color:inherit;text-decoration:underline}</style>
 </head>
 <body>
 
@@ -85,6 +86,7 @@
     <div class="hero-cta">
       <a class="hero-btn hero-try" href="#view-builder">Try free</a>
       <button type="button" class="hero-btn hero-unlock" data-hero-unlock>Unlock Pro · $19 once</button>
+      <p class="trust-line" style="flex-basis:100%">One-time payment via Stripe · <a href="/refund-policy/">14-day refund</a> · No account, your data stays on your device</p>
     </div>
   </div>
   <figure class="hero-shot">
@@ -274,6 +276,7 @@
           <li>JSON backup export &amp; import</li>
         </ul>
         <button type="button" class="btn btn-primary" id="btn-pro-landing">Get Pro · $19 once</button>
+        <p class="trust-line">One-time payment via Stripe · <a href="/refund-policy/">14-day refund</a> · No account, your data stays on your device</p>
       </div>
     </div>
 
@@ -292,7 +295,7 @@
 </section>
 </main>
 
-<footer class="site-footer"><div class="wrap">FieldQuote · Estimates and invoices for solo contractors<br>Need a signed service agreement or change order? <a href="https://muckandcollc.com/scopesign/">Try ScopeSign</a> · <a href="https://muckandcollc.com/">All Muck &amp; Co tools</a></div></footer>
+<footer class="site-footer"><div class="wrap">FieldQuote · Estimates and invoices for solo contractors<br>Need a signed service agreement or change order? <a href="https://muckandcollc.com/scopesign/">Try ScopeSign</a> · <a href="https://muckandcollc.com/">All Muck &amp; Co tools</a> · <a href="/privacy/">Privacy</a> · <a href="/refund-policy/">Refund policy</a></div></footer>
 
 <div class="actionbar" id="actionbar">
   <button type="button" class="btn btn-dark" id="ab-save">Save</button>
@@ -314,6 +317,7 @@
     </ul>
     <p class="fine">One-time payment. No subscription.</p>
     <a class="btn btn-primary btn-block" id="pro-buy" href="https://buy.stripe.com/aFafZh5wo3ew1jw4XVcfK00" target="_blank" rel="noopener">Unlock Pro · $19 once</a>
+    <p class="trust-line">One-time payment via Stripe · <a href="/refund-policy/">14-day refund</a> · No account, your data stays on your device</p>
     <p class="fine checkout-trust" id="checkout-trust" style="line-height:1.45;margin:10px 0 0;">Pay $19 once via Stripe — unlocks Pro immediately in this browser (no subscription, ever). Built by Muck &amp; Co LLC (Michigan) · Support: <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a></p>
     <p class="notice" id="pro-checkout-note" hidden></p>
     <div class="unlock">

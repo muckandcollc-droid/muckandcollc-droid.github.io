@@ -60,6 +60,7 @@
 @media(min-width:860px){.hero-refresh{grid-template-columns:1.05fr .95fr;gap:32px;padding:30px 32px}}
 @media(prefers-reduced-motion:reduce){.hero-cta .hero-btn{transition:none}}
 </style>
+<style>.trust-line{font-size:.82rem;line-height:1.5;color:var(--muted,#5c564e);margin:.55rem 0 0}.trust-line a{color:inherit;text-decoration:underline}</style>
 </head>
 <body>
 <header class="topbar">
@@ -86,6 +87,7 @@
     <div class="hero-cta">
       <a class="hero-btn hero-try" href="#summary">Try free</a>
       <button type="button" class="hero-btn hero-unlock" data-hero-unlock>Unlock Pro · $12 once</button>
+      <p class="trust-line" style="flex-basis:100%">One-time payment via Stripe · <a href="/refund-policy/">14-day refund</a> · No account, your data stays on your device</p>
     </div>
   </div>
   <figure class="hero-shot">
@@ -169,7 +171,7 @@
   </section>
 </main>
 
-<footer class="site-footer"><div class="wrap">Built by Muck &amp; Co LLC (Michigan) · No subscriptions, ever · <a href="mailto:muckandcollc@gmail.com?subject=Envelope%20Studio%20help">muckandcollc@gmail.com</a> · <a href="https://muckandcollc.com/tools/">More tools</a> · <a href="https://muckandcollc.com/">All Muck &amp; Co tools</a></div></footer>
+<footer class="site-footer"><div class="wrap">Built by Muck &amp; Co LLC (Michigan) · No subscriptions, ever · <a href="mailto:muckandcollc@gmail.com?subject=Envelope%20Studio%20help">muckandcollc@gmail.com</a> · <a href="https://muckandcollc.com/tools/">More tools</a> · <a href="https://muckandcollc.com/">All Muck &amp; Co tools</a> · <a href="/privacy/">Privacy</a> · <a href="/refund-policy/">Refund policy</a></div></footer>
 
 <div id="print-root" aria-hidden="true"></div>
 
@@ -186,6 +188,7 @@
       <li>Save multiple pay periods and back up your plan</li>
     </ul>
     <a class="btn btn-pro btn-block" id="stripe-link" href="https://buy.stripe.com/6oUaEX5wocP6bYa61ZcfK02" rel="noopener">Unlock Pro for $12</a>
+    <p class="trust-line">One-time payment via Stripe · <a href="/refund-policy/">14-day refund</a> · No account, your data stays on your device</p>
     <p class="checkout-trust">Sold by Muck &amp; Co LLC (Michigan). Payment is handled on Stripe's secure checkout page; we never see your card details. After you pay, Stripe sends you right back here and Pro unlocks automatically in this browser. You can also enter your unlock code below. One-time payment, no subscription.</p>
     <form id="unlock-form" class="unlock-form">
       <label>Already paid? Enter your unlock code
