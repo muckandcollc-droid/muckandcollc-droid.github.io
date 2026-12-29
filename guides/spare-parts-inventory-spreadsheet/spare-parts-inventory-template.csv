@@ -1,0 +1,4 @@
+Part Number / ID,Description,Category,Machine / Where Used,Bin Location,Unit,On Hand,Min,Max,Reorder Point,Lead Time (days),Usage per Day,Supplier,Unit Cost,Criticality / ABC Class,Last Count Date,Notes
+EXAMPLE-001,Hydraulic filter (example row),Filters,Example press 1,A-02-03-B-04,Each,12,14,30,14,5,2,Example Supplier A,40.00,A-Important,2026-12-15,Example only - delete this row
+EXAMPLE-002,Drive belt (example row),Belts,Example conveyor,A-02-03-B-05,Each,6,3,10,3,7,0.2,Example Supplier B,35.00,B-Critical,2026-12-15,Example only - delete this row
+EXAMPLE-003,Indicator lamp (example row),Electrical,Example control panel,B-01-01-A-02,Each,2,2,8,2,3,0.1,Example Supplier A,6.00,C-Non-critical,2026-12-01,Example only - delete this row

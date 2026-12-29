@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tool Check-Out Log (Printable)</title>
+<style>
+  @page { size: Letter landscape; margin: 0.5in; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #111; margin: 0.5in; }
+  h1 { font-size: 20pt; margin: 0 0 6px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 18px; margin: 0 0 12px; font-size: 11pt; }
+  .meta span { border-bottom: 1px solid #111; min-width: 180px; display: inline-block; padding-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { border: 1px solid #333; padding: 4px 6px; font-size: 10pt; height: 30px; vertical-align: middle; }
+  th { background: #e8e8e8; text-align: left; }
+  .note { font-size: 9pt; margin-top: 10px; }
+  .print-btn { margin-bottom: 12px; padding: 6px 12px; font-size: 11pt; }
+  col.c-date { width: 10%; }
+  col.c-tool { width: 20%; }
+  col.c-emp { width: 16%; }
+  col.c-time { width: 9%; }
+  col.c-cond { width: 14%; }
+  col.c-init { width: 8%; }
+  @media print {
+    body { margin: 0; }
+    .print-btn { display: none; }
+    th { background: #e8e8e8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    thead { display: table-header-group; }
+  }
+  @media screen {
+    body { max-width: 11in; margin: 0.5in auto; }
+  }
+</style>
+</head>
+<body>
+<button class="print-btn" type="button" onclick="window.print()">Print this log</button>
+<h1>Tool Check-Out Log</h1>
+<div class="meta">
+  <div>Crib / area: <span></span></div>
+  <div>Week of: <span></span></div>
+  <div>Attendant: <span></span></div>
+</div>
+<table>
+  <colgroup>
+    <col class="c-date">
+    <col class="c-tool">
+    <col class="c-emp">
+    <col class="c-time">
+    <col class="c-time">
+    <col class="c-time">
+    <col class="c-cond">
+    <col class="c-init">
+    <col class="c-init">
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Tool / ID</th>
+      <th>Employee</th>
+      <th>Out time</th>
+      <th>Due back</th>
+      <th>In time</th>
+      <th>Condition</th>
+      <th>Initials (out)</th>
+      <th>Initials (in)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+<p class="note">Record condition at check-out and check-in. Return tools to the crib, not to a coworker. Follow the shop's tool check-out policy.</p>
+</body>
+</html>
