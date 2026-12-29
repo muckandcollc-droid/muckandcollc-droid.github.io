@@ -1469,6 +1469,14 @@
       const txt = document.getElementById('unlocked-code-display').textContent || '';
       if (navigator.clipboard && txt) navigator.clipboard.writeText(txt).then(() => toast('Unlock code copied')).catch(() => toast('Select and copy the code above'));
     });
+    const copyLinkBtn = document.getElementById('btn-copy-restore-link');
+    if (copyLinkBtn) copyLinkBtn.addEventListener('click', () => {
+      const txt = (document.getElementById('unlocked-code-display').textContent || '').trim();
+      if (navigator.clipboard && txt) {
+        const url = location.origin + location.pathname + '?unlock=' + encodeURIComponent(txt);
+        navigator.clipboard.writeText(url).then(() => toast('Restore link copied — bookmark it for another device')).catch(() => toast('Copy your unlock code above'));
+      }
+    });
     document.getElementById('btn-dismiss-unlock-banner').addEventListener('click', () => {
       document.getElementById('unlock-code-banner').classList.add('hidden');
     });
