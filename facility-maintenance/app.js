@@ -1211,7 +1211,12 @@
     ['btn-unlock', 'pricing-pro-btn'].forEach(id => $(id).addEventListener('click', () => openProModal()));
     $('btn-apply-code').addEventListener('click', async () => {
       const ok = await tryUnlockCode($('pro-code-input').value.trim());
-      if (ok) { closeModal('modal-pro'); renderAll(); showToast('FacilityDesk Pro unlocked!', false); }
+      if (ok) {
+        closeModal('modal-pro');
+        if (!document.body.classList.contains('mode-app')) showApp('dashboard');
+        else renderAll();
+        showToast('FacilityDesk Pro unlocked!', false);
+      }
       else { $('pro-code-msg').textContent = 'Code not recognized. Check spelling and try again.'; $('pro-code-msg').style.color = 'var(--danger)'; }
     });
     $('btn-copy-code').addEventListener('click', () => {
