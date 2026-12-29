@@ -101,6 +101,9 @@ html,body{overflow-x:clip}
 .js-cta .hero-unlock{background:#c9842a;color:#1b1408;box-shadow:none}
 .js-cta .fine{margin:14px 0 0;font-size:.88rem;color:#cfe0d8}
 .js-cta .fine a{color:#fff}
+/* Unlock banner: keep it hidden until Pro is actually unlocked (inline styles must not override [hidden]) */
+#unlock-banner{display:flex}
+#unlock-banner[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -147,7 +150,7 @@ html,body{overflow-x:clip}
   </figure>
 </div>
 
-  <div id="unlock-banner" hidden style="background:#edf7f2;border:1px solid #9fd3bc;border-radius:10px;padding:14px 16px;margin:0 0 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+  <div id="unlock-banner" hidden style="background:#edf7f2;border:1px solid #9fd3bc;border-radius:10px;padding:14px 16px;margin:0 0 14px;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
     <div><strong>CleanCV Pro unlocked!</strong> Save your unlock code or bookmark your restore link for another device/browser: <code id="saved-unlock-code" style="background:#fff;padding:2px 6px;border-radius:4px;border:1px solid #cde5d9;"></code></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button type="button" class="btn btn-ghost" id="btn-copy-code">Copy code</button>
