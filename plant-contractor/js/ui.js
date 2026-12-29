@@ -190,7 +190,7 @@
       (reasonMsg ? '<div class="banner banner-accent" style="margin-bottom:12px">' + BD.esc(reasonMsg) + '</div>' : '') +
       (pro
         ? '<div class="banner banner-ok"><strong>BayDesk Pro is unlocked in this browser.</strong><div style="margin-top:6px">Saved code: <code class="mono">' + BD.esc(BD.getSavedUnlockCode() || 'Unlocked') + '</code></div><p class="muted" style="margin:6px 0 0;font-size:0.86rem">Save this code or bookmark your restore link to unlock Pro on another tablet or browser. Support: <a href="mailto:muckandcollc@gmail.com?subject=BayDesk%20Support">muckandcollc@gmail.com</a></p></div>'
-        : '<p style="margin-top:0"><strong>BayDesk Pro (' + BD.esc(BD.CFG.PRICE_DISPLAY || '$49') + ' one-time)</strong> unlocks unlimited plants, crew, permits, requests, equipment, MRO parts &amp; POs, plus all PDFs, CSV export, and QR labels.</p>' +
+        : '<p style="margin-top:0"><strong>BayDesk Pro (' + BD.esc(BD.CFG.PRICE_DISPLAY || '$49') + ' one-time)</strong> unlocks unlimited crew, permits, requests, equipment, MRO parts &amp; POs, plus all PDFs, CSV export, and QR labels.</p>' +
           (hasLiveStripe
             ? '<div style="margin:14px 0"><a class="btn btn-primary btn-block" href="' + BD.esc(link) + '" target="_blank" rel="noopener">Buy BayDesk Pro — ' + BD.esc(BD.CFG.PRICE_DISPLAY || '$49') + ' Once (Stripe)</a></div>'
             : '<div class="notice-disclaimer">Checkout opens once live Stripe checkout is connected. Already have an unlock or review code? Enter it below.</div>') +
