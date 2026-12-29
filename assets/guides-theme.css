@@ -116,3 +116,9 @@ body {
 @media print {
   .mc-header, .mc-footer, .more-tools { display: none !important; }
 }
+
+@media (max-width: 640px) {
+  .guide .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  .guide table { max-width: 100%; }
+  .guide th, .guide td { word-break: break-word; }
+}
