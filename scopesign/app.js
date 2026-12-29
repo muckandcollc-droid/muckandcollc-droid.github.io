@@ -9,6 +9,8 @@
   var PRO_KEY = 'scopeSign.pro';
   var SAVED_KEY = 'scopeSign.saved';
   var DEFAULTS_KEY = 'scopeSign.defaults';
+  var CLIENTS_KEY = 'scopeSign.clients';
+  var PRO_CODE_KEY = 'scopeSign.proCode';
   var DISCLAIMER = 'Plain-English agreement template tool — not legal advice. Have a local attorney review terms for high-value or regulated jobs.';
   var DEFAULT_ACCENT = '#1c3d36';
 
@@ -103,6 +105,22 @@
   }
   function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { status('Could not save on this device (storage full?).'); } }
   function isPro() { try { return localStorage.getItem(PRO_KEY) === '1'; } catch (e) { return false; } }
+  function getProCode() { try { return localStorage.getItem(PRO_CODE_KEY) || ''; } catch (e) { return ''; } }
+  function showUnlockBanner(code) {
+    var b = $('unlock-banner'), el = $('saved-unlock-code');
+    var c = (code || getProCode() || '').trim().toUpperCase();
+    if (!b || !el || !c) return;
+    el.textContent = c;
+    b.hidden = false;
+  }
+  function renderSavedClients() {
+    var sel = $('saved-client-select'), del = $('btn-delete-client');
+    if (!sel) return;
+    var list = getJSON(CLIENTS_KEY, []);
+    sel.innerHTML = '<option value="">' + (list.length ? 'Pick saved client (' + list.length + ')…' : 'No saved clients yet') + '</option>' +
+      list.map(function (c, i) { return '<option value="' + i + '">' + esc(c.name || 'Unnamed client') + (c.jobsite ? ' — ' + esc(c.jobsite.slice(0, 28)) : '') + '</option>'; }).join('');
+    if (del) del.hidden = !list.length || !isPro();
+  }
   function setPro(v) { try { localStorage.setItem(PRO_KEY, v ? '1' : '0'); } catch (e) {}
     if (isPro()) scheduleReviewPrompt(3500);
   }
@@ -366,7 +384,7 @@
   function openModal(id) { var m = $(id); m.hidden = false; m.classList.remove('hidden'); }
   function closeModal(id) { var m = $(id); m.hidden = true; m.classList.add('hidden'); }
   function openPro(reason) {
-    if (isPro()) { status('Pro is already unlocked on this device.'); return; }
+    if (isPro()) { showUnlockBanner(getProCode()); status('Pro is already unlocked on this device. Your restore code is shown above.'); return; }
     $('pro-reason').textContent = reason || 'Unlock clean client-ready PDFs, change order addendums, your logo and brand color, saved defaults, and unlimited saved agreements. No subscription.';
     $('unlock-msg').textContent = ''; $('unlock-msg').className = 'unlock-msg';
     var link = $('stripe-link');
@@ -383,8 +401,10 @@
     if (!normalized) return false;
     var hash = await sha256(normalized);
     if (HASHES.indexOf(hash) === -1) return false;
+    try { localStorage.setItem(PRO_CODE_KEY, String(code || '').trim().toUpperCase()); } catch (e) {}
     setPro(true);
     afterUnlock();
+    showUnlockBanner(code);
     return true;
   }
   async function handleUrlUnlock() {
@@ -527,7 +547,7 @@
 
   /* ---------- render all ---------- */
   function renderAll() {
-    fillFields(); renderMilestones(); renderPresets(); renderMode(); renderBrand(); renderSaved(); renderPreview();
+    fillFields(); renderMilestones(); renderPresets(); renderMode(); renderBrand(); renderSaved(); renderSavedClients(); renderPreview();
     $('btn-pro').textContent = isPro() ? 'Pro unlocked' : 'Pro · $15';
     setTimeout(resizePads, 0);
   }
@@ -588,6 +608,66 @@
       save(); fillFields(); renderBrand(); renderPreview(); status('Saved defaults applied.');
     });
 
+    // saved clients (Pro)
+    if ($('btn-save-client')) {
+      $('btn-save-client').addEventListener('click', function () {
+        if (!isPro()) { openPro('Saved client defaults are a Pro feature. Pro is $15 once.'); return; }
+        var name = (state.client.name || '').trim();
+        if (!name) { status('Enter a client name first, then tap Save client.'); return; }
+        var list = getJSON(CLIENTS_KEY, []);
+        var entry = { name: name, phone: state.client.phone || '', email: state.client.email || '', jobsite: state.jobsite || '' };
+        var idx = list.findIndex(function (c) { return (c.name || '').toLowerCase() === name.toLowerCase(); });
+        if (idx >= 0) list[idx] = entry; else list.unshift(entry);
+        setJSON(CLIENTS_KEY, list);
+        renderSavedClients();
+        status('Client "' + name + '" saved on this device.');
+      });
+    }
+    if ($('saved-client-select')) {
+      $('saved-client-select').addEventListener('change', function () {
+        if (!this.value) return;
+        if (!isPro()) { this.value = ''; openPro('Saved client defaults are a Pro feature. Pro is $15 once.'); return; }
+        var list = getJSON(CLIENTS_KEY, []);
+        var c = list[Number(this.value)];
+        if (!c) return;
+        state.client = { name: c.name || '', phone: c.phone || '', email: c.email || '' };
+        state.jobsite = c.jobsite || '';
+        save(); fillFields(); renderPreview();
+        status('Loaded saved client "' + (c.name || '') + '".');
+      });
+    }
+    if ($('btn-delete-client')) {
+      $('btn-delete-client').addEventListener('click', function () {
+        if (!isPro()) return;
+        var sel = $('saved-client-select');
+        var idx = sel && sel.value !== '' ? Number(sel.value) : -1;
+        if (idx < 0) { status('Pick a saved client from the dropdown first to remove it.'); return; }
+        var list = getJSON(CLIENTS_KEY, []);
+        list.splice(idx, 1);
+        setJSON(CLIENTS_KEY, list);
+        renderSavedClients();
+        status('Saved client removed.');
+      });
+    }
+    if ($('btn-copy-code')) {
+      $('btn-copy-code').addEventListener('click', function () {
+        var c = getProCode();
+        if (c && navigator.clipboard) navigator.clipboard.writeText(c).then(function () { status('Unlock code copied.'); }).catch(function () {});
+      });
+    }
+    if ($('btn-copy-restore')) {
+      $('btn-copy-restore').addEventListener('click', function () {
+        var c = getProCode();
+        if (c && navigator.clipboard) {
+          var url = location.origin + location.pathname + '?unlock=' + encodeURIComponent(c);
+          navigator.clipboard.writeText(url).then(function () { status('Restore link copied — bookmark it for another device.'); }).catch(function () {});
+        }
+      });
+    }
+    if ($('btn-dismiss-unlock')) {
+      $('btn-dismiss-unlock').addEventListener('click', function () { $('unlock-banner').hidden = true; });
+    }
+
     // saved docs
     $('btn-save-doc').addEventListener('click', function () {
       if (!isPro()) { openPro('Unlimited saved agreements is a Pro feature. Pro is $15 once.'); return; }
@@ -619,7 +699,7 @@
     });
     $('btn-backup').addEventListener('click', function () {
       if (!isPro()) { openPro('JSON backup is a Pro feature. Pro is $15 once.'); return; }
-      download('scopesign-backup-' + today() + '.json', new Blob([JSON.stringify({ app: 'ScopeSign', version: 1, state: state, saved: getJSON(SAVED_KEY, []), defaults: getJSON(DEFAULTS_KEY, null) }, null, 2)], { type: 'application/json' }));
+      download('scopesign-backup-' + today() + '.json', new Blob([JSON.stringify({ app: 'ScopeSign', version: 1, state: state, saved: getJSON(SAVED_KEY, []), defaults: getJSON(DEFAULTS_KEY, null), clients: getJSON(CLIENTS_KEY, []) }, null, 2)], { type: 'application/json' }));
       status('Backup downloaded.');
     });
     $('restore-file').addEventListener('change', function (ev) {
@@ -634,6 +714,7 @@
           state = data.state;
           if (Array.isArray(data.saved)) setJSON(SAVED_KEY, data.saved);
           if (data.defaults) setJSON(DEFAULTS_KEY, data.defaults);
+          if (Array.isArray(data.clients)) setJSON(CLIENTS_KEY, data.clients);
           save(); renderAll(); status('Backup restored.');
         } catch (e) { status('That file is not a ScopeSign backup.'); }
       };
