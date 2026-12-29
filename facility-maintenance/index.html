@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FacilityDesk — Commercial Property Maintenance Manager (No Subscription)</title>
+<meta name="description" content="Manage commercial work orders, preventive maintenance schedules, assets, warranties and QR request labels right in your browser. Free to try; Pro is $29 once.">
+<meta name="theme-color" content="#F6F4EF">
+<link rel="canonical" href="https://muckandcollc.com/facility-maintenance/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Muck &amp; Co Digital Tools">
+<meta property="og:title" content="FacilityDesk — Commercial Property Maintenance Manager">
+<meta property="og:description" content="Work orders, preventive maintenance, asset register, and printable QR labels in your browser. No subscription, no login, private on your device. Pro is $29 once.">
+<meta property="og:url" content="https://muckandcollc.com/facility-maintenance/">
+<meta property="og:image" content="https://muckandcollc.com/facility-maintenance/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FacilityDesk commercial maintenance dashboard preview">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FacilityDesk — Commercial Property Maintenance Manager">
+<meta name="twitter:description" content="Work orders, preventive maintenance, asset register, and printable QR labels in your browser. Pro is $29 once.">
+<meta name="twitter:image" content="https://muckandcollc.com/facility-maintenance/og-preview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "FacilityDesk",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web Browser",
+  "url": "https://muckandcollc.com/facility-maintenance/",
+  "description": "Client-side commercial property maintenance manager for work orders, preventive maintenance schedules, asset registers, vendor contacts, and printable QR request labels. Free to try; Pro is $29 once.",
+  "offers": {
+    "@type": "Offer",
+    "price": "29.00",
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Muck & Co LLC",
+    "url": "https://muckandcollc.com/"
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F5C6E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='17' fill='%23ffffff'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="mode-landing">
+<a class="sr-only" href="#main">Skip to content</a>
+
+<header class="topbar" id="top">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top" id="brand-link">
+      <span class="brand-mark" aria-hidden="true">F</span>
+      <span>
+        <span class="brand-name">FacilityDesk</span>
+        <span class="brand-sub">Muck &amp; Co · Commercial Maintenance</span>
+      </span>
+    </a>
+    <div class="top-actions">
+      <span class="save-indicator app-only" id="save-indicator" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="save-text">Saved</span></span>
+      <span class="pill" id="pro-pill">Free plan</span>
+      <button type="button" class="btn btn-ghost btn-sm app-only" id="btn-open-guide">Setup guide</button>
+      <button type="button" class="btn btn-ghost btn-sm app-only" id="btn-back-landing">Overview</button>
+      <a class="btn btn-ghost btn-sm landing-only" href="#pricing">Pricing</a>
+      <button type="button" class="btn btn-primary btn-sm landing-only" id="btn-open-app">Open app</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-unlock">Unlock Pro · $29</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ==================== LANDING VIEW ==================== -->
+  <div class="landing-only" id="landing-view">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">Built for offices, retail, churches &amp; light industrial</span>
+          <h1>Commercial maintenance tracking without a monthly bill.</h1>
+          <p class="hero-sub">Track work orders, recurring preventive maintenance, assets, warranties and vendor contacts right in your browser. No login, no per-seat fees, and your facility data stays on your device.</p>
+          <div class="hero-cta">
+            <button type="button" class="btn btn-primary" id="hero-start-btn">Start free — no login</button>
+            <button type="button" class="btn btn-secondary" id="hero-sample-btn">Try with sample facility</button>
+          </div>
+          <ul class="hero-chips">
+            <li>$29 once for Pro</li>
+            <li>No subscription or seats</li>
+            <li>Tablet-first workspace</li>
+            <li>100% local &amp; private</li>
+          </ul>
+        </div>
+
+        <!-- HTML/SVG Tablet Dashboard Mockup -->
+        <div class="hero-mockup" aria-label="FacilityDesk tablet dashboard preview">
+          <div class="mockup-screen">
+            <div class="mockup-bar">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="mockup-dots"><span></span><span></span><span></span></span>
+                <span>FacilityDesk — Oakridge Commerce Center</span>
+              </div>
+              <span class="badge b-ok">92% PM On-Time</span>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-kpis">
+                <div class="mockup-kpi mk-warn">
+                  <div class="mk-label">Open WOs</div>
+                  <div class="mk-val">6</div>
+                  <div class="mk-sub">1 overdue</div>
+                </div>
+                <div class="mockup-kpi">
+                  <div class="mk-label">PM Compliance</div>
+                  <div class="mk-val">92%</div>
+                  <div class="mk-sub">Last 30 days</div>
+                </div>
+                <div class="mockup-kpi">
+                  <div class="mk-label">Month Cost</div>
+                  <div class="mk-val">$1,480</div>
+                  <div class="mk-sub">Labor + parts</div>
+                </div>
+                <div class="mockup-kpi">
+                  <div class="mk-label">Warranties</div>
+                  <div class="mk-val">2</div>
+                  <div class="mk-sub">Expiring soon</div>
+                </div>
+              </div>
+              <div class="mockup-split">
+                <div class="mockup-panel">
+                  <h4>Active Work Orders</h4>
+                  <div class="mockup-row">
+                    <span><strong>RTU-2 Belt Squeal</strong><br><small style="color:#526071">Roof · Assigned: NorthStar HVAC</small></span>
+                    <span class="mockup-tag b-high">High</span>
+                  </div>
+                  <div class="mockup-row">
+                    <span><strong>Dock 3 Door Sensor</strong><br><small style="color:#526071">Warehouse · Assigned: M. Ortiz</small></span>
+                    <span class="mockup-tag b-overdue">Overdue</span>
+                  </div>
+                  <div class="mockup-row">
+                    <span><strong>Lobby Exit Sign Battery</strong><br><small style="color:#526071">Floor 1 · In progress</small></span>
+                    <span class="mockup-tag b-normal">Normal</span>
+                  </div>
+                </div>
+                <div class="mockup-panel">
+                  <h4>Upcoming PM (14 Days)</h4>
+                  <div class="mockup-row">
+                    <span><strong>HVAC Filter Swap</strong><br><small style="color:#526071">RTU-1 · Every 3 mo</small></span>
+                    <span class="mockup-tag b-soon">Due in 3d</span>
+                  </div>
+                  <div class="mockup-row">
+                    <span><strong>Fire Extinguisher Check</strong><br><small style="color:#526071">All Floors · Monthly</small></span>
+                    <span class="mockup-tag b-soon">Due in 6d</span>
+                  </div>
+                  <div class="mockup-row">
+                    <span><strong>Generator Exercise Run</strong><br><small style="color:#526071">Mech Room · Monthly</small></span>
+                    <span class="mockup-tag b-ok">Scheduled</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Built for real facilities, not software budgets</h2>
+          <p>Most maintenance platforms charge per user every month and lock your records in a cloud account. FacilityDesk keeps it practical.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Pay once, never per seat</h3>
+            <p>Start free with 1 building, 15 assets and 25 work orders. Unlock unlimited records, PDFs, CSV export and QR labels for a single $29 payment.</p>
+          </div>
+          <div class="card">
+            <h3>Made for tablets &amp; phones</h3>
+            <p>Large tap targets, quick filters, and local photo capture let you log issues in the mechanical room or on the roof without fighting tiny tables.</p>
+          </div>
+          <div class="card">
+            <h3>Private by design</h3>
+            <p>No account creation, no server, and no third-party tracking. Your buildings, vendor phone numbers and photos stay in your browser with one-tap JSON backups.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Up and running in three steps</h2>
+          <p>A short guided setup walks you through your first building—or load the sample office building to explore right away.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="step-num">1</div>
+            <h3>Map buildings &amp; assets</h3>
+            <p>Add your building, floors, rooms and major equipment with serial numbers, install dates, and warranty expiry alerts.</p>
+          </div>
+          <div class="card">
+            <div class="step-num">2</div>
+            <h3>Set recurring PM schedules</h3>
+            <p>Assign filter changes, extinguisher checks, roof inspections and generator runs. Mark tasks done to auto-roll the next due date.</p>
+          </div>
+          <div class="card">
+            <div class="step-num">3</div>
+            <h3>Run work orders &amp; reports</h3>
+            <p>Attach job photos, track labor and parts at close-out, print PDF work order sheets or monthly reports, and stick QR request labels on assets.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Simple one-time pricing</h2>
+          <p>Try the full workflow free first. Upgrade to Pro once when you need unlimited scale, printable PDFs, and QR asset labels.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card pricing-card">
+            <div>
+              <span class="pill">Free</span>
+              <div class="price-big">$0 <small>forever</small></div>
+              <p>Everything you need to test FacilityDesk on a single property.</p>
+              <ul class="check-list">
+                <li>1 building (with unlimited floors &amp; rooms)</li>
+                <li>Up to 15 assets with warranty expiry alerts</li>
+                <li>Up to 25 work orders with local photos, notes &amp; close-out costs</li>
+                <li>Preventive maintenance schedules &amp; overdue flags</li>
+                <li>Local vendor contact directory</li>
+                <li>Live dashboard &amp; full JSON backup/restore</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-secondary" id="pricing-free-btn">Start free now</button>
+          </div>
+          <div class="card pricing-card featured">
+            <div>
+              <span class="pill pro">Pro · One-time</span>
+              <div class="price-big">$29 <small>once, no subscription</small></div>
+              <p>For facility managers running multiple buildings, full PM programs, and printable reports.</p>
+              <ul class="check-list">
+                <li>Unlimited buildings, assets and work orders</li>
+                <li>18-item commercial PM templates library</li>
+                <li>Printable Work Order Sheet PDFs</li>
+                <li>Monthly Maintenance Report PDF (costs, closed WOs, PM compliance, overdue)</li>
+                <li>CSV exports for work orders, assets &amp; PM schedules</li>
+                <li>Printable Asset QR Label Sheet PDF with pre-filled request links</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-primary" id="pricing-pro-btn">Unlock FacilityDesk Pro · $29</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Frequently asked questions</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Where is my facility data stored?</summary>
+            <p>All records and compressed job photos stay strictly in this browser (using localStorage and IndexedDB). Nothing is uploaded to a server. Because browser storage can be cleared if you wipe site data or switch devices, use the JSON Backup button in Reports &amp; Export regularly.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How does Pro unlock work across devices?</summary>
+            <p>Pro status is saved per browser and is not copied inside JSON data backups. After purchase, save the unlock code shown on screen—you can re-enter that same code on another tablet or computer anytime to unlock Pro there.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do Asset QR Labels work without a server?</summary>
+            <p>Each printable QR label encodes a link to FacilityDesk with that asset's ID, name and location in the URL. When you scan the label with a phone or tablet, FacilityDesk opens a new work order form already pre-filled with that asset. Because there is no server, the submitted work order is saved on whichever device scanned the code.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Do photos slow down my browser or backups?</summary>
+            <p>Work order photos are automatically resized to a maximum of 1280px and compressed as JPEG in your browser's IndexedDB. They are included as base64 inside your JSON backup so you can restore everything together.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Are the PM template intervals code requirements?</summary>
+            <p>No. Template intervals are generic commercial starting points labeled "typical — check local code and your manufacturer." Always follow your AHJ, local fire/building codes, insurance requirements, and equipment manuals.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== APP WORKSPACE ==================== -->
+  <div class="app-only app-shell" id="app-view">
+    <div class="wrap">
+      <!-- Save code banner -->
+      <div class="banner banner-ok hidden" id="save-code-banner" role="status">
+        <div>
+          <strong>FacilityDesk Pro is unlocked!</strong> Save your unlock code so you can re-enter it on another device or browser: <code id="saved-code-display" style="background:#fff;padding:2px 7px;border-radius:6px;border:1px solid #86EFAC;font-weight:700;"></code>
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-code">Copy code</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-code">Got it</button>
+        </div>
+      </div>
+
+      <!-- Post-Pro Review Prompt -->
+      <div class="review-card hidden" id="review-prompt" role="region" aria-label="Leave a review">
+        <div>
+          <strong>Enjoying FacilityDesk Pro?</strong> A quick review helps a small Michigan shop keep building no-subscription tools.
+        </div>
+        <div class="banner-actions">
+          <a class="btn btn-primary btn-sm" id="review-link" href="#" target="_blank" rel="noopener">Leave a review</a>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-review">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- Sample facility banner -->
+      <div class="banner banner-warn hidden" id="sample-banner">
+        <div>
+          <strong>Sample facility loaded</strong> (Oakridge Commerce Center — fictional demo data). Explore freely or clear it when you're ready to add your own property.
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-sample">Clear sample data</button>
+        </div>
+      </div>
+
+      <!-- Workspace Tabs -->
+      <nav class="tabs" role="tablist" aria-label="FacilityDesk sections">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="dashboard">Dashboard</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="workorders">Work Orders <span class="tab-count" id="count-wo">0</span></button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="pm">Preventive Maint. <span class="tab-count" id="count-pm">0</span></button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="assets">Assets &amp; Buildings <span class="tab-count" id="count-assets">0</span></button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="vendors">Vendors <span class="tab-count" id="count-vendors">0</span></button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="reports">Reports &amp; Export</button>
+      </nav>
+
+      <!-- TAB: DASHBOARD -->
+      <section class="tab-panel" id="tab-dashboard" role="tabpanel">
+        <div class="toolbar">
+          <div>
+            <h2 style="font-size:20px;">Facility Overview</h2>
+            <div style="font-size:13px;color:var(--muted);" id="dash-subtitle">Real-time summary from this browser</div>
+          </div>
+          <div class="banner-actions">
+            <button type="button" class="btn btn-primary" id="dash-new-wo">+ New Work Order</button>
+            <button type="button" class="btn btn-secondary" id="dash-new-pm">+ Add PM Task</button>
+          </div>
+        </div>
+
+        <div id="dash-empty" class="empty-state hidden">
+          <h3>Welcome to FacilityDesk</h3>
+          <p>Add your first building and assets with the 3-step setup guide, or load a sample commercial office building to explore work orders, PM schedules and reports.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary" id="empty-guide-btn">Start 3-step setup</button>
+            <button type="button" class="btn btn-secondary" id="empty-sample-btn">Try with sample facility</button>
+          </div>
+        </div>
+
+        <div id="dash-content">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-head"><span>Open Work Orders</span></div>
+              <div class="kpi-val" id="kpi-open-wo">0</div>
+              <div class="kpi-sub" id="kpi-overdue-wo">0 overdue</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span>PM Compliance</span>
+                <button type="button" class="tip-btn" aria-label="PM Compliance definition" data-tip="PMs completed on or before their due date divided by total PMs due in the last 30 days.">?</button>
+              </div>
+              <div class="kpi-val" id="kpi-pm-pct">—</div>
+              <div class="kpi-sub" id="kpi-pm-detail">Last 30 days</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-head"><span>Cost This Month</span></div>
+              <div class="kpi-val" id="kpi-month-cost">$0</div>
+              <div class="kpi-sub" id="kpi-month-detail">Closed labor + parts</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-head"><span>Upcoming &amp; Warranties</span></div>
+              <div class="kpi-val" id="kpi-upcoming-count">0</div>
+              <div class="kpi-sub" id="kpi-warranty-detail">0 expiring warranties</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="panel-head">
+                <h3>Upcoming &amp; Overdue PM (Next 14 Days)</h3>
+                <button type="button" class="btn btn-ghost btn-sm" data-goto-tab="pm">View all PM</button>
+              </div>
+              <div class="list-stack" id="dash-pm-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="panel-head">
+                <h3>Priority Open Work Orders</h3>
+                <button type="button" class="btn btn-ghost btn-sm" data-goto-tab="workorders">View all WOs</button>
+              </div>
+              <div class="list-stack" id="dash-wo-list"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="panel-head">
+              <h3>Expiring &amp; Expired Warranties (Within 60 Days)</h3>
+              <button type="button" class="btn btn-ghost btn-sm" data-goto-tab="assets">Asset Register</button>
+            </div>
+            <div class="list-stack" id="dash-warranty-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: WORK ORDERS -->
+      <section class="tab-panel hidden" id="tab-workorders" role="tabpanel">
+        <div class="toolbar">
+          <div class="filters">
+            <input type="search" class="input" id="wo-search" placeholder="Search work orders, asset, assignee...">
+            <select class="select" id="wo-filter-status" aria-label="Filter by status">
+              <option value="">All statuses</option>
+              <option value="Open">Open</option>
+              <option value="In progress">In progress</option>
+              <option value="On hold">On hold</option>
+              <option value="Completed">Completed</option>
+            </select>
+            <select class="select" id="wo-filter-priority" aria-label="Filter by priority">
+              <option value="">All priorities</option>
+              <option value="Emergency">Emergency</option>
+              <option value="High">High</option>
+              <option value="Normal">Normal</option>
+              <option value="Low">Low</option>
+            </select>
+            <select class="select" id="wo-filter-building" aria-label="Filter by building">
+              <option value="">All buildings</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-add-wo">+ New Work Order</button>
+        </div>
+        <div class="list-stack" id="wo-list"></div>
+      </section>
+
+      <!-- TAB: PREVENTIVE MAINTENANCE -->
+      <section class="tab-panel hidden" id="tab-pm" role="tabpanel">
+        <div class="toolbar">
+          <div class="filters">
+            <input type="search" class="input" id="pm-search" placeholder="Search PM tasks or assets...">
+            <select class="select" id="pm-filter-state" aria-label="Filter PM schedule">
+              <option value="">All scheduled</option>
+              <option value="overdue">Overdue</option>
+              <option value="soon">Due within 14 days</option>
+              <option value="ok">On track</option>
+            </select>
+          </div>
+          <div class="banner-actions">
+            <button type="button" class="btn btn-secondary" id="btn-pm-templates">PM Templates <span class="pro-tag">Pro</span></button>
+            <button type="button" class="btn btn-primary" id="btn-add-pm">+ Add PM Task</button>
+          </div>
+        </div>
+        <div class="list-stack" id="pm-list"></div>
+      </section>
+
+      <!-- TAB: ASSETS & BUILDINGS -->
+      <section class="tab-panel hidden" id="tab-assets" role="tabpanel">
+        <div class="panel-head">
+          <h2>Buildings, Floors &amp; Rooms</h2>
+          <button type="button" class="btn btn-secondary" id="btn-add-building">+ Add Building</button>
+        </div>
+        <div class="bldg-grid" id="buildings-grid"></div>
+
+        <div class="toolbar" style="margin-top:8px;">
+          <div class="filters">
+            <input type="search" class="input" id="asset-search" placeholder="Search asset name, type, serial...">
+            <select class="select" id="asset-filter-building" aria-label="Filter assets by building">
+              <option value="">All buildings</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-add-asset">+ Add Asset</button>
+        </div>
+        <div class="list-stack" id="asset-list"></div>
+      </section>
+
+      <!-- TAB: VENDORS -->
+      <section class="tab-panel hidden" id="tab-vendors" role="tabpanel">
+        <div class="toolbar">
+          <div class="filters">
+            <input type="search" class="input" id="vendor-search" placeholder="Search vendor name or trade...">
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-add-vendor">+ Add Vendor</button>
+        </div>
+        <div class="list-stack" id="vendor-list"></div>
+      </section>
+
+      <!-- TAB: REPORTS & EXPORT -->
+      <section class="tab-panel hidden" id="tab-reports" role="tabpanel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="panel-head">
+              <h3>Printable PDF Reports</h3>
+              <span class="pro-tag">Pro</span>
+            </div>
+            <p style="margin-bottom:14px;">Generate clean, client-side PDFs ready to hand to ownership, techs, or property committees.</p>
+            <div class="list-stack">
+              <button type="button" class="btn btn-primary" id="btn-pdf-monthly">Download Monthly Maintenance Report PDF</button>
+              <button type="button" class="btn btn-secondary" id="btn-pdf-qr-sheet">Download Asset QR Label Sheet PDF</button>
+            </div>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:10px;">Tip: You can also print an individual Work Order Sheet PDF from any work order's detail modal.</p>
+          </div>
+
+          <div class="card">
+            <div class="panel-head">
+              <h3>Spreadsheet CSV Exports</h3>
+              <span class="pro-tag">Pro</span>
+            </div>
+            <p style="margin-bottom:14px;">Export your records for Excel, accounting, or annual budgeting.</p>
+            <div class="list-stack">
+              <button type="button" class="btn btn-secondary" id="btn-csv-wo">Export Work Orders CSV</button>
+              <button type="button" class="btn btn-secondary" id="btn-csv-assets">Export Asset Register CSV</button>
+              <button type="button" class="btn btn-secondary" id="btn-csv-pm">Export PM Schedule CSV</button>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: 1 / -1;">
+            <div class="panel-head">
+              <h3>Local JSON Backup &amp; Restore</h3>
+              <span class="pill">Free &amp; Pro</span>
+            </div>
+            <p style="margin-bottom:14px;">Because FacilityDesk stores everything on this device with no server, export a JSON backup regularly. Backups include all buildings, assets, PMs, work orders, vendors, and compressed photos (Pro unlock status is stored per browser and is not included in backups).</p>
+            <div class="banner-actions">
+              <button type="button" class="btn btn-primary" id="btn-backup-json">Download JSON Backup</button>
+              <label class="btn btn-secondary" for="input-restore-json" style="cursor:pointer;">Restore from JSON Backup</label>
+              <input type="file" id="input-restore-json" accept="application/json,.json" class="sr-only">
+              <button type="button" class="btn btn-ghost" id="btn-load-sample-reports">Load Sample Facility</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>Built by <strong>Muck &amp; Co LLC</strong> (Michigan) · Client-side only · No subscriptions</div>
+    <div class="footer-links">
+      <a href="https://muckandcollc.com/">All Muck &amp; Co tools</a>
+      <a href="https://muckandcollc.com/tools/">Tools hub</a>
+      <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Work Order Modal -->
+<div class="modal-backdrop hidden" id="modal-wo" role="dialog" aria-modal="true" aria-labelledby="modal-wo-title">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <h2 id="modal-wo-title">New Work Order</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-wo" aria-label="Close">Close</button>
+    </div>
+    <form id="form-wo">
+      <div class="modal-body">
+        <div class="banner hidden" id="wo-qr-banner">
+          <div><strong>Pre-filled from Asset QR Label.</strong> This request is saved on this device only (no server).</div>
+        </div>
+        <input type="hidden" id="wo-id">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="wo-title">Work order title *</label>
+            <input class="input" id="wo-title" required placeholder="e.g., RTU-2 drive belt squealing">
+          </div>
+          <div class="field">
+            <label for="wo-building">Building</label>
+            <select class="select" id="wo-building"></select>
+          </div>
+          <div class="field">
+            <label for="wo-asset">Asset (optional)</label>
+            <select class="select" id="wo-asset"></select>
+          </div>
+          <div class="field">
+            <label for="wo-location">Specific location / room</label>
+            <input class="input" id="wo-location" placeholder="e.g., Roof West / Mechanical Room 102">
+          </div>
+          <div class="field">
+            <label for="wo-requester">Requester</label>
+            <input class="input" id="wo-requester" placeholder="e.g., Front desk / Suite 204">
+          </div>
+          <div class="field">
+            <label for="wo-assignee">Assigned tech or vendor</label>
+            <input class="input" id="wo-assignee" list="vendor-datalist" placeholder="Type name or pick vendor">
+            <datalist id="vendor-datalist"></datalist>
+          </div>
+          <div class="field">
+            <label for="wo-due">Due date</label>
+            <input type="date" class="input" id="wo-due">
+          </div>
+          <div class="field">
+            <label for="wo-priority">Priority</label>
+            <select class="select" id="wo-priority">
+              <option value="Normal">Normal</option>
+              <option value="High">High</option>
+              <option value="Emergency">Emergency</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="wo-status">Status</label>
+            <select class="select" id="wo-status">
+              <option value="Open">Open</option>
+              <option value="In progress">In progress</option>
+              <option value="On hold">On hold</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="wo-desc">Description</label>
+            <textarea class="textarea" id="wo-desc" placeholder="Describe the issue, symptoms, or access notes..."></textarea>
+          </div>
+
+          <!-- Local photo attachment -->
+          <div class="field full">
+            <label for="wo-photo-input">Photo attachment (stored locally in IndexedDB, compressed to 1280px JPEG)</label>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <input type="file" id="wo-photo-input" accept="image/*" class="input" style="max-width:340px;">
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="wo-photo-remove">Remove photo</button>
+            </div>
+            <div id="wo-photo-preview-wrap" class="hidden" style="margin-top:8px;">
+              <img id="wo-photo-preview" alt="Work order attachment preview" style="max-height:180px;border-radius:10px;border:1px solid var(--line);">
+            </div>
+          </div>
+
+          <!-- Close-out & Cost -->
+          <div class="field full" style="border-top:1px solid var(--line);padding-top:12px;">
+            <strong style="font-size:14px;">Close-out &amp; Cost Tracking</strong>
+          </div>
+          <div class="field">
+            <label for="wo-labor-hrs">Labor hours</label>
+            <input type="number" step="0.25" min="0" class="input" id="wo-labor-hrs" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="wo-labor-rate">Labor rate ($/hr)</label>
+            <input type="number" step="0.01" min="0" class="input" id="wo-labor-rate" placeholder="85">
+          </div>
+          <div class="field">
+            <label for="wo-parts-cost">Parts &amp; materials ($)</label>
+            <input type="number" step="0.01" min="0" class="input" id="wo-parts-cost" placeholder="0">
+          </div>
+          <div class="field">
+            <label>Total calculated cost</label>
+            <div class="input" id="wo-total-cost" style="background:var(--bg);font-weight:700;display:flex;align-items:center;">$0.00</div>
+          </div>
+          <div class="field full">
+            <label for="wo-close-note">Completion note</label>
+            <textarea class="textarea" id="wo-close-note" placeholder="Work performed, parts replaced, follow-up needed..."></textarea>
+          </div>
+
+          <!-- Timestamped Notes Log -->
+          <div class="field full" style="border-top:1px solid var(--line);padding-top:12px;">
+            <label>Timestamped Notes Log</label>
+            <div class="notes-list" id="wo-notes-list"></div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <input class="input" id="wo-new-note" placeholder="Add a progress note...">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-add-wo-note">Add note</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger btn-sm hidden" id="btn-delete-wo" style="margin-right:auto;">Delete</button>
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-print-wo-pdf">Print Work Order PDF <span class="pro-tag">Pro</span></button>
+        <button type="button" class="btn btn-ok btn-sm" id="btn-closeout-wo">Close out &amp; Complete</button>
+        <button type="submit" class="btn btn-primary">Save Work Order</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- PM Task Modal -->
+<div class="modal-backdrop hidden" id="modal-pm" role="dialog" aria-modal="true" aria-labelledby="modal-pm-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-pm-title">Add Preventive Maintenance Task</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-pm">Close</button>
+    </div>
+    <form id="form-pm">
+      <div class="modal-body">
+        <input type="hidden" id="pm-id">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="pm-title">Task title *</label>
+            <input class="input" id="pm-title" required placeholder="e.g., HVAC MERV-11 filter replacement">
+          </div>
+          <div class="field full">
+            <label for="pm-asset">Asset *</label>
+            <select class="select" id="pm-asset" required></select>
+          </div>
+          <div class="field">
+            <label for="pm-interval-val">Repeat every *</label>
+            <input type="number" min="1" class="input" id="pm-interval-val" value="3" required>
+          </div>
+          <div class="field">
+            <label for="pm-interval-unit">Interval unit</label>
+            <select class="select" id="pm-interval-unit">
+              <option value="days">Days</option>
+              <option value="weeks">Weeks</option>
+              <option value="months" selected>Months</option>
+              <option value="years">Years</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pm-last-done">Last completed</label>
+            <input type="date" class="input" id="pm-last-done">
+          </div>
+          <div class="field">
+            <label for="pm-next-due">Next due date *</label>
+            <input type="date" class="input" id="pm-next-due" required>
+          </div>
+          <div class="field full">
+            <label for="pm-assignee">Default tech / vendor</label>
+            <input class="input" id="pm-assignee" list="vendor-datalist" placeholder="Optional assignee">
+          </div>
+          <div class="field full">
+            <label for="pm-notes">Checklist / notes</label>
+            <textarea class="textarea" id="pm-notes" placeholder="Steps, filter size, or manufacturer reference..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger btn-sm hidden" id="btn-delete-pm" style="margin-right:auto;">Delete</button>
+        <button type="submit" class="btn btn-primary">Save PM Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Mark PM Done Modal -->
+<div class="modal-backdrop hidden" id="modal-pm-done" role="dialog" aria-modal="true" aria-labelledby="modal-pm-done-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-pm-done-title">Complete PM Task</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-pm-done">Close</button>
+    </div>
+    <form id="form-pm-done">
+      <div class="modal-body">
+        <input type="hidden" id="pm-done-id">
+        <p id="pm-done-summary" style="margin:0;font-weight:600;"></p>
+        <div class="field">
+          <label for="pm-done-date">Completion date</label>
+          <input type="date" class="input" id="pm-done-date" required>
+        </div>
+        <div class="field">
+          <label for="pm-done-note">Completion note</label>
+          <input class="input" id="pm-done-note" placeholder="e.g., Replaced 4 filters, belts look good">
+        </div>
+        <label style="display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;">
+          <input type="checkbox" id="pm-done-create-wo" style="width:20px;height:20px;">
+          <span>Also log a completed Work Order for cost/history tracking</span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close-modal="modal-pm-done">Cancel</button>
+        <button type="submit" class="btn btn-ok">Mark Done &amp; Roll Next Due</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- PM Templates Library Modal (Pro) -->
+<div class="modal-backdrop hidden" id="modal-pm-templates" role="dialog" aria-modal="true" aria-labelledby="modal-pm-tpl-title">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <h2 id="modal-pm-tpl-title">Commercial PM Templates Library</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-pm-templates">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="banner banner-warn" style="margin-bottom:4px;">
+        <div><strong>Note:</strong> All intervals below are <em>typical — check local code and your manufacturer</em>. FacilityDesk makes no code-compliance claims.</div>
+      </div>
+      <div class="field">
+        <label for="pm-tpl-asset">Assign added template to asset</label>
+        <select class="select" id="pm-tpl-asset"></select>
+      </div>
+      <div class="list-stack" id="pm-tpl-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Building Modal -->
+<div class="modal-backdrop hidden" id="modal-building" role="dialog" aria-modal="true" aria-labelledby="modal-bldg-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-bldg-title">Add Building</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-building">Close</button>
+    </div>
+    <form id="form-building">
+      <div class="modal-body">
+        <input type="hidden" id="bldg-id">
+        <div class="field">
+          <label for="bldg-name">Building name *</label>
+          <input class="input" id="bldg-name" required placeholder="e.g., Oakridge Commerce Center">
+        </div>
+        <div class="field">
+          <label for="bldg-address">Address / site notes</label>
+          <input class="input" id="bldg-address" placeholder="e.g., 420 Industrial Pkwy, White Lake, MI">
+        </div>
+        <div class="field">
+          <label for="bldg-floors">Floors (comma-separated)</label>
+          <input class="input" id="bldg-floors" placeholder="e.g., Basement, Floor 1, Floor 2, Roof">
+        </div>
+        <div class="field">
+          <label for="bldg-rooms">Key rooms / zones (comma-separated)</label>
+          <input class="input" id="bldg-rooms" placeholder="e.g., Mechanical Room, Lobby, Dock 1-3, Suite 200">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger btn-sm hidden" id="btn-delete-bldg" style="margin-right:auto;">Delete</button>
+        <button type="submit" class="btn btn-primary">Save Building</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Asset Modal -->
+<div class="modal-backdrop hidden" id="modal-asset" role="dialog" aria-modal="true" aria-labelledby="modal-asset-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-asset-title">Add Asset</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-asset">Close</button>
+    </div>
+    <form id="form-asset">
+      <div class="modal-body">
+        <input type="hidden" id="asset-id">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="asset-name">Asset name / tag *</label>
+            <input class="input" id="asset-name" required placeholder="e.g., RTU-1 Main Rooftop HVAC">
+          </div>
+          <div class="field">
+            <label for="asset-type">Category / type</label>
+            <select class="select" id="asset-type">
+              <option>HVAC</option>
+              <option>Electrical</option>
+              <option>Plumbing</option>
+              <option>Fire &amp; Life Safety</option>
+              <option>Roofing &amp; Envelope</option>
+              <option>Generator</option>
+              <option>Elevator &amp; Lift</option>
+              <option>Lighting</option>
+              <option>Doors &amp; Security</option>
+              <option>General Equipment</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="asset-building">Building *</label>
+            <select class="select" id="asset-building" required></select>
+          </div>
+          <div class="field">
+            <label for="asset-location">Floor / Room location</label>
+            <input class="input" id="asset-location" placeholder="e.g., Roof West / Mech Room 101">
+          </div>
+          <div class="field">
+            <label for="asset-make">Make / Model</label>
+            <input class="input" id="asset-make" placeholder="e.g., Carrier 48TC-08">
+          </div>
+          <div class="field">
+            <label for="asset-serial">Serial number</label>
+            <input class="input" id="asset-serial" placeholder="e.g., 3122C88412">
+          </div>
+          <div class="field">
+            <label for="asset-install">Install date</label>
+            <input type="date" class="input" id="asset-install">
+          </div>
+          <div class="field">
+            <label for="asset-warranty">Warranty expiry</label>
+            <input type="date" class="input" id="asset-warranty">
+          </div>
+          <div class="field full">
+            <label for="asset-notes">Notes</label>
+            <textarea class="textarea" id="asset-notes" placeholder="Filter sizes, belt part numbers, service contract notes..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger btn-sm hidden" id="btn-delete-asset" style="margin-right:auto;">Delete</button>
+        <button type="submit" class="btn btn-primary">Save Asset</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- QR Label Modal -->
+<div class="modal-backdrop hidden" id="modal-qr" role="dialog" aria-modal="true" aria-labelledby="modal-qr-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-qr-title">Asset QR Request Label</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-qr">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="qr-box">
+        <canvas id="qr-preview-canvas" width="220" height="220"></canvas>
+        <div id="qr-asset-label" style="font-weight:700;font-size:16px;"></div>
+        <div id="qr-asset-loc" style="font-size:13px;color:var(--muted);"></div>
+        <code id="qr-url-preview" style="font-size:11.5px;word-break:break-all;background:#fff;padding:6px 8px;border-radius:6px;border:1px solid var(--line);max-width:100%;"></code>
+      </div>
+      <p style="font-size:13px;color:var(--ink-2);margin:0;"><strong>How it works (no server):</strong> Scanning this QR code opens FacilityDesk with a new work order pre-filled for this asset. The request is saved on whichever device scans it.</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-secondary" id="btn-qr-test-open">Test pre-filled link</button>
+      <button type="button" class="btn btn-primary" id="btn-qr-print-sheet">Download Label Sheet PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- Vendor Modal -->
+<div class="modal-backdrop hidden" id="modal-vendor" role="dialog" aria-modal="true" aria-labelledby="modal-vendor-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-vendor-title">Add Vendor Contact</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-vendor">Close</button>
+    </div>
+    <form id="form-vendor">
+      <div class="modal-body">
+        <input type="hidden" id="vendor-id">
+        <div class="form-grid">
+          <div class="field">
+            <label for="vendor-name">Company / contact name *</label>
+            <input class="input" id="vendor-name" required placeholder="e.g., NorthStar Mechanical">
+          </div>
+          <div class="field">
+            <label for="vendor-trade">Trade *</label>
+            <input class="input" id="vendor-trade" required placeholder="e.g., HVAC, Electrical, Plumbing">
+          </div>
+          <div class="field">
+            <label for="vendor-phone">Phone</label>
+            <input type="tel" class="input" id="vendor-phone" placeholder="(248) 555-0142">
+          </div>
+          <div class="field">
+            <label for="vendor-email">Email</label>
+            <input type="email" class="input" id="vendor-email" placeholder="dispatch@example.com">
+          </div>
+          <div class="field full">
+            <label for="vendor-notes">Notes (account #, after-hours rate, etc.)</label>
+            <textarea class="textarea" id="vendor-notes"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger btn-sm hidden" id="btn-delete-vendor" style="margin-right:auto;">Delete</button>
+        <button type="submit" class="btn btn-primary">Save Vendor</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 3-Step Guided Setup Modal -->
+<div class="modal-backdrop hidden" id="modal-wizard" role="dialog" aria-modal="true" aria-labelledby="modal-wizard-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-wizard-title">Quick Setup — 3 Steps</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="wizard-skip">Skip</button>
+    </div>
+    <div class="modal-body">
+      <div class="wizard-steps" aria-label="Setup progress">
+        <div class="wizard-step active" id="wiz-ind-1">1. Building</div>
+        <div class="wizard-step" id="wiz-ind-2">2. Assets</div>
+        <div class="wizard-step" id="wiz-ind-3">3. First PM / WO</div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="wiz-step-1" class="list-stack">
+        <p style="margin:0;color:var(--ink-2);">Name your primary commercial property. You can add floors, rooms, and more details anytime.</p>
+        <div class="field">
+          <label for="wiz-bldg-name">Building name *</label>
+          <input class="input" id="wiz-bldg-name" placeholder="e.g., Main Street Office Building">
+        </div>
+        <div class="field">
+          <label for="wiz-bldg-addr">Address (optional)</label>
+          <input class="input" id="wiz-bldg-addr" placeholder="e.g., 100 Main St">
+        </div>
+        <div class="field">
+          <label for="wiz-bldg-floors">Floors (comma-separated)</label>
+          <input class="input" id="wiz-bldg-floors" value="Floor 1, Floor 2, Roof">
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="wiz-step-2" class="list-stack hidden">
+        <p style="margin:0;color:var(--ink-2);">Pick a few common commercial assets to start your register (you can edit or add more later):</p>
+        <div id="wiz-asset-picks" class="list-stack"></div>
+        <div class="field">
+          <label for="wiz-custom-asset">Or type a custom asset name</label>
+          <input class="input" id="wiz-custom-asset" placeholder="e.g., Walk-in Cooler #1">
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="wiz-step-3" class="list-stack hidden">
+        <p style="margin:0;color:var(--ink-2);">Create your first recurring PM task or open work order so your dashboard comes alive immediately.</p>
+        <div class="field">
+          <label for="wiz-first-type">What would you like to add first?</label>
+          <select class="select" id="wiz-first-type">
+            <option value="pm">Recurring Preventive Maintenance Task</option>
+            <option value="wo">Open Work Order</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="wiz-first-title">Title</label>
+          <input class="input" id="wiz-first-title" value="Quarterly HVAC filter &amp; belt check">
+        </div>
+        <div class="field">
+          <label for="wiz-first-due">Due date</label>
+          <input type="date" class="input" id="wiz-first-due">
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost hidden" id="wiz-back">Back</button>
+      <button type="button" class="btn btn-secondary" id="wiz-load-sample" style="margin-right:auto;">Try sample instead</button>
+      <button type="button" class="btn btn-primary" id="wiz-next">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pro Unlock / Upsell Modal -->
+<div class="modal-backdrop hidden" id="modal-pro" role="dialog" aria-modal="true" aria-labelledby="modal-pro-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-pro-title">Unlock FacilityDesk Pro — $29 once</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-pro">Close</button>
+    </div>
+    <div class="modal-body">
+      <p id="pro-upsell-reason" style="margin:0;font-weight:600;color:var(--accent-dark);"></p>
+      <ul class="check-list" style="margin:6px 0;">
+        <li>Unlimited buildings, assets, and work orders (Free: 1 building, 15 assets, 25 WOs)</li>
+        <li>18-item Commercial PM Templates library</li>
+        <li>Printable Work Order Sheet &amp; Monthly Maintenance Report PDFs</li>
+        <li>CSV exports &amp; printable Asset QR Label Sheets</li>
+      </ul>
+      <div id="pro-stripe-wrap" class="hidden">
+        <a id="pro-stripe-link" class="btn btn-primary" href="#" target="_blank" rel="noopener" style="width:100%;">Buy FacilityDesk Pro — $29 once</a>
+      </div>
+      <div style="border-top:1px solid var(--line);padding-top:12px;">
+        <label for="pro-code-input" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">Already have an unlock code?</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input class="input" id="pro-code-input" placeholder="Enter unlock code (e.g., FACILITY-…)" style="flex:1;min-width:190px;">
+          <button type="button" class="btn btn-secondary" id="btn-apply-code">Unlock</button>
+        </div>
+        <div id="pro-code-msg" style="font-size:13px;margin-top:6px;" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Undo Toast -->
+<div class="toast hidden" id="toast" role="status" aria-live="polite">
+  <span id="toast-msg"></span>
+  <button type="button" class="btn-undo hidden" id="toast-undo">Undo</button>
+</div>
+
+<script src="config.js"></script>
+<script src="qr.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
