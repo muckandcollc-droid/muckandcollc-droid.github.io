@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SharpAnswer — Practice Interviewer for All Fields | Muck &amp; Co</title>
+<meta name="description" content="Practice job interviews for 923 occupations across all 16 career fields. Backed by real U.S. Department of Labor O*NET 31.1 tasks, skills, and knowledge. 100% private in your browser.">
+<meta name="theme-color" content="#0f172a">
+<link rel="canonical" href="https://muckandcollc.com/interview-coach/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Muck &amp; Co Digital Tools">
+<meta property="og:title" content="SharpAnswer — Practice Interviewer for All Fields of Work">
+<meta property="og:description" content="Mock interviews backed by real O*NET 31.1 occupation data across 923 jobs. Instant on-device STAR feedback, filler-word tracking, and printable PDF prep sheets. One-time $19 Pro.">
+<meta property="og:url" content="https://muckandcollc.com/interview-coach/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SharpAnswer — Practice Interviewer for All Fields">
+<meta name="twitter:description" content="923 O*NET 31.1 occupations. Practice by voice or text with transparent on-device STAR and role-keyword feedback. Zero subscriptions.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M18 44V20h15c6 0 10 3.2 10 8.5 0 4.2-2.6 7-6.8 8l7.6 7.5h-8.2l-6.6-6.8H25V44h-7zm7-12.5h7.4c2.4 0 3.8-1.1 3.8-3s-1.4-3-3.8-3H25v6z' fill='%23f8f6f1'/%3E%3Ccircle cx='48' cy='18' r='5' fill='%23c2571a'/%3E%3C/svg%3E">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X2PEZX1Q7W"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-X2PEZX1Q7W');
+</script>
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SharpAnswer",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Web Browser",
+  "url": "https://muckandcollc.com/interview-coach/",
+  "description": "Client-side practice interviewer covering 923 occupations from the U.S. Department of Labor O*NET 31.1 Database, with on-device STAR feedback, voice dictation, and printable PDF prep sheets.",
+  "offers": [
+    { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free Tier" },
+    { "@type": "Offer", "price": "19", "priceCurrency": "USD", "name": "SharpAnswer Pro (One-Time)" }
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "Muck & Co LLC",
+    "url": "https://muckandcollc.com"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Where do SharpAnswer's interview questions come from?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Role-specific questions are built directly from the U.S. Department of Labor O*NET 31.1 Database (December 2026 release), covering 923 occupations' real core tasks, knowledge areas, skills, and work activities, paired with original behavioral and situational prompts."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are my answers, voice recordings, or camera video uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. SharpAnswer runs 100% in your browser over HTTPS. Your answers, history, and optional local recordings stay on your device and are never sent to a Muck & Co server."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does SharpAnswer use AI to predict hiring outcomes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Feedback uses transparent, rule-based on-device heuristics: STAR structure cues, filler-word detection, answer length and speaking pace, and keyword coverage against the role's O*NET skills and tasks."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the refund policy for SharpAnswer Pro?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "SharpAnswer Pro is a $19 one-time purchase backed by a 14-day refund guarantee. Email muckandcollc@gmail.com within 14 days if it isn't the right fit."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="sa-header">
+  <div class="wrap sa-header-inner">
+    <a class="sa-brand" href="https://muckandcollc.com/">
+      <span class="sa-brand-mark" aria-hidden="true">SA</span>
+      <span>
+        SharpAnswer
+        <span class="sa-brand-sub">by Muck &amp; Co LLC</span>
+      </span>
+    </a>
+    <nav class="sa-nav" aria-label="App navigation">
+      <a class="sa-nav-link" href="https://muckandcollc.com/cleancv/">CleanCV ($9)</a>
+      <a class="sa-nav-link" href="/guides/common-interview-questions-by-field/">Interview Guide</a>
+      <button type="button" class="sa-nav-link" id="btn-backup">Backup / Restore</button>
+      <button type="button" class="sa-nav-link" id="btn-help">Help</button>
+      <span id="pro-status-pill" class="pro-pill hidden">Pro Active</span>
+      <button type="button" class="btn btn-primary btn-sm" id="btn-open-pro">Unlock Pro · $19</button>
+    </nav>
+  </div>
+</header>
+
+<!-- Pro Unlock Banner -->
+<div id="pro-unlock-banner" class="sa-banner hidden" role="status">
+  <div class="wrap sa-banner-inner">
+    <div>
+      <strong>SharpAnswer Pro is unlocked on this browser.</strong>
+      Save your unlock code so you can restore Pro on another device:
+      <code id="banner-code-display" class="mono" style="background:rgba(0,0,0,0.25);padding:2px 7px;border-radius:5px;"></code>
+    </div>
+    <div class="sa-banner-actions">
+      <button type="button" class="btn btn-sm" id="btn-copy-code">Copy Code</button>
+      <button type="button" class="btn btn-sm" id="btn-copy-link">Copy Restore Link</button>
+      <button type="button" class="btn btn-sm" id="btn-dismiss-banner" aria-label="Dismiss">Hide</button>
+    </div>
+  </div>
+</div>
+
+<!-- Local Backup Reminder Banner -->
+<div id="backup-reminder-banner" class="sa-backup-banner hidden" role="status">
+  <div class="wrap sa-banner-inner">
+    <div>
+      <strong>Privacy reminder:</strong> Your practice sessions live only in this browser. Export a quick JSON backup so you never lose your history.
+    </div>
+    <div class="sa-banner-actions">
+      <button type="button" class="btn btn-outline btn-sm" id="btn-quick-backup">Export JSON Backup</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-backup">Later</button>
+    </div>
+  </div>
+</div>
+
+<section class="sa-hero">
+  <div class="wrap sa-hero-grid">
+    <div>
+      <div class="sa-eyebrow">O*NET® 31.1 Database · 100% On-Device</div>
+      <h1>Practice real interviews for any field of work.</h1>
+      <p class="sa-hero-lead">
+        Pick from 923 U.S. Department of Labor O*NET® occupations—from electricians and registered nurses to software developers and plant managers. Answer by voice or text, get instant STAR &amp; role-skill feedback, and print a role prep sheet.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="#workspace" class="btn btn-primary">Start Free Practice</a>
+        <button type="button" class="btn btn-outline" id="btn-hero-pro" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.28);">See Pro ($19 One-Time)</button>
+      </div>
+      <div class="sa-hero-stats">
+        <div class="sa-stat"><strong id="stat-occ">923</strong><span>O*NET® Occupations</span></div>
+        <div class="sa-stat"><strong>16</strong><span>Career Clusters</span></div>
+        <div class="sa-stat"><strong id="stat-prompts">13,738</strong><span>Role Prompts</span></div>
+        <div class="sa-stat"><strong>0%</strong><span>Data Uploaded</span></div>
+      </div>
+    </div>
+    <div class="sa-hero-card">
+      <h2>How a SharpAnswer session works</h2>
+      <div class="sa-hero-steps">
+        <div class="sa-hero-step">
+          <div class="sa-step-num">1</div>
+          <div>
+            <strong>Search your exact occupation</strong>
+            <span>Autocomplete across 923 O*NET® 31.1 roles and thousands of everyday job titles.</span>
+          </div>
+        </div>
+        <div class="sa-hero-step">
+          <div class="sa-step-num">2</div>
+          <div>
+            <strong>Answer aloud or by typing</strong>
+            <span>Configurable timer, browser speech-to-text, optional local camera self-view for eye contact.</span>
+          </div>
+        </div>
+        <div class="sa-hero-step">
+          <div class="sa-step-num">3</div>
+          <div>
+            <strong>Review transparent practice feedback</strong>
+            <span>STAR checklist, filler-word count, speaking pace, role skill coverage, and a STAR outline.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="sa-main" id="workspace">
+  <div class="wrap">
+    <div class="sa-tabs" role="tablist" aria-label="SharpAnswer workspace">
+      <button type="button" class="sa-tab active" role="tab" data-tab="setup" id="tab-btn-setup">1. Pick Role &amp; Setup</button>
+      <button type="button" class="sa-tab" role="tab" data-tab="practice" id="tab-btn-practice">2. Mock Interview</button>
+      <button type="button" class="sa-tab" role="tab" data-tab="history" id="tab-btn-history">3. History &amp; Favorites <span class="badge-pro" data-pro-badge>Pro</span></button>
+      <button type="button" class="sa-tab" role="tab" data-tab="prepsheet" id="tab-btn-prepsheet">4. PDF Prep Sheet <span class="badge-pro" data-pro-badge>Pro</span></button>
+    </div>
+
+    <!-- TAB 1: ROLE & SETUP -->
+    <section id="panel-setup" role="tabpanel">
+      <div class="setup-grid">
+        <div class="card">
+          <h2 class="card-title">Find your occupation</h2>
+          <p class="card-sub">Search any job title (e.g., Electrician, Registered Nurse, Software Developer, Accountant, Welder, Chef) or browse by career cluster.</p>
+
+          <div class="search-wrap">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="role-search" class="search-input" placeholder="Search 923 occupations (e.g., Registered Nurse, Welder, Accountant)..." autocomplete="off" aria-label="Search occupations">
+            <div id="search-results" class="search-results hidden" role="listbox"></div>
+          </div>
+
+          <div id="cluster-pills" class="cluster-pills" aria-label="Career clusters"></div>
+          <div id="cluster-role-list" class="role-list" aria-label="Occupations in selected cluster"></div>
+
+          <div class="controls-row">
+            <div class="field">
+              <label for="exp-level">Experience Level</label>
+              <select id="exp-level">
+                <option value="entry">Entry-Level / Apprentice</option>
+                <option value="mid" selected>Mid-Career / Experienced</option>
+                <option value="senior">Senior / Lead Specialist</option>
+                <option value="manager">Supervisor / Manager</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="timer-sec">Answer Timer</label>
+              <select id="timer-sec">
+                <option value="60">60 seconds</option>
+                <option value="90">90 seconds</option>
+                <option value="120" selected>120 seconds (Recommended)</option>
+                <option value="180">180 seconds</option>
+                <option value="0">No timer</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="q-focus">Question Mix</label>
+              <select id="q-focus">
+                <option value="balanced" selected>Balanced Mix</option>
+                <option value="tasks">Role Tasks (Behavioral)</option>
+                <option value="knowledge">Technical &amp; Knowledge</option>
+                <option value="situational">Work Activities &amp; Situational</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="free-role-notice" class="honest-note hidden"></div>
+        </div>
+
+        <div class="card" id="role-preview-card">
+          <div class="role-preview-head">
+            <div>
+              <span class="tag tag-teal mono" id="prev-code">Loading O*NET® 31.1…</span>
+              <h2 class="card-title" id="prev-title" style="margin-top:6px;">Select an occupation</h2>
+              <p style="font-size:0.82rem;color:var(--muted);" id="prev-zone"></p>
+            </div>
+          </div>
+          <p id="prev-desc" style="font-size:0.9rem;color:var(--ink-2);margin-bottom:14px;">Pick any occupation on the left to inspect its real O*NET® tasks, skills, and knowledge areas.</p>
+
+          <div style="margin-bottom:12px;">
+            <strong style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);">Top O*NET® Skills</strong>
+            <div id="prev-skills" class="tag-list"></div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <strong style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);">Key Knowledge Areas</strong>
+            <div id="prev-know" class="tag-list"></div>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <strong style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);">Sample Core Tasks</strong>
+            <ul id="prev-tasks" class="mini-list"></ul>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btn-start-session" style="flex:1 1 180px;">Start Mock Interview</button>
+            <button type="button" class="btn btn-outline" id="btn-open-prep">PDF Prep Sheet</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MOCK INTERVIEW -->
+    <section id="panel-practice" class="hidden" role="tabpanel">
+      <div class="card">
+        <div class="stage-top">
+          <div>
+            <strong id="stage-role-name" style="font-size:1.05rem;">—</strong>
+            <span id="stage-q-counter" style="margin-left:10px;font-size:0.85rem;color:var(--muted);font-weight:600;">Question 1 of 3</span>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-fav-q" title="Save to favorites (Pro)">☆ Save Question</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-cam">Camera Self-View</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-change-role">Change Role</button>
+          </div>
+        </div>
+
+        <div class="progress-track"><div class="progress-fill" id="stage-progress" style="width:0%"></div></div>
+
+        <div class="q-box">
+          <div class="q-meta">
+            <span class="q-badge" id="q-category">Core Task</span>
+            <div class="timer-pill" id="timer-display">
+              <span class="mono" id="timer-text">02:00</span>
+              <button type="button" id="btn-timer-toggle" style="background:rgba(255,255,255,0.16);border:0;color:#fff;border-radius:6px;padding:3px 8px;font-size:0.76rem;cursor:pointer;font-weight:700;">Start</button>
+              <button type="button" id="btn-timer-reset" style="background:transparent;border:0;color:#cbd5e1;font-size:0.76rem;cursor:pointer;">Reset</button>
+            </div>
+          </div>
+          <div class="q-text" id="q-text">Select a role and click Start Mock Interview to begin.</div>
+          <div class="q-source" id="q-source"></div>
+        </div>
+
+        <div class="stage-body no-cam" id="stage-body">
+          <div>
+            <label for="answer-input" style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:6px;color:var(--ink-2);">Your Answer (type or dictate with microphone)</label>
+            <textarea id="answer-input" class="answer-area" placeholder="Use the STAR structure: describe the Situation, your Task, the specific Actions you took, and the measurable Result..."></textarea>
+            <div id="speech-notice" class="honest-note hidden"></div>
+            <div class="stage-toolbar">
+              <div class="toolbar-group">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-mic">🎤 Speak Answer</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-record">⏺ Local Record (Pro)</button>
+                <span id="live-word-count" style="font-size:0.82rem;color:var(--muted);font-weight:600;">0 words</span>
+              </div>
+              <div class="toolbar-group">
+                <button type="button" class="btn btn-teal" id="btn-analyze">Analyze Answer</button>
+                <button type="button" class="btn btn-primary" id="btn-next-q">Next Question →</button>
+              </div>
+            </div>
+            <div id="local-recording-playback" class="hidden" style="margin-top:12px;padding:12px;background:var(--surface-alt);border-radius:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <strong style="font-size:0.86rem;">Local Practice Recording (stays on your device)</strong>
+                <a id="rec-download-link" class="btn btn-outline btn-sm" download="sharpanswer-practice.webm">Download Recording</a>
+              </div>
+              <video id="rec-playback-video" controls style="width:100%;max-height:220px;border-radius:8px;background:#000;"></video>
+            </div>
+          </div>
+
+          <div class="cam-box hidden" id="cam-box">
+            <video id="cam-preview" autoplay muted playsinline></video>
+            <div class="cam-note">
+              <strong>Local self-view active.</strong> Check your eye contact and posture. Video stays strictly on your device and is never uploaded.
+            </div>
+          </div>
+        </div>
+
+        <!-- Feedback Panel -->
+        <div id="feedback-card" class="hidden" style="margin-top:22px;padding-top:20px;border-top:1.5px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <h3 style="font-size:1.1rem;">On-Device Practice Feedback</h3>
+            <span class="tag tag-teal" id="fb-overall-badge">STAR 0/4</span>
+          </div>
+
+          <div class="fb-grid">
+            <div class="fb-metric"><strong id="fb-words">0</strong><span>Word Count (target 120–260)</span></div>
+            <div class="fb-metric"><strong id="fb-pace">—</strong><span>Estimated Pace / Duration</span></div>
+            <div class="fb-metric"><strong id="fb-fillers">0</strong><span>Filler Words Detected</span></div>
+            <div class="fb-metric"><strong id="fb-kw-pct">0%</strong><span>Role Skill Keywords Hit</span></div>
+          </div>
+
+          <div class="star-grid" id="fb-star-grid"></div>
+
+          <div style="margin-bottom:12px;">
+            <strong style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);">Role Keywords &amp; Skills Coverage</strong>
+            <div id="fb-kw-tags" class="tag-list"></div>
+          </div>
+
+          <div id="fb-filler-detail" style="font-size:0.86rem;color:var(--ink-2);margin-bottom:10px;"></div>
+
+          <div class="outline-box" id="fb-outline"></div>
+
+          <div class="honest-note">
+            <strong>Transparent practice feedback:</strong> Scores are calculated locally in your browser using deterministic rules (STAR cue phrases, filler-word matching, word count/timing, and O*NET® role keyword matching). This is a practice aid—not AI grading and not a hiring prediction.
+          </div>
+        </div>
+
+        <!-- Free Session Limit Gate -->
+        <div id="free-limit-gate" class="pro-gate hidden" style="margin-top:20px;">
+          <h3>You completed all 3 free questions for this session</h3>
+          <p>Upgrade to SharpAnswer Pro ($19 one-time) for unlimited questions per session, unlimited roles across all 923 O*NET® occupations, session history &amp; progress charts, local recording, and printable PDF prep sheets.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btn-gate-pro">Unlock Pro · $19 One-Time</button>
+            <button type="button" class="btn btn-outline" id="btn-restart-free">Restart 3-Question Free Session</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTORY & FAVORITES (PRO) -->
+    <section id="panel-history" class="hidden" role="tabpanel">
+      <div id="history-pro-gate" class="pro-gate">
+        <h3>Session History, Progress Charts &amp; Saved Favorites</h3>
+        <p>Track your STAR structure score, filler-word reduction, and role keyword coverage over time, and bookmark tricky questions to drill again. Included in SharpAnswer Pro ($19 one-time).</p>
+        <button type="button" class="btn btn-primary" data-open-pro>Unlock Pro · $19 One-Time</button>
+      </div>
+
+      <div id="history-pro-content" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <div>
+              <h2 class="card-title">Progress Over Time</h2>
+              <p class="card-sub" style="margin-bottom:0;">STAR structure score (%) and role keyword coverage (%) across your saved practice answers.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-clear-history">Clear History</button>
+          </div>
+          <div id="progress-chart" class="chart-wrap"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Saved Favorite Questions</h2>
+          <p class="card-sub">Click any saved question to jump straight into practicing it.</p>
+          <div id="favorites-list"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Practice Session Log</h2>
+          <p class="card-sub">Stored 100% locally in your browser.</p>
+          <div id="history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PDF PREP SHEET (PRO) -->
+    <section id="panel-prepsheet" class="hidden" role="tabpanel">
+      <div id="prep-pro-gate" class="pro-gate">
+        <h3>Printable PDF Role Prep Sheet</h3>
+        <p>Generate a clean, structured interview cheat sheet for any of the 923 O*NET® occupations—complete with core tasks, top skills, 10 likely role-specific questions, STAR reminders, and smart questions to ask the interviewer.</p>
+        <button type="button" class="btn btn-primary" data-open-pro>Unlock Pro · $19 One-Time</button>
+      </div>
+
+      <div id="prep-pro-content" class="hidden">
+        <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <p style="font-size:0.9rem;color:var(--muted);">Ready to print or save as PDF using your browser's Print dialog.</p>
+          <button type="button" class="btn btn-primary" id="btn-print-prep">Print / Save as PDF</button>
+        </div>
+        <div id="prep-sheet-doc" class="prep-sheet-doc"></div>
+      </div>
+    </section>
+
+    <!-- FREE VS PRO -->
+    <section class="info-section no-print" aria-labelledby="pricing-heading">
+      <h2 id="pricing-heading" style="font-size:1.45rem;">Simple, one-time pricing — no job-hunt subscriptions</h2>
+      <p style="color:var(--muted);margin-top:4px;font-size:0.94rem;">Other interview platforms charge $20–$79 every month. Pay once, keep it on your device, and practice at your own pace.</p>
+      <div class="compare-grid">
+        <div class="plan-card">
+          <span class="tag">Free Forever</span>
+          <div class="plan-price">$0</div>
+          <p style="color:var(--muted);font-size:0.88rem;">Try a real mock interview right away—no sign-up required.</p>
+          <ul class="plan-list">
+            <li>1 active occupation from all 923 O*NET® 31.1 roles</li>
+            <li>3 practice questions per session</li>
+            <li>Typing or browser voice dictation (Web Speech API)</li>
+            <li>Optional local camera self-view for eye contact</li>
+            <li>Full on-device STAR, filler-word, pace &amp; keyword feedback</li>
+            <li>Structured STAR answer outline for every question</li>
+          </ul>
+          <a href="#workspace" class="btn btn-outline" style="width:100%;">Practice Free Now</a>
+        </div>
+        <div class="plan-card featured">
+          <span class="tag tag-teal">One-Time Purchase · 14-Day Refund</span>
+          <div class="plan-price">$19 <span style="font-size:0.9rem;font-weight:600;color:var(--muted);">one-time</span></div>
+          <p style="color:var(--muted);font-size:0.88rem;">Everything you need to prepare across multiple roles and interviews.</p>
+          <ul class="plan-list">
+            <li>Unlimited questions per practice session</li>
+            <li>Switch freely across all 923 O*NET® 31.1 occupations</li>
+            <li>Printable / Save-as-PDF Role Prep Sheets for any job</li>
+            <li>Full Session History &amp; visual Progress Chart</li>
+            <li>Saved Favorite Questions bank</li>
+            <li>Local audio/video practice recording &amp; playback</li>
+            <li>JSON Backup &amp; Restore across devices</li>
+          </ul>
+          <button type="button" class="btn btn-primary" style="width:100%;" data-open-pro>Unlock SharpAnswer Pro · $19</button>
+        </div>
+      </div>
+
+      <!-- CleanCV Cross-Link -->
+      <div class="cleancv-promo">
+        <div>
+          <h3>Need an ATS-ready resume before the interview?</h3>
+          <p>Pair SharpAnswer with <strong>CleanCV</strong> ($9 one-time)—our private, browser-local resume and cover letter builder with ATS keyword checking.</p>
+        </div>
+        <a href="https://muckandcollc.com/cleancv/" class="btn btn-primary">Open CleanCV →</a>
+      </div>
+    </section>
+
+    <!-- DATA SOURCES & ATTRIBUTION -->
+    <section class="info-section card no-print" id="data-sources" aria-labelledby="sources-heading">
+      <h2 id="sources-heading" class="card-title">Data Sources &amp; Methodology</h2>
+      <p style="font-size:0.92rem;color:var(--ink-2);margin-top:8px;">
+        This page includes information from the <a href="https://www.onetcenter.org/database.html" target="_blank" rel="noopener">O*NET® 31.1 Database</a> (December 2026 Release) by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0 license</a>. O*NET® is a trademark of USDOL/ETA. Muck &amp; Co LLC has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications.
+      </p>
+      <p style="font-size:0.88rem;color:var(--muted);margin-top:10px;">
+        <strong>What Muck &amp; Co LLC added:</strong> We grouped 923 O*NET® occupations into 16 career clusters, generated role-specific interview prompts from each occupation's published Core Tasks, Knowledge areas, and Work Activities, wrote 24 original behavioral/situational questions tailored by experience level, and built the on-device STAR, filler-word, pace, and keyword practice feedback engine. Questions are not scraped from third-party sites and do not claim to represent any specific employer. For a summary of changes or questions, email <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a>.
+      </p>
+    </section>
+
+    <!-- FAQ -->
+    <section class="info-section no-print" aria-labelledby="faq-heading">
+      <h2 id="faq-heading" style="font-size:1.35rem;">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>How private is SharpAnswer?</summary>
+          <p>100% private. SharpAnswer runs entirely in your browser over HTTPS. Your answers, favorites, session history, and optional camera/audio recordings never leave your device. Use Backup / Restore to export a JSON copy whenever you want.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does voice dictation work on every browser?</summary>
+          <p>Voice dictation uses the browser's built-in Web Speech API, which works best in Chrome, Edge, and Safari. If your browser does not support speech recognition, SharpAnswer automatically falls back to typing with the exact same STAR and keyword feedback.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Is the feedback AI or a hiring prediction?</summary>
+          <p>No. We use transparent, deterministic on-device checks: STAR structure cues, filler-word counting, word count &amp; speaking pace, and keyword overlap against the role's O*NET® skills and tasks. That means zero API costs, instant results, and full privacy.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How does Pro unlock work across devices, and what if I want a refund?</summary>
+          <p>After purchasing Pro ($19 one-time), you receive an unlock code and a one-click restore link to unlock Pro on any browser or device you own. If SharpAnswer Pro isn't helpful, email <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a> within 14 days for a full refund.</p>
+        </details>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="sa-footer no-print">
+  <div class="wrap sa-footer-grid">
+    <div>
+      <strong style="color:#fff;">SharpAnswer</strong> by <a href="https://muckandcollc.com/">Muck &amp; Co LLC</a> (White Lake, MI)<br>
+      Support &amp; 14-day refunds: <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a>
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+      <a href="https://muckandcollc.com/">All Tools</a>
+      <a href="https://muckandcollc.com/cleancv/">CleanCV</a>
+      <a href="/guides/common-interview-questions-by-field/">Interview Guide</a>
+      <a href="https://muckandcollc.com/security/">Security</a>
+      <a href="https://muckandcollc.com/terms/">Terms</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ONBOARDING MODAL -->
+<div id="modal-onboarding" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboard-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="onboard-title" style="font-size:1.25rem;">Welcome to SharpAnswer</h2>
+      <button type="button" class="modal-close" data-close-modal="modal-onboarding" aria-label="Close">×</button>
+    </div>
+    <p style="color:var(--ink-2);font-size:0.93rem;margin-bottom:14px;">Practice interviews backed by real U.S. Department of Labor O*NET® 31.1 occupational data—100% private in your browser.</p>
+    <ol class="mini-list" style="font-size:0.9rem;margin-bottom:18px;">
+      <li><strong>Search your role</strong> from 923 occupations and choose your experience level and timer.</li>
+      <li><strong>Answer by voice or typing</strong>, with optional local camera self-view to check eye contact.</li>
+      <li><strong>Review instant on-device feedback</strong> on STAR structure, filler words, pace, and role skills.</li>
+    </ol>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button type="button" class="btn btn-primary" data-close-modal="modal-onboarding">Start Practicing</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRO MODAL -->
+<div id="modal-pro" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pro-modal-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="pro-modal-title" style="font-size:1.25rem;">SharpAnswer Pro — $19 One-Time</h2>
+      <button type="button" class="modal-close" data-close-modal="modal-pro" aria-label="Close">×</button>
+    </div>
+    <p style="color:var(--ink-2);font-size:0.9rem;margin-bottom:12px;">Unlock every feature forever with a single payment. No recurring charges. 14-day refund guarantee.</p>
+    <ul class="plan-list" style="margin:10px 0 16px;font-size:0.88rem;">
+      <li>Unlimited questions per practice session</li>
+      <li>Unlimited roles across all 923 O*NET® 31.1 occupations</li>
+      <li>Printable / Save-as-PDF Role Prep Sheets</li>
+      <li>Session History, Progress Charts &amp; Saved Favorites</li>
+      <li>Local Audio/Video Recording &amp; Playback</li>
+    </ul>
+
+    <div id="pro-checkout-area" style="margin-bottom:18px;padding:12px;background:var(--surface-alt);border-radius:10px;"></div>
+
+    <div style="border-top:1px solid var(--border);padding-top:14px;">
+      <label for="unlock-code-input" style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:6px;">Already have an unlock code?</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="unlock-code-input" placeholder="Enter your unlock code" style="flex:1;padding:9px 11px;border:1px solid var(--border-strong);border-radius:8px;text-transform:uppercase;" autocomplete="off">
+        <button type="button" class="btn btn-teal" id="btn-submit-code">Unlock</button>
+      </div>
+      <div id="unlock-status" class="status-msg" role="alert"></div>
+    </div>
+  </div>
+</div>
+
+<!-- HELP MODAL -->
+<div id="modal-help" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="help-modal-title" style="font-size:1.25rem;">Help &amp; Support</h2>
+      <button type="button" class="modal-close" data-close-modal="modal-help" aria-label="Close">×</button>
+    </div>
+    <div style="display:grid;gap:12px;font-size:0.9rem;color:var(--ink-2);">
+      <div><strong>How STAR feedback works:</strong> SharpAnswer checks your answer for Situation (context/when), Task (goal/responsibility), Action (concrete steps you took), and Result (outcome/metrics). Aim for 120–260 words (about 60–110 seconds spoken).</div>
+      <div><strong>Voice &amp; Camera privacy:</strong> Microphone dictation uses your browser's Web Speech API. Camera self-view and Pro local recording run strictly inside your browser; nothing is uploaded.</div>
+      <div><strong>Backups:</strong> Click <em>Backup / Restore</em> in the top bar to save your sessions and favorites as a JSON file, or restore them on another computer.</div>
+      <div><strong>Support &amp; 14-Day Refund:</strong> Questions, bugs, or refund requests? Email <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a> and Brad / Muck &amp; Co LLC will take care of you.</div>
+    </div>
+  </div>
+</div>
+
+<!-- BACKUP MODAL -->
+<div id="modal-backup" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="backup-modal-title" style="font-size:1.25rem;">Backup &amp; Restore Local Data</h2>
+      <button type="button" class="modal-close" data-close-modal="modal-backup" aria-label="Close">×</button>
+    </div>
+    <p style="font-size:0.9rem;color:var(--ink-2);margin-bottom:14px;">All SharpAnswer data stays on your device. Export a JSON file to back up your session history and favorites, or import a backup file below.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+      <button type="button" class="btn btn-teal" id="btn-export-json">Export JSON Backup</button>
+      <label class="btn btn-outline" style="cursor:pointer;">
+        Import JSON Backup
+        <input type="file" id="input-import-json" accept="application/json,.json" style="display:none;">
+      </label>
+    </div>
+    <div id="backup-status" class="status-msg" role="status"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
