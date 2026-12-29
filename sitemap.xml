@@ -75,19 +75,28 @@
     <lastmod>2026-12-29</lastmod>
   </url>
   <url>
-    <loc>https://muckandcollc.com/guides/church-facility-maintenance-checklist/</loc>
+    <loc>https://muckandcollc.com/about/</loc>
     <lastmod>2026-12-29</lastmod>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://muckandcollc.com/guides/work-order-template/</loc>
+    <loc>https://muckandcollc.com/for-business/</loc>
     <lastmod>2026-12-29</lastmod>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://muckandcollc.com/guides/tool-crib-inventory-template/</loc>
+    <loc>https://muckandcollc.com/security/</loc>
     <lastmod>2026-12-29</lastmod>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://muckandcollc.com/guides/hot-work-permit-template/</loc>
+    <loc>https://muckandcollc.com/contact/</loc>
     <lastmod>2026-12-29</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://muckandcollc.com/terms/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <priority>0.5</priority>
   </url>
 </urlset>
