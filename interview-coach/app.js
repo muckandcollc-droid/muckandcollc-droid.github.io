@@ -300,7 +300,7 @@
     var lq = String(query || '').toLowerCase().trim();
     if (!lq) return [];
     var wantsPostsec = /postsecondary|professor|college|university/.test(lq);
-    var parts = lq.split(/s+/).filter(Boolean);
+    var parts = lq.split(/\s+/).filter(Boolean);
 
     return indexData.items.map(function (it) {
       var lt = it.t.toLowerCase();
@@ -544,7 +544,7 @@
   /* On-Device Practice Feedback Engine (Transparent Heuristics) */
   function analyzeAnswer(text, occ, elapsedSec) {
     var clean = String(text || '').trim();
-    var words = clean ? clean.split(/s+/).filter(Boolean) : [];
+    var words = clean ? clean.split(/\s+/).filter(Boolean) : [];
     var wordCount = words.length;
     var lower = clean.toLowerCase();
 
@@ -552,25 +552,25 @@
     var starChecks = [
       {
         key: 'Situation',
-        pass: /(when|while|during|at my|in my|last|recently|project|shift|client|patient|customer|team|plant|site|job|quarter|month|year|faced|situation|context|worked on)/i.test(clean) && wordCount >= 18,
+        pass: /\b(when|while|during|at my|in my|last|recently|project|shift|client|patient|customer|team|plant|site|job|quarter|month|year|faced|situation|context|worked on)\b/i.test(clean) && wordCount >= 18,
         tipPass: 'Context detected—you set the scene clearly.',
         tipMiss: 'Add 1–2 sentences setting the scene (where, when, and what was at stake).'
       },
       {
         key: 'Task',
-        pass: /(goal|responsible|needed to|had to|task|objective|challenge|assigned|required|target|problem|issue|my role|asked to|deadline|priority)/i.test(clean),
+        pass: /\b(goal|responsible|needed to|had to|task|objective|challenge|assigned|required|target|problem|issue|my role|asked to|deadline|priority)\b/i.test(clean),
         tipPass: 'Responsibility or goal is clearly stated.',
         tipMiss: 'State your specific responsibility or the target you had to hit.'
       },
       {
         key: 'Action',
-        pass: /(i (built|created|led|fixed|inspected|tested|developed|organized|coordinated|implemented|reviewed|checked|updated|trained|resolved|designed|analyzed|measured|scheduled|communicated|collaborated|diagnosed|documented|replaced|prepared|verified|set up|worked with|spoke with)|first i|then i|my approach|steps i took)/i.test(clean),
+        pass: /\b(i (built|created|led|fixed|inspected|tested|developed|organized|coordinated|implemented|reviewed|checked|updated|trained|resolved|designed|analyzed|measured|scheduled|communicated|collaborated|diagnosed|documented|replaced|prepared|verified|set up|worked with|spoke with)|first i|then i|my approach|steps i took)\b/i.test(clean),
         tipPass: 'Specific "I" actions detected.',
         tipMiss: 'Use concrete "I" verbs (e.g., "I inspected…", "I coordinated…", "I verified…") rather than only "we".'
       },
       {
         key: 'Result',
-        pass: /(result|outcome|reduced|increased|improved|saved|completed|achieved|delivered|resolved|prevented|passed|zero|%|percent|faster|on time|ahead of|under budget|learned|feedback|retained|cut down|avoided)/i.test(clean),
+        pass: /\b(result|outcome|reduced|increased|improved|saved|completed|achieved|delivered|resolved|prevented|passed|zero|%|percent|faster|on time|ahead of|under budget|learned|feedback|retained|cut down|avoided)\b/i.test(clean),
         tipPass: 'Outcome or measurable result detected.',
         tipMiss: 'Close with the outcome—time saved, errors avoided, safety/quality metric, or what you learned.'
       }
@@ -578,7 +578,7 @@
     var starScore = starChecks.filter(function (s) { return s.pass; }).length;
 
     // Filler words
-    var fillerRe = /(um+|uh+|like|you know|basically|actually|literally|sort of|kind of|i mean)/gi;
+    var fillerRe = /\b(um+|uh+|like|you know|basically|actually|literally|sort of|kind of|i mean)\b/gi;
     var fillerMatches = lower.match(fillerRe) || [];
     var fillerCounts = {};
     fillerMatches.forEach(function (f) { fillerCounts[f] = (fillerCounts[f] || 0) + 1; });
@@ -600,7 +600,7 @@
     var hitKws = [];
     var missKws = [];
     roleKws.forEach(function (kw) {
-      var tokens = kw.split(/s+/).filter(function (t) { return t.length >= 4; });
+      var tokens = kw.split(/\s+/).filter(function (t) { return t.length >= 4; });
       var matched = lower.indexOf(kw) !== -1 || (tokens.length > 0 && tokens.some(function (t) { return lower.indexOf(t) !== -1; }));
       if (matched) hitKws.push(kw);
       else missKws.push(kw);
@@ -1034,7 +1034,7 @@
 
   function updateWordCount() {
     var t = $('answer-input').value.trim();
-    var n = t ? t.split(/s+/).filter(Boolean).length : 0;
+    var n = t ? t.split(/\s+/).filter(Boolean).length : 0;
     $('live-word-count').textContent = n + (n === 1 ? ' word' : ' words');
   }
 
