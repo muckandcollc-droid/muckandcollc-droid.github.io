@@ -95,6 +95,14 @@
   </figure>
 </section>
 
+  <div id="unlock-banner" hidden style="background:#edf7f2;border:1px solid #9fd3bc;border-radius:10px;padding:14px 16px;margin:0 0 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+    <div><strong>Envelope Studio Pro unlocked!</strong> Save your unlock code or bookmark your restore link for another device/browser: <code id="saved-unlock-code" style="background:#fff;padding:2px 6px;border-radius:4px;border:1px solid #cde5d9;"></code></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-ghost btn-small" id="btn-copy-code">Copy code</button>
+      <button type="button" class="btn btn-ghost btn-small" id="btn-copy-restore">Copy restore link</button>
+      <button type="button" class="btn btn-ghost btn-small" id="btn-dismiss-unlock">Dismiss</button>
+    </div>
+  </div>
   <section class="summary" id="summary" aria-live="polite"></section>
 
   <div class="layout">
@@ -159,6 +167,7 @@
       <button type="button" class="btn btn-ghost btn-small" id="btn-save-period">Save this pay period</button>
       <button type="button" class="btn btn-ghost btn-small" id="btn-backup">Download backup (JSON)</button>
       <label class="btn btn-ghost btn-small file-btn">Restore backup<input type="file" id="restore-file" accept="application/json,.json" hidden></label>
+        <p class="muted" style="font-size:0.82rem;margin:6px 0 0;width:100%;">Your plan stays in this browser's storage. Clearing browser data removes it — download a JSON backup to keep a copy or move to another device.</p>
     </div>
     <div id="saved-periods" class="saved-periods"></div>
     <p class="status" id="status" role="status"></p>
