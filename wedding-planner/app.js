@@ -446,7 +446,9 @@
     if (hashes.includes(hash)) {
       setPro(true);
       hideProModal();
-      if (opts && opts.showCodeBanner) showUnlockedCodeBanner(c);
+      showUnlockedCodeBanner(c);
+      const appShell = document.getElementById('app-shell');
+      if (appShell && appShell.classList.contains('hidden')) openApp({ skipWizard: true });
       toast('Pro unlocked on this browser');
       renderAll();
       return true;
