@@ -12,37 +12,52 @@
   --amber: #c2571a !important;
 }
 body {
-  background: var(--bg) !important;
-  color: var(--text) !important;
+  background: #f8f6f1 !important;
+  color: #0f172a !important;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 .guide-hero, .hero {
-  background: linear-gradient(180deg, #0b1220 0%, #0f172a 100%) !important;
-  color: #f8fafc !important;
-  padding: 52px 0 46px !important;
-  border-bottom: 1px solid #1e293b;
+  background: #f8f6f1 !important;
+  color: #0f172a !important;
+  padding: 40px 0 56px !important;
 }
-.guide-hero h1, .hero h1 { color: #ffffff !important; font-weight: 800 !important; }
-.guide-hero h1 span, .hero h1 span { color: #fbbf24 !important; }
-.guide-hero .lede, .hero .lede, .guide-hero p, .hero p { color: #cbd5e1 !important; }
+.guide-hero h1, .hero h1 { color: #0f172a !important; font-weight: 800 !important; }
+.guide-hero h1 span, .hero h1 span { color: #0f5c5c !important; }
+.guide-hero .lede, .hero .lede { color: #334155 !important; }
+.guide-hero .crumb, .guide .crumb { color: #5b6779 !important; }
+.guide-hero .crumb a, .guide .crumb a { color: #0f5c5c !important; }
 .guide-hero .eyebrow, .hero .eyebrow {
-  background: rgba(217, 119, 6, 0.16) !important;
-  color: #fbbf24 !important;
-  border: 1px solid rgba(251, 191, 36, 0.28) !important;
+  background: #e6f2f2 !important;
+  color: #0f5c5c !important;
+  border: 1px solid #b8dddd !important;
 }
-.guide-hero .shot figcaption, .hero .shot figcaption {
-  background: #1e293b !important; color: #cbd5e1 !important; border-top-color: #334155 !important;
+.shot {
+  background: #ffffff !important;
+  border: 1px solid #e2ddd3 !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08) !important;
 }
-.guide-hero .shot figcaption a, .hero .shot figcaption a { color: #fbbf24 !important; }
-.guide-hero .shot, .hero .shot { background: #1e293b !important; border-color: #334155 !important; }
+.shot figcaption {
+  background: #f1eee7 !important;
+  color: #475569 !important;
+  border-top: 1px solid #e2ddd3 !important;
+}
+.shot figcaption a { color: #0f5c5c !important; font-weight: 600; }
 
-.guide { padding: 44px 0 52px !important; }
 .guide h2, .guide h3, .guide h4 { color: #0f172a !important; }
 .guide p, .guide li { color: #334155 !important; }
 .guide a { color: #0f5c5c; }
 .guide strong { color: #0f172a; }
+.guide details {
+  background: #ffffff !important;
+  border: 1px solid #e2ddd3 !important;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
+}
+.guide summary { color: #0f172a !important; font-weight: 700; }
 .guide .table-wrap, .guide table {
-  background: #ffffff !important; border-color: #e2ddd3 !important;
+  background: #ffffff !important;
+  border-color: #e2ddd3 !important;
 }
 .guide th { background: #f1eee7 !important; color: #0f172a !important; border-color: #e2ddd3 !important; }
 .guide td { color: #334155 !important; border-color: #e2ddd3 !important; }
@@ -60,6 +75,8 @@ body {
   border: 1px solid #e2ddd3 !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 }
+.season-strip strong { color: #0f172a !important; }
+.season-strip span { color: #5b6779 !important; }
 .guide-card:hover { border-color: #0f5c5c !important; }
 .guide-card h2 { color: #0f172a !important; }
 .guide-card p { color: #5b6779 !important; }
@@ -84,10 +101,8 @@ body {
   color: #0f172a !important;
   border: 1px solid #cbd5e1 !important;
 }
-.guide-hero .btn-ghost, .hero .btn-ghost {
-  background: rgba(255,255,255,0.1) !important;
-  color: #f8fafc !important;
-  border-color: rgba(255,255,255,0.25) !important;
+.btn-ghost:hover {
+  background: #f1eee7 !important;
 }
 .more-tools {
   background: #f1eee7;
