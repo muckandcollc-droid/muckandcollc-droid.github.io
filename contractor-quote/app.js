@@ -343,8 +343,17 @@
   }
   function openModal(id) { $(id).hidden = false; document.body.style.overflow = 'hidden'; }
   function closeModals() { $('pro-modal').hidden = true; $('list-modal').hidden = true; document.body.style.overflow = ''; }
+  var PRO_CODE_KEY = 'fieldquote_pro_code';
+  function getProCode() { try { return localStorage.getItem(PRO_CODE_KEY) || ''; } catch (e) { return ''; } }
+  function showUnlockBanner(code) {
+    var b = $('unlock-banner'), el = $('saved-unlock-code');
+    var c = String(code || getProCode() || '').trim().toUpperCase();
+    if (!b || !el || !c) return;
+    el.textContent = c;
+    b.hidden = false;
+  }
   function openPro(reason) {
-    if (state.pro) { toast('Pro is unlocked on this device.'); return; }
+    if (state.pro) { showUnlockBanner(getProCode()); toast('Pro is unlocked on this device.'); return; }
     var r = $('pro-reason'); r.hidden = !reason; r.textContent = reason || '';
     var ready = syncCheckout();
     $('unlock-msg').textContent = ''; $('unlock-msg').className = 'unlock-msg';
@@ -365,7 +374,12 @@
   }
   function tryUnlock(code) {
     return checkCode(code).then(function (ok) {
-      if (ok) { setPro(true); renderTracker(); }
+      if (ok) {
+        try { localStorage.setItem(PRO_CODE_KEY, String(code || '').trim().toUpperCase()); } catch (e) {}
+        setPro(true);
+        renderTracker();
+        showUnlockBanner(code);
+      }
       return ok;
     });
   }
@@ -799,6 +813,19 @@
 
     // pro modal
     $('btn-pro').addEventListener('click', function () { openPro(''); });
+  if ($('btn-help')) $('btn-help').addEventListener('click', function () { openModal('help-modal'); });
+  if ($('btn-copy-code')) $('btn-copy-code').addEventListener('click', function () {
+    var c = getProCode();
+    if (c && navigator.clipboard) navigator.clipboard.writeText(c).then(function () { toast('Unlock code copied.'); }).catch(function () {});
+  });
+  if ($('btn-copy-restore')) $('btn-copy-restore').addEventListener('click', function () {
+    var c = getProCode();
+    if (c && navigator.clipboard) {
+      var url = location.origin + location.pathname + '?unlock=' + encodeURIComponent(c);
+      navigator.clipboard.writeText(url).then(function () { toast('Restore link copied — bookmark it for another device.'); }).catch(function () {});
+    }
+  });
+  if ($('btn-dismiss-unlock')) $('btn-dismiss-unlock').addEventListener('click', function () { $('unlock-banner').hidden = true; });
     $('btn-pro-landing').addEventListener('click', function () { openPro(''); });
     document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeModals); });
     document.querySelectorAll('.modal').forEach(function (m) { m.addEventListener('click', function (e) { if (e.target === m) closeModals(); }); });

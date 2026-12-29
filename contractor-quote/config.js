@@ -3,7 +3,7 @@
    ============================================================ */
 window.FIELDQUOTE_CONFIG = {
   APP_NAME: 'FieldQuote',
-  APP_URL: 'https://muckandcollc-droid.github.io/contractor-quote/',
+  APP_URL: 'https://muckandcollc.com/contractor-quote/',
   PRICE_DISPLAY: '$19',
 
   /* STRIPE PAYMENT LINK
@@ -11,7 +11,7 @@ window.FIELDQUOTE_CONFIG = {
      2. Paste the link between the quotes below, replacing the placeholder.
      3. In the link's "After payment" settings choose "Don't show confirmation page,
         redirect customers to your website" and enter:
-        https://muckandcollc-droid.github.io/contractor-quote/?unlock=...   (exact URL is in README.md)
+        https://muckandcollc.com/contractor-quote/?unlock=...   (exact URL is in README.md)
         Buyers who land back on the app with that link are unlocked automatically.
      While the placeholder is still here, the Pro modal shows
      "Checkout coming online — enter your unlock code below" instead of a buy button. */

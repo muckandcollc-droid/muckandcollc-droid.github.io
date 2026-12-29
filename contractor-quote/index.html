@@ -72,7 +72,7 @@
       <button type="button" class="tab active" data-view="builder" id="tab-builder">Builder</button>
       <button type="button" class="tab" data-view="tracker" id="tab-tracker">Who Owes Me</button>
     </nav>
-    <button type="button" class="btn btn-pro" id="btn-pro">Pro · $19</button>
+    <div style="display:flex;gap:8px;align-items:center;"><button type="button" class="btn btn-ghost" id="btn-help" aria-haspopup="dialog" aria-controls="help-modal">? Help</button><button type="button" class="btn btn-pro" id="btn-pro">Pro · $19</button></div>
   </div>
 </header>
 
@@ -95,6 +95,14 @@
 </div>
 
   <!-- ================= BUILDER ================= -->
+  <div id="unlock-banner" hidden style="background:#edf7f2;border:1px solid #9fd3bc;border-radius:10px;padding:14px 16px;margin:0 0 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+    <div><strong>FieldQuote Pro unlocked!</strong> Save your unlock code or bookmark your restore link for another phone/browser: <code id="saved-unlock-code" style="background:#fff;padding:2px 6px;border-radius:4px;border:1px solid #cde5d9;"></code></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-ghost" id="btn-copy-code">Copy code</button>
+      <button type="button" class="btn btn-ghost" id="btn-copy-restore">Copy restore link</button>
+      <button type="button" class="btn btn-ghost" id="btn-dismiss-unlock">Dismiss</button>
+    </div>
+  </div>
   <div id="view-builder" class="view">
     <div class="docbar card">
       <div class="seg" role="group" aria-label="Document type">
@@ -304,6 +312,19 @@
 </div>
 
 <!-- ================= MODALS ================= -->
+<div class="modal" id="help-modal" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="modal-box">
+    <button type="button" class="modal-x" data-close aria-label="Close">×</button>
+    <h2 id="help-title">FieldQuote Help &amp; Quick Start</h2>
+    <div style="display:grid;gap:12px;font-size:0.93rem;line-height:1.5;margin-top:8px;">
+      <div><strong>1. Quick start</strong><p style="margin:4px 0 0;">Fill in your business info, client details, and line items, then tap <em>Download PDF</em> (or <em>Print / Save PDF</em>). Use <em>Turn into Invoice</em> when the customer approves your estimate.</p></div>
+      <div><strong>2. Your data stays in this browser</strong><p style="margin:4px 0 0;">Jobs, clients, and price book items are saved in your browser's local storage — nothing is uploaded to a server. <strong>Clearing browser data deletes saved jobs.</strong> Pro users can export a JSON backup in the <em>Who Owes Me</em> tab and import it on another phone or computer.</p></div>
+      <div><strong>3. Restore Pro on another device or browser</strong><p style="margin:4px 0 0;">Pro is stored per browser. On a new phone or browser, tap <em>Pro · $19</em> and enter your unlock code, or open your bookmarked restore link.</p></div>
+      <div><strong>4. Support &amp; 14-day refund</strong><p style="margin:4px 0 0;">Questions, lost unlock code, or need a refund within 14 days? Email <a href="mailto:muckandcollc@gmail.com?subject=FieldQuote%20Support">muckandcollc@gmail.com</a> (Muck &amp; Co LLC, Michigan).</p></div>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="pro-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pro-title">
   <div class="modal-box">
     <button type="button" class="modal-x" data-close aria-label="Close">×</button>
