@@ -86,6 +86,22 @@ gtag('config', 'G-X2PEZX1Q7W');
       "name": "Are these templates free?",
       "acceptedAnswer": {
         "@type": "Answer",
+        "text": "Very little. Both record who took a tool, when it went out and when it came back. A sign-out sheet usually adds the borrower's signature or initials, and the initials of the person who receives the return."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is a cycle count?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A cycle count checks a small number of items on a regular schedule instead of counting everything at once. You compare the count with the record, look into any difference, and correct the record."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are these templates free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
         "text": "Yes. Print them or save them as a PDF from this page for free, with no sign-up."
       }
     }
@@ -322,6 +338,7 @@ tr:last-child td{border-bottom:0}
 <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/guides-theme.css">
+<style>.guide .secondary-note{font-size:14px;color:var(--muted)}.guide code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -356,12 +373,12 @@ tr:last-child td{border-bottom:0}
           <p class="lede">Two simple sheets for the tool crib and the parts storeroom: a check-in/check-out log that shows who has which tool, and an MRO min/max sheet that shows when to reorder parts and supplies.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#printable">Print the templates</a>
-            <a class="btn btn-ghost" href="https://muckandcollc.com/plant-contractor/">Track the crib in BayDesk</a>
+            <a class="btn btn-ghost" href="/tool-crib/">Track the crib in CribDesk</a>
           </div>
         </div>
         <figure class="shot">
-          <img src="/assets/storefront/thumb-baydesk.webp" width="720" height="450" alt="BayDesk safety permits board for a plant contractor crew, with hot work and LOTO permits" loading="eager">
-          <figcaption>BayDesk includes an MRO supply and tool crib module with check-in/out, min/max reorder suggestions and cycle counts. <a href="https://muckandcollc.com/plant-contractor/">Open BayDesk</a></figcaption>
+          <img src="/tool-crib/img/shot-checkout.svg" width="1280" height="800" alt="CribDesk tool check-out and check-in screen with sample machine shop data" loading="eager">
+          <figcaption>CribDesk, the Muck &amp; Co tool crib and MRO storeroom app, tracks tool check-out and check-in, min/max reorder points and cycle counts. Shown with sample data. <a href="/tool-crib/">Open CribDesk</a></figcaption>
         </figure>
       </div>
 
@@ -466,26 +483,73 @@ tr:last-child td{border-bottom:0}
         </div>
       </section>
 
-      <h2>Track the crib and storeroom on a tablet</h2>
-      <p><a href="https://muckandcollc.com/plant-contractor/">BayDesk</a> is a browser tool for plant contractor superintendents, millwright foremen and contractor safety leads. Its MRO supply and tool crib module keeps a parts catalog with storeroom, bin and cage locations, min/max reorder suggestions, critical spares alerts, cycle count variances and tool crib check-in/out. It runs in your browser with no login, and records stay on your device. The free tier covers up to 25 MRO parts; Pro is a one-time $49 payment.</p>
+      <h2 id="check-out-sheet">Tool check-out sheet: what to record</h2>
+      <p>A tool check-out sheet is the same record as the check-in/check-out log above, kept as a single sheet at the crib window. Its job is to answer one question at any moment: who has this tool right now? For that, each line needs the tool ID, the person who took it, the time it went out, when it is due back, and the time it came back. Condition out and condition in tell you whether damage happened while the tool was on loan.</p>
+      <ul>
+        <li>Give every shared tool its own ID, and write the ID on the sheet, not just the tool name.</li>
+        <li>Fill in the due-back time when the tool leaves. End of shift is a common default.</li>
+        <li>Record the return on the same line as the check-out, so open loans stand out.</li>
+        <li>At the end of each shift, look for lines with no return time and follow up.</li>
+      </ul>
+      <p>If you want written rules to go with the sheet, see the <a href="/guides/tool-check-out-policy/">tool check-out policy guide</a>, which includes a sample policy and a print-ready check-out log.</p>
+
+      <h2 id="sign-out-sheet">Tool sign-out sheet for shared tools</h2>
+      <p>Some shops call it a tool sign-out sheet. It works the same way, with one addition: the person taking the tool signs or initials for it, and the person receiving it back initials the return. A signature makes the record harder to dispute later, which helps when several shifts or crews share the same crib.</p>
+      <p>The printable log further down this page has an Initials column for this. If you prefer a sheet with separate initials columns for check-out and check-in, the <a href="/guides/tool-check-out-policy/tool-checkout-log-printable.html">print-ready tool check-out log</a> has both. Whichever you use, ask people to return tools to the crib rather than passing them to a coworker, or to write the handoff on the sheet.</p>
+
+      <h2 id="spreadsheet">Tool crib inventory spreadsheet in Excel or Google Sheets</h2>
+      <p>A printed sheet is easy to start with. Once the crib holds more than a few dozen items, a tool crib inventory spreadsheet is easier to sort, filter and total. You can build one in Excel or Google Sheets from the columns on this page:</p>
+      <div class="table-wrap" role="region" aria-label="Spreadsheet columns" tabindex="0"><table>
+        <thead><tr><th>Sheet</th><th>Useful columns</th></tr></thead>
+        <tbody>
+          <tr><td>Tool list</td><td>Tool ID, description, home location, calibration or inspection due date, status (in crib, checked out, out for repair)</td></tr>
+          <tr><td>Check-out log</td><td>Date, tool ID, employee, time out, due back, time in, condition, initials</td></tr>
+          <tr><td>Parts inventory</td><td>Part number, description, bin location, on hand, min, max, supplier, lead time, last count date</td></tr>
+        </tbody>
+      </table></div>
+      <p>On the parts sheet, a formula can flag reorders for you. If on hand is in column D and min is in column E, <code>=IF(D2="","",IF(D2&lt;=E2,"Reorder","OK"))</code> shows "Reorder" when stock is at or below the minimum. To work out how many to order, subtract on hand from max. Freeze the header row, and use one row per item.</p>
+      <p>A spreadsheet has limits: it does not stop two people editing separate copies, and it only knows who took a tool if someone types it in. For a ready-made column layout with reorder formulas and a downloadable CSV, see the <a href="/guides/spare-parts-inventory-spreadsheet/">spare parts inventory spreadsheet guide</a>.</p>
+
+      <h2 id="cycle-counts">Cycle counts: keeping the numbers honest</h2>
+      <p>A cycle count checks a small number of items on a regular schedule instead of counting the whole storeroom at once. It catches errors while they are still easy to trace.</p>
+      <ol>
+        <li><strong>Pick the items.</strong> Count critical spares and fast-moving parts most often, and slow, low-value items less often. The <a href="/guides/spare-parts-criticality-analysis/">ABC and spare parts criticality guide</a> explains how to rank parts for this.</li>
+        <li><strong>Count what is physically there,</strong> including items in the bin that were returned but not put away.</li>
+        <li><strong>Compare with the record.</strong> The difference is the variance: counted quantity minus recorded quantity.</li>
+        <li><strong>Find the cause before you adjust.</strong> Common causes are parts issued without being logged, receipts not entered, returns put in the wrong bin, and miscounts.</li>
+        <li><strong>Correct the record and note why,</strong> then recount sooner if the same item keeps showing a variance.</li>
+      </ol>
+      <p>For tools, the equivalent check is to compare the tools on the shelf and the open lines on the check-out sheet with the master tool list.</p>
+
+      <h2>Track the crib and storeroom in your browser</h2>
+      <p><a href="/tool-crib/">CribDesk</a> is the Muck &amp; Co tool crib and MRO storeroom app for small plants, job shops and maintenance storerooms. It keeps a parts catalog with bin locations, min/max reorder points with reorder alerts, tool check-out and check-in with overdue tracking, cycle counts, spare parts lists for each machine, and QR bin labels you can scan with a phone. It runs in your browser with no login, and records stay on your device. There is a free tier, and Pro is a one-time purchase with no subscription.</p>
+      <p>To set the min and max numbers first, use the free <a href="/guides/tool-crib-reorder-point-calculator/">tool crib reorder point calculator</a>.</p>
+      <p class="secondary-note">Plant contractors: <a href="https://muckandcollc.com/plant-contractor/">BayDesk</a> includes an MRO supply and tool crib module alongside permits, crew certifications and downtime logs.</p>
 
       <h2>Frequently asked questions</h2>
       <div class="faq">
         <details><summary>What is a tool crib?</summary><p>A tool crib is the controlled storage area where tools, and often spare parts and supplies, are kept and issued to workers. A check-in/out log records who took each tool and when it came back.</p></details>
         <details><summary>What does min/max mean for inventory?</summary><p>Min is the reorder point: when stock falls to or below it, you reorder. Max is the level you restock up to. The order quantity is the maximum minus what is on hand.</p></details>
         <details><summary>How do I set minimum and maximum levels?</summary><p>Base them on how quickly the part is used, how long it takes to get a replacement, and how critical the part is. Review them when usage or lead times change.</p></details>
+        <details><summary>What is the difference between a tool check-out sheet and a tool sign-out sheet?</summary><p>Very little. Both record who took a tool, when it went out and when it came back. A sign-out sheet usually adds the borrower's signature or initials, and the initials of the person who receives the return.</p></details>
+        <details><summary>What is a cycle count?</summary><p>A cycle count checks a small number of items on a regular schedule instead of counting everything at once. You compare the count with the record, look into any difference, and correct the record.</p></details>
         <details><summary>Are these templates free?</summary><p>Yes. Print them or save them as a PDF from this page for free, with no sign-up.</p></details>
       </div>
 
       <h2>Related free templates</h2>
       <ul class="related">
+        <li><a href="/guides/tool-crib-reorder-point-calculator/">Tool crib reorder point calculator and min/max guide</a></li>
+        <li><a href="/guides/how-to-set-up-a-tool-crib/">Tool crib setup: 5S layout for small shops</a></li>
+        <li><a href="/guides/tool-check-out-policy/">Tool check-out policy and printable check-out log</a></li>
+        <li><a href="/guides/spare-parts-inventory-spreadsheet/">Spare parts inventory spreadsheet with min/max (CSV)</a></li>
+        <li><a href="/guides/spare-parts-criticality-analysis/">ABC analysis and spare parts criticality</a></li>
         <li><a href="/guides/hot-work-permit-template/">Hot work permit template</a></li>
         <li><a href="/guides/work-order-template/">Work order template</a></li>
         <li><a href="/guides/commercial-building-maintenance-checklist/">Commercial building maintenance checklist</a></li>
       </ul>
 
       <div class="cta">
-        <a class="btn btn-primary" href="https://muckandcollc.com/plant-contractor/">Open BayDesk free</a>
+        <a class="btn btn-primary" href="/tool-crib/">Open CribDesk free</a>
         <a class="btn btn-ghost" href="/guides/">All guides</a>
       </div>
     </div>
