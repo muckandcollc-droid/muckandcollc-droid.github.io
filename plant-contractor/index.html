@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BayDesk — Automotive &amp; Manufacturing Plant Contractor Tablet App</title>
+<meta name="description" content="Tablet-first safety permits, work requests, contractor access roster, equipment downtime &amp; MTTR, and MRO supply inventory in your browser. No subscription, no login. Pro is $49 once.">
+<meta name="theme-color" content="#111418">
+<link rel="canonical" href="https://muckandcollc.com/plant-contractor/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Muck &amp; Co Digital Tools">
+<meta property="og:title" content="BayDesk — Plant Contractor Permits, Roster, Equipment &amp; MRO">
+<meta property="og:description" content="Glove-friendly tablet app for automotive and manufacturing plant contractors: safety permits with drawn sign-offs, work requests, cert roster, downtime MTTR, and MRO inventory. $49 one-time.">
+<meta property="og:url" content="https://muckandcollc.com/plant-contractor/">
+<meta property="og:image" content="https://muckandcollc.com/plant-contractor/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BayDesk tablet permits board and MRO contractor app preview">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BayDesk — Plant Contractor Permits, Roster, Equipment &amp; MRO">
+<meta name="twitter:description" content="Safety permits, work requests, contractor cert roster, equipment downtime &amp; MRO inventory in your browser. No subscription, no login. Pro is $49 once.">
+<meta name="twitter:image" content="https://muckandcollc.com/plant-contractor/og-preview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "BayDesk",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web Browser",
+  "url": "https://muckandcollc.com/plant-contractor/",
+  "description": "Client-side tablet app for automotive and manufacturing plant contractors covering safety permits with drawn signatures, work requests, contractor access roster and cert expiries, equipment downtime and MTTR, and MRO supply inventory with tool crib. Free to try; Pro is $49 once.",
+  "offers": {
+    "@type": "Offer",
+    "price": "49.00",
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Muck & Co LLC",
+    "url": "https://muckandcollc.com/"
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ==================== LANDING VIEW ==================== -->
+<div id="landing-view">
+  <header class="landing-nav">
+    <div class="landing-nav-inner">
+      <a class="brand" href="#top" id="brand-home">
+        <span class="brand-mark" aria-hidden="true">BD</span>
+        <span>BayDesk</span>
+      </a>
+      <div class="landing-nav-actions">
+        <button type="button" class="btn btn-sm" id="landing-theme-btn" aria-label="Toggle dark mode">Dark Mode</button>
+        <button type="button" class="btn btn-sm" id="landing-sample-btn">Try sample plant</button>
+        <button type="button" class="btn btn-primary btn-sm" id="landing-open-btn">Open App</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="landing-wrap hero-grid">
+        <div>
+          <div class="hero-eyebrow">For automotive &amp; manufacturing plant contractors</div>
+          <h1>Safety permits, crew certs, downtime &amp; MRO supply — on one glove-friendly tablet screen.</h1>
+          <p class="hero-sub">Built for superintendents, millwrights, and plant contractors. Track shift permits with drawn sign-offs, column-line work requests, expiring certifications, equipment MTTR, and stockroom parts — right in your browser with no subscription and no login.</p>
+          <div class="hero-ctas">
+            <button type="button" class="btn btn-primary" id="hero-open-btn">Start Free in Browser</button>
+            <button type="button" class="btn" id="hero-sample-btn">Try Sample Plant</button>
+            <a class="btn btn-ghost" href="#pricing">Pro · $49 Once</a>
+          </div>
+          <div class="hero-trust">
+            <span>✓ No subscription</span>
+            <span>✓ No login</span>
+            <span>✓ Data stays on your device</span>
+            <span>✓ Runs in your browser</span>
+          </div>
+        </div>
+
+        <!-- HTML/SVG Tablet Permits Board Mockup -->
+        <div class="tablet-frame" role="img" aria-label="BayDesk dark-mode tablet permits board showing active shift permits, countdowns, and plant metrics">
+          <div class="tablet-top">
+            <div class="tablet-brand">
+              <span class="tablet-dot"></span>
+              <span>BayDesk · Riverbend Assembly Plant</span>
+            </div>
+            <span class="tablet-pill orange">SHIFT ENDS 18:00</span>
+          </div>
+          <div class="tablet-kpis">
+            <div class="tablet-kpi"><small>Open Permits</small><strong>4</strong></div>
+            <div class="tablet-kpi"><small>Expiring Certs</small><strong style="color:#F59E0B">3</strong></div>
+            <div class="tablet-kpi"><small>MTTR</small><strong style="color:#60A5FA">42m</strong></div>
+            <div class="tablet-kpi"><small>Low Stock</small><strong style="color:#F87171">5</strong></div>
+          </div>
+          <div class="tablet-permits">
+            <div class="tablet-permit">
+              <div>
+                <div class="tablet-permit-title">HOT WORK · Bay 4 / Col K-14</div>
+                <div class="tablet-permit-meta">Crew: M. Kowalski, D. Reyes · Issuer &amp; Receiver Signed</div>
+              </div>
+              <span class="tablet-pill orange">02:18 LEFT</span>
+            </div>
+            <div class="tablet-permit">
+              <div>
+                <div class="tablet-permit-title">LOTO · Final Line Conveyor #3</div>
+                <div class="tablet-permit-meta">Crew: T. Jenkins · Zero-energy verified</div>
+              </div>
+              <span class="tablet-pill orange">01:45 LEFT</span>
+            </div>
+            <div class="tablet-permit expired">
+              <div>
+                <div class="tablet-permit-title">CONFINED SPACE · Press Pit #2</div>
+                <div class="tablet-permit-meta">Crew: A. Patel · Extend or close out immediately</div>
+              </div>
+              <span class="tablet-pill red">EXPIRED</span>
+            </div>
+            <div class="tablet-permit ok">
+              <div>
+                <div class="tablet-permit-title">WORK AT HEIGHTS · ASRS Crane Aisle 2</div>
+                <div class="tablet-permit-meta">Crew: R. Brooks · Closed out &amp; PDF archived</div>
+              </div>
+              <span class="tablet-pill green">CLOSED</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section">
+      <div class="landing-wrap">
+        <div class="section-head">
+          <h2>Six plant-floor modules in one local tool</h2>
+          <p>High-contrast light and dark graphite modes, 48px+ tap targets for gloved hands, and instant JSON backup so your records never depend on a cloud account.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <h3>Live Safety Permits</h3>
+            <p>Hot work, confined space, LOTO, work at heights, and excavation general templates with checklists, issuer/receiver drawn signatures, shift-end countdowns, and printable permit PDFs.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Column-Line Work Requests</h3>
+            <p>Log plant area, column line (e.g. K-14), scope, priority, status pipeline, jobsite photos stored locally, and drawn completion sign-off.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Contractor Access Roster</h3>
+            <p>Track badge numbers, trades, companies, and training expiries (site orientation, LOTO, confined space, fall protection, PIT, NFPA 70E) with an expired and 30-day expiring dashboard.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Equipment Log &amp; MTTR</h3>
+            <p>Record conveyors, ASRS, robots, cranes, and presses. Log downtime start/stop, cause, and fix to compute MTTR, track PM checklists, and roll up issued MRO part costs.</p>
+          </article>
+          <article class="feature-card">
+            <h3>MRO Supply &amp; Tool Crib</h3>
+            <p>Parts catalog with stockroom/bin/cage locations, min/max reorder suggestions, critical spares alerts, POs with partial receiving, part issue to equipment, cycle count variances, and tool crib check-in/out.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Printable PDFs &amp; QR Labels</h3>
+            <p>Generate signed permit PDFs, daily plant reports, wallet-size roster cert cards, PO/requisition PDFs, CSV exports, and area/equipment/bin QR labels.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" id="pricing">
+      <div class="landing-wrap">
+        <div class="section-head">
+          <h2>Free to try. Pro is $49 once.</h2>
+          <p>No per-user fees, no monthly seat licenses, and no account wall. Try the full workflow in your browser first.</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="price-card">
+            <div>
+              <span class="badge">Free Tier</span>
+              <div class="price-num" style="margin-top:10px">$0 <small>forever</small></div>
+            </div>
+            <ul class="check-list">
+              <li>1 plant with areas &amp; shift schedule</li>
+              <li>Up to 10 roster people, 5 permits, 10 work requests, 5 equipment</li>
+              <li>Up to 25 MRO parts &amp; 2 purchase orders</li>
+              <li>Drawn signatures, photos, MTTR, tool crib &amp; cycle counts</li>
+              <li>CSV parts import (up to 25 parts) &amp; full JSON backup/restore</li>
+            </ul>
+            <button type="button" class="btn btn-block" id="pricing-free-btn">Start Free</button>
+          </div>
+          <div class="price-card pro">
+            <div>
+              <span class="badge badge-accent">BayDesk Pro</span>
+              <div class="price-num" style="margin-top:10px">$49 <small>one-time</small></div>
+            </div>
+            <ul class="check-list">
+              <li>Unlimited plants, people, permits, requests, equipment, parts &amp; POs</li>
+              <li>Printable Safety Permit PDFs with drawn signatures</li>
+              <li>Daily Plant Report, Wallet Roster Cards &amp; PO/Requisition PDFs</li>
+              <li>QR labels for areas, equipment &amp; MRO stockroom bins</li>
+              <li>CSV export for parts, requests, roster, permits &amp; equipment</li>
+            </ul>
+            <button type="button" class="btn btn-primary btn-block" id="pricing-pro-btn">Unlock Pro — $49 Once</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" id="faq">
+      <div class="landing-wrap">
+        <div class="section-head">
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-grid">
+          <div class="faq-item">
+            <h3>How do I back up my plant data?</h3>
+            <p>Everything is stored locally in your browser (localStorage and IndexedDB). Use the Backup button in the top bar anytime to download a JSON file containing all records, photos, and drawn signatures, and restore it on another device whenever needed.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Does Pro carry over across browsers or tablets?</h3>
+            <p>Pro unlock status is saved per browser and is not included in JSON backups. Save your unlock code after purchase so you can re-enter it on another tablet or browser at no extra cost.</p>
+          </div>
+          <div class="faq-item">
+            <h3>How do QR labels work without a server?</h3>
+            <p>Each QR code encodes a BayDesk URL with the area, equipment, or part number in the link. Scanning opens BayDesk pre-filled for a work request, downtime log, or part issue/count, and saves the entry locally on whichever device scans it.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Are the safety permit checklists site-approved?</h3>
+            <p>No. Every permit checklist is a general template only. Always follow your host plant's permit-to-work program, site rules, and applicable regulations.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="landing-wrap footer-row">
+      <div>© 2026 Muck &amp; Co LLC · BayDesk runs entirely in your browser. No user data is sent to a server.</div>
+      <nav class="footer-links" aria-label="Related Muck &amp; Co tools">
+        <a href="https://muckandcollc.com/">All Muck &amp; Co tools</a>
+        <a href="https://muckandcollc.com/tools/">Tools Hub</a>
+        <a href="https://muckandcollc.com/facility-maintenance/">FacilityDesk</a>
+        <a href="https://muckandcollc.com/contractor-quote/">FieldQuote</a>
+        <a href="https://muckandcollc.com/scopesign/">ScopeSign</a>
+      </nav>
+    </div>
+  </footer>
+</div>
+
+<!-- ==================== APP VIEW ==================== -->
+<div id="app-view" class="hidden">
+  <header class="app-topbar">
+    <div class="app-topbar-inner">
+      <div class="app-brand-group">
+        <button type="button" class="brand btn-ghost" id="app-home-btn" style="border:0;padding:4px 8px;min-height:44px;cursor:pointer">
+          <span class="brand-mark" aria-hidden="true">BD</span>
+          <span>BayDesk</span>
+        </button>
+        <span class="plant-pill" id="topbar-plant-name">No plant yet</span>
+        <span class="save-indicator" id="save-indicator" aria-live="polite">● Saved</span>
+      </div>
+      <div class="app-top-actions">
+        <button type="button" class="btn btn-sm" id="app-sample-btn">Try sample plant</button>
+        <button type="button" class="btn btn-sm" id="app-wizard-btn">Setup Guide</button>
+        <button type="button" class="btn btn-sm" id="app-backup-btn">Backup</button>
+        <button type="button" class="btn btn-sm" id="app-theme-btn" aria-label="Toggle dark mode">Dark</button>
+        <button type="button" class="btn btn-primary btn-sm" id="app-pro-btn">Unlock Pro · $49</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="app-tabs" aria-label="BayDesk modules">
+    <div class="app-tabs-inner" id="main-tabs">
+      <button type="button" class="tab-btn active" data-tab="dashboard">Dashboard</button>
+      <button type="button" class="tab-btn" data-tab="permits">Permits <span class="tab-count" id="cnt-permits">0</span></button>
+      <button type="button" class="tab-btn" data-tab="requests">Work Requests <span class="tab-count" id="cnt-requests">0</span></button>
+      <button type="button" class="tab-btn" data-tab="roster">Roster <span class="tab-count" id="cnt-roster">0</span></button>
+      <button type="button" class="tab-btn" data-tab="equipment">Equipment <span class="tab-count" id="cnt-equipment">0</span></button>
+      <button type="button" class="tab-btn" data-tab="mro">MRO &amp; Crib <span class="tab-count" id="cnt-mro">0</span></button>
+    </div>
+  </nav>
+
+  <main class="app-main">
+    <!-- Post-unlock save-code banner -->
+    <div id="unlock-code-banner" class="banner banner-ok hidden">
+      <div>
+        <strong>BayDesk Pro unlocked!</strong> Save your unlock code for another browser or tablet: <code class="mono" id="saved-unlock-code"></code>
+      </div>
+      <button type="button" class="btn btn-sm" id="dismiss-unlock-banner">Dismiss</button>
+    </div>
+
+    <!-- Review prompt (shown after Pro unlock) -->
+    <div id="review-prompt" class="banner banner-accent hidden">
+      <div>
+        <strong>Enjoying BayDesk Pro?</strong> A quick review helps other plant contractors find it.
+      </div>
+      <div class="view-actions">
+        <a class="btn btn-primary btn-sm" id="review-link" href="#" target="_blank" rel="noopener">Leave a review</a>
+        <button type="button" class="btn btn-sm" id="review-dismiss-btn">Not now</button>
+      </div>
+    </div>
+
+    <div id="tab-content"></div>
+  </main>
+</div>
+
+<!-- Modal Root -->
+<div id="modal-root"></div>
+
+<!-- Undo Toast -->
+<div id="undo-toast" class="toast hidden" role="status" aria-live="polite">
+  <span id="toast-msg"></span>
+  <button type="button" class="btn btn-primary btn-sm" id="toast-undo-btn">Undo</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+<script src="qr.js" defer></script>
+<script src="config.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/sample.js" defer></script>
+<script src="js/pdf.js" defer></script>
+<script src="js/permits.js" defer></script>
+<script src="js/requests.js" defer></script>
+<script src="js/roster.js" defer></script>
+<script src="js/equipment.js" defer></script>
+<script src="js/inventory.js" defer></script>
+<script src="js/ui.js" defer></script>
+</body>
+</html>
