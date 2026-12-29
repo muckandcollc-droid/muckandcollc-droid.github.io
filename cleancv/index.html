@@ -147,6 +147,14 @@ html,body{overflow-x:clip}
   </figure>
 </div>
 
+  <div id="unlock-banner" hidden style="background:#edf7f2;border:1px solid #9fd3bc;border-radius:10px;padding:14px 16px;margin:0 0 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+    <div><strong>CleanCV Pro unlocked!</strong> Save your unlock code or bookmark your restore link for another device/browser: <code id="saved-unlock-code" style="background:#fff;padding:2px 6px;border-radius:4px;border:1px solid #cde5d9;"></code></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-ghost" id="btn-copy-code">Copy code</button>
+      <button type="button" class="btn btn-ghost" id="btn-copy-restore">Copy restore link</button>
+      <button type="button" class="btn btn-ghost" id="btn-dismiss-unlock">Dismiss</button>
+    </div>
+  </div>
   <div class="toolbar card">
     <button type="button" class="btn" id="btn-sample">Load Sample Resume</button>
     <label class="inline-label">Template

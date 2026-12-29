@@ -1,7 +1,7 @@
 /* CleanCV configuration */
 window.CLEANCV_CONFIG = {
   APP_NAME: 'CleanCV',
-  APP_URL: 'https://muckandcollc-droid.github.io/cleancv/',
+  APP_URL: 'https://muckandcollc.com/cleancv/',
   PRICE_DISPLAY: '$9',
   STRIPE_PAYMENT_LINK: 'https://buy.stripe.com/bJeaEX5wo7uM8LY3TRcfK01',
   /* SHA-256 of unlock codes, checked case-insensitively. */

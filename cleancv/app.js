@@ -582,6 +582,7 @@
   }
 
   function openPro(reason) {
+    if (isPro()) { showUnlockBanner(getProCode()); $('saved-note').textContent = 'Pro unlocked — restore code shown above'; return; }
     $('pro-reason').textContent = reason || 'Unlock all 5 ATS templates, clean PDF and Word exports, the cover letter PDF, and unlimited saved versions. No subscription.';
     $('unlock-msg').textContent = '';
     $('unlock-msg').className = 'unlock-msg';
@@ -602,14 +603,25 @@
     }).join('');
   }
 
+  var PRO_CODE_KEY = 'cleancv_pro_code';
+  function getProCode() { try { return localStorage.getItem(PRO_CODE_KEY) || ''; } catch (e) { return ''; } }
+  function showUnlockBanner(code) {
+    var b = $('unlock-banner'), el = $('saved-unlock-code');
+    var c = String(code || getProCode() || '').trim().toUpperCase();
+    if (!b || !el || !c) return;
+    el.textContent = c;
+    b.hidden = false;
+  }
   async function tryUnlock(code) {
     var normalized = String(code || '').trim().toUpperCase();
     if (!normalized) return false;
     var hash = await sha256(normalized);
     if (HASHES.indexOf(hash) === -1) return false;
+    try { localStorage.setItem(PRO_CODE_KEY, normalized); } catch (e) {}
     setPro(true);
     renderTemplates();
     renderPreview();
+    showUnlockBanner(normalized);
     return true;
   }
 
@@ -768,6 +780,18 @@
     });
     $('tab-resume').addEventListener('click', function () { setDoc('resume'); });
     $('tab-cover').addEventListener('click', function () { setDoc('cover'); });
+    if ($('btn-copy-code')) $('btn-copy-code').addEventListener('click', function () {
+      var c = getProCode();
+      if (c && navigator.clipboard) navigator.clipboard.writeText(c).then(function () { $('saved-note').textContent = 'Unlock code copied'; }).catch(function () {});
+    });
+    if ($('btn-copy-restore')) $('btn-copy-restore').addEventListener('click', function () {
+      var c = getProCode();
+      if (c && navigator.clipboard) {
+        var url = location.origin + location.pathname + '?unlock=' + encodeURIComponent(c);
+        navigator.clipboard.writeText(url).then(function () { $('saved-note').textContent = 'Restore link copied — bookmark it for another device'; }).catch(function () {});
+      }
+    });
+    if ($('btn-dismiss-unlock')) $('btn-dismiss-unlock').addEventListener('click', function () { $('unlock-banner').hidden = true; });
     $('btn-pro').addEventListener('click', function () { openPro(); });
     $('pro-close').addEventListener('click', closePro);
     $('stripe-link').addEventListener('click', trackCheckout);
