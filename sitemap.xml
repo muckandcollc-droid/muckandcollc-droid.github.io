@@ -47,4 +47,9 @@
     <loc>https://muckandcollc.com/guides/cash-stuffing-envelope-app/</loc>
     <lastmod>2026-12-28</lastmod>
   </url>
+  <url>
+    <loc>https://muckandcollc.com/wedding-planner/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <priority>1.0</priority>
+  </url>
 </urlset>
