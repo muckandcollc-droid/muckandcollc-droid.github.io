@@ -1,0 +1,103 @@
+/* Warm Cream Corporate Theme for /guides/ — preserves @media print & .paper */
+:root {
+  color-scheme: light !important;
+  --bg: #f8f6f1 !important;
+  --card: #ffffff !important;
+  --card2: #f1eee7 !important;
+  --line: #e2ddd3 !important;
+  --text: #0f172a !important;
+  --muted: #5b6779 !important;
+  --green: #0f5c5c !important;
+  --green2: #0b4747 !important;
+  --amber: #c2571a !important;
+}
+body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+.guide-hero, .hero {
+  background: linear-gradient(180deg, #0b1220 0%, #0f172a 100%) !important;
+  color: #f8fafc !important;
+  padding: 52px 0 46px !important;
+  border-bottom: 1px solid #1e293b;
+}
+.guide-hero h1, .hero h1 { color: #ffffff !important; font-weight: 800 !important; }
+.guide-hero h1 span, .hero h1 span { color: #fbbf24 !important; }
+.guide-hero .lede, .hero .lede, .guide-hero p, .hero p { color: #cbd5e1 !important; }
+.guide-hero .eyebrow, .hero .eyebrow {
+  background: rgba(217, 119, 6, 0.16) !important;
+  color: #fbbf24 !important;
+  border: 1px solid rgba(251, 191, 36, 0.28) !important;
+}
+.guide-hero .shot figcaption, .hero .shot figcaption {
+  background: #1e293b !important; color: #cbd5e1 !important; border-top-color: #334155 !important;
+}
+.guide-hero .shot figcaption a, .hero .shot figcaption a { color: #fbbf24 !important; }
+.guide-hero .shot, .hero .shot { background: #1e293b !important; border-color: #334155 !important; }
+
+.guide { padding: 44px 0 52px !important; }
+.guide h2, .guide h3, .guide h4 { color: #0f172a !important; }
+.guide p, .guide li { color: #334155 !important; }
+.guide a { color: #0f5c5c; }
+.guide strong { color: #0f172a; }
+.guide .table-wrap, .guide table {
+  background: #ffffff !important; border-color: #e2ddd3 !important;
+}
+.guide th { background: #f1eee7 !important; color: #0f172a !important; border-color: #e2ddd3 !important; }
+.guide td { color: #334155 !important; border-color: #e2ddd3 !important; }
+
+.callout {
+  background: #fef3c7 !important;
+  border: 1px solid #f59e0b !important;
+  border-left: 5px solid #c2571a !important;
+}
+.guide .callout p { color: #78350f !important; }
+.callout strong { color: #78350f !important; }
+
+.season-strip div, .guide-card, .more-tools-list li {
+  background: #ffffff !important;
+  border: 1px solid #e2ddd3 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+.guide-card:hover { border-color: #0f5c5c !important; }
+.guide-card h2 { color: #0f172a !important; }
+.guide-card p { color: #5b6779 !important; }
+.guide-card .link { color: #0f5c5c !important; }
+
+.cta, .print-panel {
+  background: #ffffff !important;
+  border: 1px solid #e2ddd3 !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+.btn-primary, .guide .cta a.btn-primary, .guide .hero-actions a.btn-primary {
+  background: #c2571a !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+.btn-primary:hover, .guide .cta a.btn-primary:hover, .guide .hero-actions a.btn-primary:hover {
+  background: #a64611 !important;
+  color: #ffffff !important;
+}
+.btn-ghost {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+.guide-hero .btn-ghost, .hero .btn-ghost {
+  background: rgba(255,255,255,0.1) !important;
+  color: #f8fafc !important;
+  border-color: rgba(255,255,255,0.25) !important;
+}
+.more-tools {
+  background: #f1eee7;
+  border-top: 1px solid #e2ddd3;
+  padding: 40px 0 !important;
+}
+.more-tools h2 { color: #0f172a !important; }
+.more-tools p { color: #5b6779 !important; }
+.more-tools-list a { color: #0f5c5c !important; }
+
+@media print {
+  .mc-header, .mc-footer, .more-tools { display: none !important; }
+}
