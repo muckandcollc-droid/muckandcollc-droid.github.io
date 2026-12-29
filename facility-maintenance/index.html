@@ -72,6 +72,7 @@
       <span class="save-indicator app-only" id="save-indicator" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="save-text">Saved</span></span>
       <span class="pill" id="pro-pill">Free plan</span>
       <button type="button" class="btn btn-ghost btn-sm app-only" id="btn-open-guide">Setup guide</button>
+      <button type="button" class="btn btn-ghost btn-sm app-only" id="btn-help">? Help</button>
       <button type="button" class="btn btn-ghost btn-sm app-only" id="btn-back-landing">Overview</button>
       <a class="btn btn-ghost btn-sm landing-only" href="#pricing">Pricing</a>
       <button type="button" class="btn btn-primary btn-sm landing-only" id="btn-open-app">Open app</button>
@@ -307,6 +308,7 @@
         </div>
         <div class="banner-actions">
           <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-code">Copy code</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-restore-link">Copy restore link</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-code">Got it</button>
         </div>
       </div>
@@ -1036,6 +1038,21 @@
 </div>
 
 <!-- Pro Unlock / Upsell Modal -->
+<div class="modal-backdrop hidden" id="modal-help" role="dialog" aria-modal="true" aria-labelledby="modal-help-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-help-title">FacilityDesk Help &amp; FAQ</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-help">Close</button>
+    </div>
+    <div class="modal-body" style="display:grid;gap:12px;font-size:0.93rem;line-height:1.5;">
+      <div><strong>1. Quick start</strong><p class="muted" style="margin:4px 0 0;">Use <em>Setup guide</em> in the top bar to add your first building, assets, and work order, or load the sample facility from <em>Reports &amp; Export</em> to explore a filled-in property.</p></div>
+      <div><strong>2. Your data stays in this browser</strong><p class="muted" style="margin:4px 0 0;">Buildings, assets, work orders, photos, PM schedules, and vendors stay locally in this browser — nothing is uploaded to a server. <strong>Clearing browser data deletes your records.</strong> Go to <em>Reports &amp; Export</em> to download a JSON backup anytime or move to another computer/tablet.</p></div>
+      <div><strong>3. Restore Pro on another device or browser</strong><p class="muted" style="margin:4px 0 0;">Pro unlock is saved per browser and is not inside JSON backups. On a new device or browser, open your bookmarked restore link or tap <em>Unlock Pro · $29</em> and enter your unlock code.</p></div>
+      <div><strong>4. Support &amp; 14-day refund</strong><p class="muted" style="margin:4px 0 0;">Questions, lost unlock code, or need a refund within 14 days? Email <a href="mailto:muckandcollc@gmail.com?subject=FacilityDesk%20Support">muckandcollc@gmail.com</a> (Muck &amp; Co LLC, Michigan).</p></div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop hidden" id="modal-pro" role="dialog" aria-modal="true" aria-labelledby="modal-pro-title">
   <div class="modal">
     <div class="modal-head">
@@ -1061,6 +1078,7 @@
           <button type="button" class="btn btn-secondary" id="btn-apply-code">Unlock</button>
         </div>
         <div id="pro-code-msg" style="font-size:13px;margin-top:6px;" aria-live="polite"></div>
+      <p class="muted" style="margin:10px 0 0;font-size:0.84rem;">One-time payment via Stripe · <a href="/refund-policy/">14-day refund</a> · Support: <a href="mailto:muckandcollc@gmail.com?subject=FacilityDesk%20Support">muckandcollc@gmail.com</a></p>
       </div>
     </div>
   </div>

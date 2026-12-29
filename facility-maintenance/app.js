@@ -1218,6 +1218,15 @@
       if (navigator.clipboard) navigator.clipboard.writeText($('saved-code-display').textContent).catch(() => {});
       showToast('Unlock code copied.', false);
     });
+    if ($('btn-copy-restore-link')) $('btn-copy-restore-link').addEventListener('click', () => {
+      const c = ($('saved-code-display').textContent || '').trim();
+      if (c && navigator.clipboard) {
+        const url = location.origin + location.pathname + '?unlock=' + encodeURIComponent(c);
+        navigator.clipboard.writeText(url).catch(() => {});
+        showToast('Restore link copied — bookmark it for another device.', false);
+      }
+    });
+    if ($('btn-help')) $('btn-help').addEventListener('click', () => openModal('modal-help'));
     $('btn-dismiss-code').addEventListener('click', () => $('save-code-banner').classList.add('hidden'));
     const markReviewDone = () => { try { localStorage.setItem(REVIEW_KEY, '1'); } catch (e) {} $('review-prompt').classList.add('hidden'); };
     $('btn-dismiss-review').addEventListener('click', markReviewDone);
