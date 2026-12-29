@@ -447,8 +447,7 @@
       setPro(true);
       hideProModal();
       showUnlockedCodeBanner(c);
-      const appShell = document.getElementById('app-shell');
-      if (appShell && appShell.classList.contains('hidden')) openApp({ skipWizard: true });
+      if (!document.body.classList.contains('app-mode')) openApp({ skipWizard: true });
       toast('Pro unlocked on this browser');
       renderAll();
       return true;
