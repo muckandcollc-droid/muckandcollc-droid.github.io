@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tool Crib Reorder Point Calculator &amp; Min/Max Guide for Small Plants</title>
+<meta name="description" content="Free interactive tool crib reorder point and min/max calculator for machine shops and small manufacturers. Calculate safety stock, reorder points, and max bin levels by ABC criticality.">
+<meta name="theme-color" content="#0f172a">
+<link rel="canonical" href="https://muckandcollc.com/guides/tool-crib-reorder-point-calculator/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Muck &amp; Co Digital Tools">
+<meta property="og:title" content="Tool Crib Reorder Point Calculator &amp; Min/Max Guide for Small Plants">
+<meta property="og:description" content="Calculate MRO spare part reorder points, safety stock, and Max bin quantities for your tool crib — then track them in CribDesk with no subscription.">
+<meta property="og:url" content="https://muckandcollc.com/guides/tool-crib-reorder-point-calculator/">
+<meta property="og:image" content="https://muckandcollc.com/tool-crib/img/shot-dashboard.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tool Crib Reorder Point Calculator &amp; Min/Max Guide">
+<meta name="twitter:description" content="Calculate MRO reorder points, safety stock, and Max stock levels for small manufacturing plants.">
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X2PEZX1Q7W"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-X2PEZX1Q7W');
+</script>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .guide-hero { background: var(--slate-900); color: #f8fafc; padding: 48px 0 52px; }
+  .guide-hero h1 { color: #fff; font-size: clamp(1.8rem, 3.2vw, 2.5rem); margin-bottom: 12px; }
+  .guide-hero p { color: #cbd5e1; max-width: 680px; font-size: 1.03rem; }
+  .guide-body { padding: 44px 0 64px; }
+  .guide-article { max-width: 820px; display: grid; gap: 28px; }
+  .guide-article h2 { font-size: 1.4rem; margin-bottom: 8px; }
+  .guide-article p, .guide-article li { color: var(--ink-2); }
+  .guide-article ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+  .calc-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); }
+  .calc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  .calc-field { display: flex; flex-direction: column; gap: 5px; }
+  .calc-field label { font-size: 0.82rem; font-weight: 700; color: var(--ink-2); }
+  .calc-field input, .calc-field select { font-family: inherit; font-size: 0.95rem; padding: 9px 11px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .calc-results { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+  .calc-stat { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .calc-stat small { display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+  .calc-stat strong { display: block; font-size: 1.45rem; color: var(--ink); margin-top: 4px; }
+  .calc-stat.accent { background: var(--slate-900); border-color: var(--slate-900); }
+  .calc-stat.accent small { color: #cbd5e1; }
+  .calc-stat.accent strong { color: #fdba74; }
+  .formula-card { background: var(--surface-alt); border-left: 4px solid var(--accent); padding: 14px 18px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: var(--ink); }
+  .cta-banner { background: var(--slate-900); color: #f8fafc; border-radius: var(--radius); padding: 26px; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  .cta-banner h3 { color: #fff; font-size: 1.2rem; margin-bottom: 5px; }
+  .cta-banner p { color: #cbd5e1; font-size: 0.92rem; max-width: 520px; }
+  .cta-btn { display: inline-flex; align-items: center; background: var(--accent); color: #fff !important; font-weight: 700; padding: 11px 18px; border-radius: 9px; text-decoration: none !important; }
+  .cta-btn:hover { background: var(--accent-hover); }
+  @media (max-width: 720px) {
+    .calc-grid, .calc-results { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="mc-header">
+  <div class="wrap mc-header-inner">
+    <a class="mc-brand" href="/">
+      <img class="mc-brand-mark" src="/assets/brand/favicon.svg" alt="Muck &amp; Co LLC" width="36" height="36">
+      <span>Muck &amp; Co<span class="mc-brand-sub">LLC &middot; Michigan</span></span>
+    </a>
+    <button type="button" class="mc-menu-btn" aria-expanded="false" aria-controls="mc-primary-nav" onclick="var n=document.getElementById('mc-primary-nav');var o=n.classList.toggle('is-open');this.setAttribute('aria-expanded',o);">Menu</button>
+    <nav class="mc-nav" id="mc-primary-nav" aria-label="Primary">
+      <a href="/for-business/">For Business</a>
+      <a href="/#individuals">For Individuals</a>
+      <a href="/tools/">All Tools</a>
+      <a href="/guides/" aria-current="page">Guides</a>
+      <a href="/security/">Security</a>
+      <a href="/about/">About</a>
+      <a href="/contact/" class="mc-nav-cta">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<section class="guide-hero">
+  <div class="wrap">
+    <p style="font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fdba74;margin-bottom:10px">Free MRO Storeroom Guide &amp; Calculator</p>
+    <h1>Tool Crib Reorder Point Calculator &amp; Min/Max Guide</h1>
+    <p>Stop guessing bin quantities or getting burned by a $20 bearing stockout. Calculate practical Min (reorder point), Safety Stock, and Max (order-up-to) levels for your machine shop or plant storeroom in 30 seconds.</p>
+  </div>
+</section>
+
+<main class="guide-body">
+  <div class="wrap">
+    <article class="guide-article">
+
+      <section class="calc-box" aria-label="Interactive Reorder Point Calculator">
+        <h2>Interactive Min / Max Reorder Calculator</h2>
+        <p style="font-size:.92rem;margin-top:4px">Enter how fast a part moves, your supplier's lead time, and how critical it is to production.</p>
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label for="c-monthly">Average Monthly Usage (Units / Month)</label>
+            <input type="number" id="c-monthly" min="0.1" step="0.5" value="20">
+          </div>
+          <div class="calc-field">
+            <label for="c-lead">Supplier Lead Time (Calendar Days)</label>
+            <input type="number" id="c-lead" min="1" step="1" value="5">
+          </div>
+          <div class="calc-field">
+            <label for="c-crit">Part Criticality (ABC)</label>
+            <select id="c-crit">
+              <option value="1.0" selected>A — Critical (Line Stop · 100% buffer)</option>
+              <option value="0.5">B — Important (50% buffer)</option>
+              <option value="0.25">C — Standard Consumable (25% buffer)</option>
+            </select>
+          </div>
+          <div class="calc-field">
+            <label for="c-cycle">Reorder Cycle / Days of Stock to Buy</label>
+            <input type="number" id="c-cycle" min="7" step="1" value="30">
+          </div>
+        </div>
+        <div class="calc-results">
+          <div class="calc-stat"><small>Avg Daily Usage</small><strong id="r-daily">0.67</strong></div>
+          <div class="calc-stat"><small>Safety Stock</small><strong id="r-safety">4</strong></div>
+          <div class="calc-stat accent"><small>Min (Reorder Point)</small><strong id="r-min">8</strong></div>
+          <div class="calc-stat"><small>Max (Order-Up-To)</small><strong id="r-max">28</strong></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>The Simple Min / Max Formula That Works on the Shop Floor</h2>
+        <p>You do not need an ERP analyst to set solid storeroom numbers. For 95% of consumables and MRO spares in a small or mid-size plant, three numbers keep bins full without bloating working capital:</p>
+        <div class="formula-card" style="margin-top:12px">
+          Lead-Time Demand = (Monthly Usage ÷ 30) × Supplier Lead Time (Days)<br>
+          Safety Stock = CEIL(Lead-Time Demand × Criticality Buffer)<br>
+          Min (Reorder Point) = CEIL(Lead-Time Demand) + Safety Stock<br>
+          Max (Order-Up-To) = Min + CEIL((Monthly Usage ÷ 30) × Reorder Cycle Days)
+        </div>
+      </section>
+
+      <section>
+        <h2>How to Classify Parts by A / B / C Criticality</h2>
+        <ul>
+          <li><strong>A — Critical (Line Stop):</strong> A stockout stops a press, CNC mill, or weld cell immediately (spindle belts, proximity sensors, servo encoders, custom roughing end mills). Keep a 100% safety-stock buffer and tie them to each machine's spare-part BOM.</li>
+          <li><strong>B — Important:</strong> Slows production or forces a workaround if out of stock (standard bearings, hydraulic filters, MIG tips, coolant). A 50% buffer covers distributor backorders.</li>
+          <li><strong>C — Standard:</strong> Fasteners, gloves, shop rags, and commodity hardware with 1–2 day local availability. Keep a lean 25% buffer and order in bulk packs.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Why Spreadsheets Drift Out of Sync (and How to Fix It)</h2>
+        <p>Setting Min/Max numbers is half the battle. In most small shops, the Excel workbook breaks down because techs grab a belt on second shift without logging it, calibrated torque wrenches walk off without a due-back date, and nobody notices a part hit zero until the machine stops.</p>
+        <p style="margin-top:10px">Labeling every bin with a scannable QR code and keeping a fast browser-based crib log eliminates clipboard drift — without paying $50–$150/month per seat or signing a multi-year vending hardware contract.</p>
+      </section>
+
+      <section class="cta-banner">
+        <div>
+          <h3>Put these Min/Max numbers straight into CribDesk</h3>
+          <p>Free for up to 50 parts and tools right in your browser — with low-stock alerts, purchase requisition PDFs, tool check-out/check-in, machine BOMs, and printable QR bin labels. Pro is $69 once.</p>
+        </div>
+        <a class="cta-btn" href="/tool-crib/">Open CribDesk Free →</a>
+      </section>
+
+    </article>
+  </div>
+</main>
+
+<footer class="mc-footer">
+  <div class="wrap">
+    <div class="mc-footer-grid">
+      <div class="mc-footer-brand">
+        <a class="mc-brand" href="/" style="color:#fff">
+          <img class="mc-brand-mark" src="/assets/brand/favicon.svg" alt="Muck &amp; Co LLC" width="36" height="36">
+          <span>Muck &amp; Co LLC</span>
+        </a>
+        <p>Practical browser-based software for business teams and individuals. One-time pricing, local-first privacy, zero subscriptions. Support: <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a></p>
+      </div>
+      <div>
+        <h4>For Business</h4>
+        <ul>
+          <li><a href="/facility-maintenance/">FacilityDesk ($29)</a></li>
+          <li><a href="/plant-contractor/">BayDesk ($49)</a></li>
+          <li><a href="/contractor-quote/">FieldQuote ($19)</a></li>
+          <li><a href="/scopesign/">ScopeSign ($15)</a></li>
+          <li><a href="/for-business/">Multi-Site &amp; Invoicing</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>For Individuals</h4>
+        <ul>
+          <li><a href="/cleancv/">CleanCV ($9)</a></li>
+          <li><a href="/envelope-studio/">Envelope Studio ($12)</a></li>
+          <li><a href="/wedding-planner/">Wedding Planner Studio ($19)</a></li>
+          <li><a href="/tools/">All Tools Hub</a></li>
+          <li><a href="/guides/">Free Guides &amp; Templates</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company &amp; Legal</h4>
+        <ul>
+          <li><a href="/about/">About Muck &amp; Co</a></li>
+          <li><a href="/security/">Security &amp; Architecture</a></li>
+          <li><a href="/contact/">Contact &amp; Support</a></li>
+          <li><a href="/privacy/">Privacy Policy</a></li>
+          <li><a href="/refund-policy/">14-Day Refund Policy</a></li>
+          <li><a href="/terms/">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="mc-footer-bottom">
+      <span>&copy; 2026 Muck &amp; Co LLC &middot; White Lake, Michigan, USA</span>
+      <span>Payments processed securely by Stripe &middot; 14-day refund guarantee &middot; <a href="https://www.youtube.com/@muckandcotools" rel="noopener">YouTube</a> &middot; <a href="https://bsky.app/profile/muckandcotools.bsky.social" rel="noopener">Bluesky</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  function recalc(){
+    var monthly = Math.max(0.1, Number(document.getElementById('c-monthly').value) || 0);
+    var lead = Math.max(1, Number(document.getElementById('c-lead').value) || 1);
+    var mult = Number(document.getElementById('c-crit').value) || 0.5;
+    var cycle = Math.max(1, Number(document.getElementById('c-cycle').value) || 30);
+    var daily = monthly / 30;
+    var leadDemand = daily * lead;
+    var safety = Math.max(1, Math.ceil(leadDemand * mult));
+    var minPt = Math.ceil(leadDemand) + safety;
+    var maxPt = minPt + Math.max(1, Math.ceil(daily * cycle));
+    document.getElementById('r-daily').textContent = daily.toFixed(2);
+    document.getElementById('r-safety').textContent = String(safety);
+    document.getElementById('r-min').textContent = String(minPt);
+    document.getElementById('r-max').textContent = String(maxPt);
+  }
+  ['c-monthly','c-lead','c-crit','c-cycle'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', recalc);
+    document.getElementById(id).addEventListener('change', recalc);
+  });
+  recalc();
+})();
+</script>
+</body>
+</html>
