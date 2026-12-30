@@ -189,12 +189,12 @@
     const body =
       (reasonMsg ? '<div class="banner banner-accent" style="margin-bottom:12px">' + BD.esc(reasonMsg) + '</div>' : '') +
       (pro
-        ? '<div class="banner banner-ok"><strong>BayDesk Pro is unlocked in this browser.</strong><div style="margin-top:6px">Saved code: <code class="mono">' + BD.esc(BD.getSavedUnlockCode() || 'Unlocked') + '</code></div><p class="muted" style="margin:6px 0 0;font-size:0.86rem">Save this code or bookmark your restore link to unlock Pro on another tablet or browser. Support: <a href="mailto:muckandcollc@gmail.com?subject=BayDesk%20Support">muckandcollc@gmail.com</a></p></div>'
+        ? '<div class="banner banner-ok"><strong>BayDesk Pro is unlocked in this browser.</strong><div style="margin-top:6px">Saved code: <code class="mono">' + BD.esc(BD.getSavedUnlockCode() || 'Unlocked') + '</code></div><p class="muted" style="margin:6px 0 0;font-size:0.86rem">Save this code or bookmark your restore link to unlock Pro on another tablet or browser. Support: <a href="mailto:support@muckandcollc.com?subject=BayDesk%20Support">support@muckandcollc.com</a></p></div>'
         : '<p style="margin-top:0"><strong>BayDesk Pro (' + BD.esc(BD.CFG.PRICE_DISPLAY || '$49') + ' one-time)</strong> unlocks unlimited crew, permits, requests, equipment, MRO parts &amp; POs, plus all PDFs, CSV export, and QR labels.</p>' +
           (hasLiveStripe
             ? '<div style="margin:14px 0"><a class="btn btn-primary btn-block" href="' + BD.esc(link) + '" target="_blank" rel="noopener">Buy BayDesk Pro — ' + BD.esc(BD.CFG.PRICE_DISPLAY || '$49') + ' Once (Stripe)</a></div>'
             : '<div class="notice-disclaimer">Checkout opens once live Stripe checkout is connected. Already have an unlock or review code? Enter it below.</div>') +
-          '<div class="field" style="margin-top:12px"><label for="pro-code-input">Unlock Code</label><div style="display:flex;gap:8px"><input id="pro-code-input" placeholder="e.g. PLANT-XXXXXXXX" style="flex:1"><button type="button" class="btn btn-primary" id="pro-code-submit">Unlock</button></div><div id="pro-code-err" style="color:var(--danger);font-size:0.85rem;margin-top:6px"></div><p class="muted" style="font-size:0.84rem;margin:10px 0 0">One-time payment via Stripe · 14-day refund · Support: <a href="mailto:muckandcollc@gmail.com?subject=BayDesk%20Support">muckandcollc@gmail.com</a></p></div>');
+          '<div class="field" style="margin-top:12px"><label for="pro-code-input">Unlock Code</label><div style="display:flex;gap:8px"><input id="pro-code-input" placeholder="e.g. PLANT-XXXXXXXX" style="flex:1"><button type="button" class="btn btn-primary" id="pro-code-submit">Unlock</button></div><div id="pro-code-err" style="color:var(--danger);font-size:0.85rem;margin-top:6px"></div><p class="muted" style="font-size:0.84rem;margin:10px 0 0">One-time payment via Stripe · 14-day refund · Support: <a href="mailto:support@muckandcollc.com?subject=BayDesk%20Support">support@muckandcollc.com</a></p></div>');
 
     BD.openModal(pro ? 'BayDesk Pro Active' : 'Unlock BayDesk Pro', body, '<button type="button" class="btn" id="pro-close-btn">Close</button>', function () {
       BD.$('pro-close-btn').addEventListener('click', BD.closeModal);
@@ -245,7 +245,7 @@
         '<div><strong>3. Restore Pro on another device or browser</strong><p class="muted" style="margin:4px 0 0">Pro unlock is saved per browser and is not inside JSON backups. On a new tablet or browser, open <em>Unlock Pro</em> and enter your unlock code, or open your bookmarked restore link.' +
         (restoreUrl ? '<div style="margin-top:6px;padding:8px;border:1px solid var(--border);border-radius:6px;word-break:break-all;font-size:0.84rem"><strong>Your restore link:</strong> <code class="mono">' + BD.esc(restoreUrl) + '</code></div>' : '') +
         '</p></div>' +
-        '<div><strong>4. Support &amp; 14-day refund</strong><p class="muted" style="margin:4px 0 0">Questions, lost unlock code, or need a refund within 14 days? Email <a href="mailto:muckandcollc@gmail.com?subject=BayDesk%20Support">muckandcollc@gmail.com</a> (Muck &amp; Co LLC, Michigan).</p></div>' +
+        '<div><strong>4. Support &amp; 14-day refund</strong><p class="muted" style="margin:4px 0 0">Questions, lost unlock code, or need a refund within 14 days? Email <a href="mailto:support@muckandcollc.com?subject=BayDesk%20Support">support@muckandcollc.com</a> (Muck &amp; Co LLC, Michigan).</p></div>' +
       '</div>';
     BD.openModal('BayDesk Help & FAQ', body, '<button type="button" class="btn btn-primary" id="help-close-btn">Close</button>', function () {
       BD.$('help-close-btn').addEventListener('click', BD.closeModal);
@@ -436,7 +436,7 @@
 
     // Handle URL query params (?unlock=, ?request=, ?part=)
     const params = new URLSearchParams(window.location.search);
-    const unlock = params.get('unlock');
+    const unlock = window.__MC_PENDING_UNLOCK || params.get('unlock'); window.__MC_PENDING_UNLOCK = null;
     const reqParam = params.get('request');
     const partParam = params.get('part');
 

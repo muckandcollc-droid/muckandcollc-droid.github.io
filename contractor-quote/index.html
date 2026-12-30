@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Contractor &amp; Handyman Estimate &amp; Invoice PDF Maker — FieldQuote ($19 Once)</title>
-<meta name="description" content="Make clean estimate and invoice PDFs from your phone. Built for solo contractors and handymen. Free to use, or unlock Pro once for $19. No subscription, no account.">
+<title>FieldQuote — Contractor Estimate & Invoice PDF ($19 Once)</title>
+<meta name="description" content="Build line-item contractor estimates and invoices in your browser. Free for 3 jobs; Pro is $19 one-time with logo and clean PDFs.">
 <link rel="canonical" href="https://muckandcollc.com/contractor-quote/">
 <meta name="theme-color" content="#111827">
 <meta property="og:type" content="website">
-<meta property="og:title" content="FieldQuote — Estimate &amp; Invoice PDFs for Solo Contractors">
-<meta property="og:description" content="Build estimates, turn them into invoices, and download clean PDFs from your truck. $19 once for Pro. No monthly fee.">
+<meta property="og:title" content="FieldQuote — Contractor Estimate & Invoice PDF ($19 Once)">
+<meta property="og:description" content="Build line-item contractor estimates and invoices in your browser. Free for 3 jobs; Pro is $19 one-time with logo and clean PDFs.">
 <meta property="og:url" content="https://muckandcollc.com/contractor-quote/">
 <meta property="og:site_name" content="FieldQuote">
 <meta property="og:image" content="https://muckandcollc.com/contractor-quote/og-preview.png">
@@ -20,6 +20,21 @@
 <meta name="twitter:image" content="https://muckandcollc.com/contractor-quote/og-preview.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23111827'/%3E%3Cpath d='M18 14h28v8H27v8h15v8H27v14h-9z' fill='%23D97706'/%3E%3C/svg%3E">
 <!-- Google tag (gtag.js) -->
+<script>
+(function(){
+  try {
+    var p = new URLSearchParams(window.location.search);
+    var u = p.get('unlock');
+    if (u) {
+      window.__MC_PENDING_UNLOCK = u;
+      p.delete('unlock');
+      var q = p.toString();
+      var clean = window.location.pathname + (q ? '?' + q : '') + window.location.hash;
+      window.history.replaceState(null, '', clean);
+    }
+  } catch (e) {}
+})();
+</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-X2PEZX1Q7W"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -32,6 +47,7 @@
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  "image": "https://muckandcollc.com/contractor-quote/og-preview.png",
   "name": "FieldQuote",
   "url": "https://muckandcollc.com/contractor-quote/",
   "applicationCategory": "BusinessApplication",
@@ -62,8 +78,58 @@
 @media(prefers-reduced-motion:reduce){.hero-cta .hero-btn{transition:none}}
 </style>
 <style>.trust-line{font-size:.82rem;line-height:1.5;color:var(--muted,#5c564e);margin:.55rem 0 0}.trust-line a{color:inherit;text-decoration:underline}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://muckandcollc.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://muckandcollc.com/tools/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "FieldQuote",
+      "item": "https://muckandcollc.com/contractor-quote/"
+    }
+  ]
+}
+</script>
+<style>
+.mc-app-bar{background:#0b1220;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:.82rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.mc-app-bar-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mc-app-bar a{color:#e2e8f0;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;min-height:32px;padding:4px 6px}
+.mc-app-bar a:hover{color:#ffffff;text-decoration:underline}
+.mc-app-bar-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mc-app-footer{background:#0f172a;color:#cbd5e1;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:.84rem;padding:28px 16px;margin-top:40px;border-top:1px solid rgba(255,255,255,.1)}
+.mc-app-footer-in{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.mc-app-footer a{color:#f8fafc;text-decoration:underline}
+.mc-app-footer-links{display:flex;flex-wrap:wrap;gap:14px}
+@media (max-width:768px){.mc-app-bar a,.mc-app-footer a,.btn,.tab,button{min-height:44px}}
+@media print{.mc-app-bar,.mc-app-footer{display:none!important}}
+</style>
 </head>
 <body>
+<div class="mc-app-bar" role="region" aria-label="Muck & Co LLC navigation">
+  <div class="mc-app-bar-in">
+    <a href="/"><strong>Muck &amp; Co LLC</strong> &middot; White Lake, MI</a>
+    <div class="mc-app-bar-links">
+      <a href="/tools/">All 8 Tools</a>
+      <a href="/pricing/">Pricing</a>
+      <a href="/security/">Security</a>
+      <a href="mailto:support@muckandcollc.com">Support</a>
+    </div>
+  </div>
+</div>
 
 <header class="topbar">
   <div class="wrap topbar-in">
@@ -255,7 +321,7 @@
 <section class="landing" id="about">
   <div class="wrap">
     <h2>Clean paperwork without a monthly bill</h2>
-    <p>Most estimate and invoice apps charge every month. Joist and Invoice2go run about $15–$25 a month, and bigger field-service platforms like Jobber and Housecall Pro start around $79 a month. If all you need is a clean estimate or invoice PDF to hand or text to a customer, that's a lot to pay for.</p>
+    <p>Many estimate and invoice apps require a monthly subscription and a cloud account. FieldQuote runs right in your browser for a $19 one-time payment.</p>
     <p>FieldQuote runs in your phone's browser. Fill in the job, add your line items, and download a sharp PDF. Turn an accepted estimate into an invoice with one tap, and check the Who Owes Me list to see who still hasn't paid.</p>
 
     <div class="plans">
@@ -323,7 +389,7 @@
       <div><strong>1. Quick start</strong><p style="margin:4px 0 0;">Fill in your business info, client details, and line items, then tap <em>Download PDF</em> (or <em>Print / Save PDF</em>). Use <em>Turn into Invoice</em> when the customer approves your estimate.</p></div>
       <div><strong>2. Your data stays in this browser</strong><p style="margin:4px 0 0;">Jobs, clients, and price book items are saved in your browser's local storage — nothing is uploaded to a server. <strong>Clearing browser data deletes saved jobs.</strong> Pro users can export a JSON backup in the <em>Who Owes Me</em> tab and import it on another phone or computer.</p></div>
       <div><strong>3. Restore Pro on another device or browser</strong><p style="margin:4px 0 0;">Pro is stored per browser. On a new phone or browser, tap <em>Pro · $19</em> and enter your unlock code, or open your bookmarked restore link.</p></div>
-      <div><strong>4. Support &amp; 14-day refund</strong><p style="margin:4px 0 0;">Questions, lost unlock code, or need a refund within 14 days? Email <a href="mailto:muckandcollc@gmail.com?subject=FieldQuote%20Support">muckandcollc@gmail.com</a> (Muck &amp; Co LLC, Michigan).</p></div>
+      <div><strong>4. Support &amp; 14-day refund</strong><p style="margin:4px 0 0;">Questions, lost unlock code, or need a refund within 14 days? Email <a href="mailto:support@muckandcollc.com?subject=FieldQuote%20Support">support@muckandcollc.com</a> (Muck &amp; Co LLC, Michigan).</p></div>
     </div>
   </div>
 </div>
@@ -342,7 +408,7 @@
     <p class="fine">One-time payment. No subscription.</p>
     <a class="btn btn-primary btn-block" id="pro-buy" href="https://buy.stripe.com/aFafZh5wo3ew1jw4XVcfK00" target="_blank" rel="noopener">Unlock Pro · $19 once</a>
     <p class="trust-line">One-time payment via Stripe · <a href="/refund-policy/">14-day refund</a> · No account, your data stays on your device</p>
-    <p class="fine checkout-trust" id="checkout-trust" style="line-height:1.45;margin:10px 0 0;">Pay $19 once via Stripe — unlocks Pro immediately in this browser (no subscription, ever). Built by Muck &amp; Co LLC (Michigan) · Support: <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a></p>
+    <p class="fine checkout-trust" id="checkout-trust" style="line-height:1.45;margin:10px 0 0;">Pay $19 once via Stripe — unlocks Pro immediately in this browser (no subscription, ever). Built by Muck &amp; Co LLC (Michigan) · Support: <a href="mailto:support@muckandcollc.com">support@muckandcollc.com</a></p>
     <p class="notice" id="pro-checkout-note" hidden></p>
     <div class="unlock">
       <label for="unlock-code">Already purchased? Enter unlock code</label>

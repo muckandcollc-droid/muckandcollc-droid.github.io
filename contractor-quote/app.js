@@ -385,7 +385,7 @@
   }
   function handleRedirectUnlock() {
     var params = new URLSearchParams(location.search);
-    var code = params.get('unlock');
+    var code = window.__MC_PENDING_UNLOCK || params.get('unlock'); window.__MC_PENDING_UNLOCK = null;
     if (!code) return;
     tryUnlock(code).then(function (ok) {
       if (ok) { toast('Pro unlocked. Thanks for your purchase!'); trackPurchase(); }

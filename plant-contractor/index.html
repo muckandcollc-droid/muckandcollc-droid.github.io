@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BayDesk — Permits, Crew Certs &amp; MRO for Plant Contractor Superintendents</title>
-<meta name="description" content="For plant contractor superintendents and safety leads: safety permits, contractor roster and cert expiries, work requests, downtime and MRO parts in your browser. No subscription. Pro is $49 once.">
+<title>BayDesk — Plant Safety Permits, Crew & MRO Log ($49 Once)</title>
+<meta name="description" content="Single-plant workspace for contractor superintendents: safety permits, crew certs, work requests, downtime, and MRO parts. $49 once.">
 <meta name="theme-color" content="#111418">
 <link rel="canonical" href="https://muckandcollc.com/plant-contractor/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Muck &amp; Co Digital Tools">
-<meta property="og:title" content="BayDesk — Permits, Crew Certs &amp; MRO for Plant Contractor Superintendents">
-<meta property="og:description" content="For plant contractor superintendents and safety leads: safety permits, contractor roster and cert expiries, work requests, downtime and MRO parts in your browser. No subscription. Pro is $49 once.">
+<meta property="og:title" content="BayDesk — Plant Safety Permits, Crew & MRO Log ($49 Once)">
+<meta property="og:description" content="Single-plant workspace for contractor superintendents: safety permits, crew certs, work requests, downtime, and MRO parts. $49 once.">
 <meta property="og:url" content="https://muckandcollc.com/plant-contractor/">
 <meta property="og:image" content="https://muckandcollc.com/plant-contractor/og-preview.png">
 <meta property="og:image:width" content="1200">
@@ -24,6 +24,7 @@
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  "image": "https://muckandcollc.com/plant-contractor/og-preview.png",
   "name": "BayDesk",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web Browser",
@@ -45,6 +46,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
 <!-- Google tag (gtag.js) -->
+<script>
+(function(){
+  try {
+    var p = new URLSearchParams(window.location.search);
+    var u = p.get('unlock');
+    if (u) {
+      window.__MC_PENDING_UNLOCK = u;
+      p.delete('unlock');
+      var q = p.toString();
+      var clean = window.location.pathname + (q ? '?' + q : '') + window.location.hash;
+      window.history.replaceState(null, '', clean);
+    }
+  } catch (e) {}
+})();
+</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-X2PEZX1Q7W"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -54,8 +70,58 @@
 </script>
 <link rel="stylesheet" href="styles.css">
 <style>.trust-line{font-size:.82rem;line-height:1.5;color:var(--muted,#5c564e);margin:.55rem 0 0}.trust-line a{color:inherit;text-decoration:underline}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://muckandcollc.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://muckandcollc.com/tools/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "BayDesk",
+      "item": "https://muckandcollc.com/plant-contractor/"
+    }
+  ]
+}
+</script>
+<style>
+.mc-app-bar{background:#0b1220;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:.82rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.mc-app-bar-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mc-app-bar a{color:#e2e8f0;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;min-height:32px;padding:4px 6px}
+.mc-app-bar a:hover{color:#ffffff;text-decoration:underline}
+.mc-app-bar-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mc-app-footer{background:#0f172a;color:#cbd5e1;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:.84rem;padding:28px 16px;margin-top:40px;border-top:1px solid rgba(255,255,255,.1)}
+.mc-app-footer-in{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.mc-app-footer a{color:#f8fafc;text-decoration:underline}
+.mc-app-footer-links{display:flex;flex-wrap:wrap;gap:14px}
+@media (max-width:768px){.mc-app-bar a,.mc-app-footer a,.btn,.tab,button{min-height:44px}}
+@media print{.mc-app-bar,.mc-app-footer{display:none!important}}
+</style>
 </head>
 <body>
+<div class="mc-app-bar" role="region" aria-label="Muck & Co LLC navigation">
+  <div class="mc-app-bar-in">
+    <a href="/"><strong>Muck &amp; Co LLC</strong> &middot; White Lake, MI</a>
+    <div class="mc-app-bar-links">
+      <a href="/tools/">All 8 Tools</a>
+      <a href="/pricing/">Pricing</a>
+      <a href="/security/">Security</a>
+      <a href="mailto:support@muckandcollc.com">Support</a>
+    </div>
+  </div>
+</div>
 
 <!-- ==================== LANDING VIEW ==================== -->
 <div id="landing-view">
@@ -230,7 +296,7 @@
           </div>
           <div class="faq-item">
             <h3>Does Pro carry over across browsers or tablets?</h3>
-            <p>Pro unlock status is saved per browser and is not included in JSON backups. Save your unlock code (or bookmark your restore link) after purchase so you can re-enter it on another tablet or browser at no extra charge. Need help or a 14-day refund? Email <a href="mailto:muckandcollc@gmail.com?subject=BayDesk%20Support">muckandcollc@gmail.com</a>.</p>
+            <p>Pro unlock status is saved per browser and is not included in JSON backups. Save your unlock code (or bookmark your restore link) after purchase so you can re-enter it on another tablet or browser at no extra charge. Need help or a 14-day refund? Email <a href="mailto:support@muckandcollc.com?subject=BayDesk%20Support">support@muckandcollc.com</a>.</p>
           </div>
           <div class="faq-item">
             <h3>How do QR labels work without a server?</h3>

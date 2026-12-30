@@ -28,5 +28,5 @@ window.FACILITYDESK_CONFIG = {
 
   /* REVIEW LINK: shown in the small "Enjoying it? Leave a review" prompt after Pro unlock.
      To switch to a Google review link later, change only this one value. */
-  REVIEW_URL: 'mailto:muckandcollc@gmail.com?subject=Review%3A%20FacilityDesk%20Pro&body=What%20did%20you%20like%20about%20FacilityDesk%20Pro%3F%0A%0AWhat%20could%20be%20better%3F%0A%0AStar%20rating%20%281-5%29%3A%20'
+  REVIEW_URL: 'mailto:support@muckandcollc.com?subject=Review%3A%20FacilityDesk%20Pro&body=What%20did%20you%20like%20about%20FacilityDesk%20Pro%3F%0A%0AWhat%20could%20be%20better%3F%0A%0AStar%20rating%20%281-5%29%3A%20'
 };

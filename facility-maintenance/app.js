@@ -14,7 +14,7 @@
     FREE_MAX_BUILDINGS: 1,
     FREE_MAX_ASSETS: 15,
     FREE_MAX_WORK_ORDERS: 25,
-    REVIEW_URL: 'mailto:muckandcollc@gmail.com?subject=Review%3A%20FacilityDesk%20Pro'
+    REVIEW_URL: 'mailto:support@muckandcollc.com?subject=Review%3A%20FacilityDesk%20Pro'
   };
 
   const STORAGE_KEY = 'facilitydesk_data_v1';
@@ -1167,7 +1167,7 @@
 
   async function handleUrlParams() {
     const params = new URLSearchParams(window.location.search);
-    const unlock = params.get('unlock');
+    const unlock = window.__MC_PENDING_UNLOCK || params.get('unlock'); window.__MC_PENDING_UNLOCK = null;
     const reqRaw = params.get('request');
     let enteredApp = false;
     if (unlock) {
