@@ -899,7 +899,7 @@
 
       '<div class="scanner-box">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">' +
-          '<div><strong>Scan Bin QR / Barcode or Quick Lookup</strong><div style="font-size:.82rem;color:var(--muted)">Scanning a label opens that part immediately for check-out, issue, or receiving.</div></div>' +
+          '<div><strong>Scan Bin QR or Quick Lookup</strong><div style="font-size:.82rem;color:var(--muted)">Scanning a label opens that part immediately for check-out, issue, or receiving.</div></div>' +
           '<div class="view-actions">' +
             '<input type="search" class="input" id="manual-scan-input" placeholder="Type/scan SKU or Bin (e.g. EM-500-4F-CRB)..." style="min-width:240px">' +
             '<button type="button" class="btn btn-dark btn-sm" id="btn-manual-lookup">Open Part</button>' +
