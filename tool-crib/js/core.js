@@ -206,7 +206,7 @@ window.CRIBDESK = (function () {
       } catch (e) {}
       return { ok: true, code: clean };
     }
-    return { ok: false, error: 'That code is not valid. Check for typos or email ' + (CFG.SUPPORT_EMAIL || 'muckandcollc@gmail.com') + '.' };
+    return { ok: false, error: 'That code is not valid. Check for typos or email ' + (CFG.SUPPORT_EMAIL || 'support@muckandcollc.com') + '.' };
   }
 
   function showUnlockBanner(code) {

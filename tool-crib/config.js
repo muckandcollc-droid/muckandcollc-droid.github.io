@@ -5,7 +5,7 @@ window.CRIBDESK_CONFIG = {
   APP_NAME: 'CribDesk',
   APP_URL: 'https://muckandcollc.com/tool-crib/',
   PRICE_DISPLAY: '$69',
-  SUPPORT_EMAIL: 'muckandcollc@gmail.com',
+  SUPPORT_EMAIL: 'support@muckandcollc.com',
 
   /* STRIPE PAYMENT LINK — live Stripe Payment Link (approved Dec 29, 2026).
      If empty, the Pro buttons fall back to the in-app Pro modal. */
@@ -21,5 +21,5 @@ window.CRIBDESK_CONFIG = {
   FREE_MAX_MACHINES: 3,
   FREE_MAX_LABELS: 4,
 
-  REVIEW_URL: 'mailto:muckandcollc@gmail.com?subject=Review%3A%20CribDesk%20Pro&body=What%20did%20you%20like%20about%20CribDesk%20Pro%3F%0A%0AWhat%20could%20be%20better%3F%0A%0AStar%20rating%20%281-5%29%3A%20'
+  REVIEW_URL: 'mailto:support@muckandcollc.com?subject=Review%3A%20CribDesk%20Pro&body=What%20did%20you%20like%20about%20CribDesk%20Pro%3F%0A%0AWhat%20could%20be%20better%3F%0A%0AStar%20rating%20%281-5%29%3A%20'
 };

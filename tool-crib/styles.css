@@ -604,3 +604,35 @@ button.kpi-card:focus-visible { outline: 3px solid var(--accent, #0d9488); outli
   .app-top-actions { width: 100%; justify-content: flex-start; }
   .app-top-actions .btn { flex: 1 1 auto; }
 }
+/* Compact phone unlock banner */
+@media (max-width: 600px) {
+  #unlock-code-banner { padding: 8px 10px; font-size: .85rem; margin-bottom: 10px; line-height: 1.25; }
+  #unlock-code-banner.is-compact > div > strong + * { display: none; } /* hide the explainer text */
+  #unlock-code-banner .btn-xs { min-height: 44px; }
+  #unlock-code-banner.banner-compact {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
+  }
+  #unlock-code-banner.banner-compact > div {
+    display: contents;
+  }
+  #unlock-code-banner > div > strong { font-size: .85rem; white-space: nowrap; }
+  #saved-unlock-code { flex: 1 0 auto; overflow-wrap: anywhere; font-size: .78rem; max-width: 100%; }
+  #copy-unlock-code-btn { flex: 1 1 auto; }
+  #copy-restore-link-btn { flex: 1 1 auto; }
+  #unlock-code-banner > #dismiss-unlock-banner { flex: 0 0 auto; }
+  #unlock-code-banner .btn {
+    min-height: 44px; min-width: 44px; padding: 4px 6px; font-size: .78rem; margin: 0; white-space: nowrap;
+  }
+}
+
+/* Landing page guides */
+.cd-guides-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+a.cd-guide-card {
+  display: flex; flex-direction: column; min-height: 44px; color: var(--ink);
+  text-decoration: none; border-top: 4px solid var(--teal);
+}
+a.cd-guide-card p { flex: 1; margin-bottom: 14px; }
+a.cd-guide-card > span { color: var(--teal); font-weight: 700; }
+a.cd-guide-card:hover, a.cd-guide-card:focus-visible { border-color: var(--teal); box-shadow: var(--shadow-md); }
+@media (max-width: 900px) { .cd-guides-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .cd-guides-grid { grid-template-columns: minmax(0, 1fr); } }

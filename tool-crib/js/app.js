@@ -217,7 +217,7 @@
     }).sort(function (a, b) { return b.used - a.used; }).slice(0, 6);
 
     var onboardingHtml = '';
-    if (s.parts.length === 0 || !s.settings.onboardingDismissed) {
+    if (s.parts.length === 0 && !s.machines.length && !s.checkouts.length && !s.transactions.length) {
       onboardingHtml =
         '<div class="banner banner-accent" id="onboarding-banner">' +
           '<div>' +
@@ -1735,7 +1735,7 @@
         '<div><h3 style="font-size:1rem;margin-bottom:4px">4. Restore Pro on Another Device</h3>' +
           '<p>After unlocking Pro, bookmark or copy your <strong>Restore Link</strong> (<code class="mono">https://muckandcollc.com/tool-crib/?unlock=YOUR-CODE</code>) or enter your unlock code inside the Pro modal on any other browser or tablet.</p></div>' +
         '<div><h3 style="font-size:1rem;margin-bottom:4px">5. Support &amp; 14-Day Refund Policy</h3>' +
-          '<p>Questions, multi-site licensing, or W-9 vendor setup? Email <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a>. Every Pro purchase is backed by our <a href="/refund-policy/" target="_blank">14-day refund policy</a>. Also read our free <a href="/guides/tool-crib-reorder-point-calculator/" target="_blank">Tool Crib Reorder Point Calculator &amp; Guide</a>.</p></div>' +
+          '<p>Questions, multi-site licensing, or W-9 vendor setup? Email <a href="mailto:support@muckandcollc.com">support@muckandcollc.com</a>. Every Pro purchase is backed by our <a href="/refund-policy/" target="_blank">14-day refund policy</a>. Also read our free <a href="/guides/tool-crib-reorder-point-calculator/" target="_blank">Tool Crib Reorder Point Calculator &amp; Guide</a>.</p></div>' +
       '</div>',
       '<button type="button" class="btn btn-primary" id="m-cancel">Got It</button>'
     );
