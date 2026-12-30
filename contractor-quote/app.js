@@ -425,13 +425,13 @@
     if (kind === 'clients') {
       $('list-title').textContent = 'Saved Clients';
       body.innerHTML = state.clients.length ? '<div class="pick-list">' + state.clients.map(function (c) {
-        return '<div class="pick" data-id="' + c.id + '"><div class="info"><strong>' + esc(c.name || 'Unnamed') + '</strong><span>' + esc([c.phone, c.email].filter(Boolean).join(' · ')) + '</span></div>' +
+        return '<div class="pick" data-id="' + esc(c.id) + '"><div class="info"><strong>' + esc(c.name || 'Unnamed') + '</strong><span>' + esc([c.phone, c.email].filter(Boolean).join(' · ')) + '</span></div>' +
           '<button type="button" class="btn btn-dark" data-use-client>Use</button><button type="button" class="btn btn-danger" data-del-client aria-label="Delete client">×</button></div>';
       }).join('') + '</div>' : '<div class="empty">No saved clients yet. Fill in a client and tap Save Client.</div>';
     } else {
       $('list-title').textContent = 'Price Book';
       body.innerHTML = state.priceBook.length ? '<div class="pick-list">' + state.priceBook.map(function (p) {
-        return '<div class="pick" data-id="' + p.id + '"><div class="info"><strong>' + esc(p.description) + '</strong><span>' + esc(p.category) + ' · ' + money(num(p.price)) + '</span></div>' +
+        return '<div class="pick" data-id="' + esc(p.id) + '"><div class="info"><strong>' + esc(p.description) + '</strong><span>' + esc(p.category) + ' · ' + money(num(p.price)) + '</span></div>' +
           '<button type="button" class="btn btn-dark" data-use-pb>Add</button><button type="button" class="btn btn-danger" data-del-pb aria-label="Delete price book item">×</button></div>';
       }).join('') + '</div>' : '<div class="empty">Your price book is empty. Add your common services and materials below.</div>';
     }

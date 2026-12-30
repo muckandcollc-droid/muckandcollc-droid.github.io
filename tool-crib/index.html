@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://buy.stripe.com;">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CribDesk — Tool Crib &amp; MRO Storeroom Software for Small Plants ($69 Once)</title>
 <meta name="description" content="Browser-based tool crib and MRO storeroom inventory app for small manufacturers and machine shops. Check-out/check-in, min/max reorders, machine BOMs, cycle counts, and QR bin labels. No subscription. Pro is $69 once.">
@@ -440,7 +441,9 @@
         <span>Payments processed by Stripe &middot; 14-day refund policy &middot; <a href="https://www.youtube.com/@muckandcotools" rel="noopener">YouTube</a> &middot; <a href="https://bsky.app/profile/muckandcotools.bsky.social" rel="noopener">Bluesky</a></span>
       </div>
     </div>
-  </footer>
+  
+  <div style="max-width:1120px;margin:0 auto;padding:0 20px 14px"><p style="margin-top:12px;font-size:12px;opacity:.85;line-height:1.5;max-width:920px"><strong>Safety &amp; Calibration Notice:</strong> CribDesk is a storeroom inventory and calibration tracking tool only. It does not replace your quality management system, ISO/OSHA compliance program, or certified calibration verification. You are solely responsible for compliance with OSHA and your site rules and for verifying tool safety and calibration status before use. See our <a href="/terms/">Terms of Use</a>.</p></div>
+</footer>
 </div>
 
 <!-- ==================== APP WORKSPACE VIEW ==================== -->
@@ -524,7 +527,7 @@
   <button type="button" class="btn btn-primary btn-xs hidden" id="toast-undo-btn">Undo</button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" defer></script>
 <script src="qr.js" defer></script>
 <script src="config.js" defer></script>
 <script src="js/core.js" defer></script>

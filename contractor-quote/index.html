@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://buy.stripe.com;">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FieldQuote — Contractor Estimate & Invoice PDF ($19 Once)</title>
 <meta name="description" content="Build line-item contractor estimates and invoices in your browser. Free for 3 jobs; Pro is $19 one-time with logo and clean PDFs.">
@@ -372,7 +373,9 @@
 <section class="wrap" style="padding:14px 0 6px;font-size:0.9rem;color:#5b6779;" aria-label="Free contractor estimate guide">
   <strong>Free guide:</strong> <a href="/guides/contractor-estimate-template/" style="color:#0f5c5c;font-weight:600;">Contractor Estimate Template: What to Include &amp; How to Send It &rarr;</a>
 </section>
-<footer class="site-footer"><div class="wrap">FieldQuote · Estimates and invoices for solo contractors<br>Need a signed service agreement or change order? <a href="https://muckandcollc.com/scopesign/">Try ScopeSign</a> · <a href="https://muckandcollc.com/">All Muck &amp; Co tools</a> · <a href="/about/">About</a> · <a href="/for-business/">For Business</a> · <a href="/security/">Security</a> · <a href="/privacy/">Privacy</a> · <a href="/refund-policy/">Refund policy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a></div></footer>
+<footer class="site-footer"><div class="wrap">FieldQuote · Estimates and invoices for solo contractors<br>Need a signed service agreement or change order? <a href="https://muckandcollc.com/scopesign/">Try ScopeSign</a> · <a href="https://muckandcollc.com/">All Muck &amp; Co tools</a> · <a href="/about/">About</a> · <a href="/for-business/">For Business</a> · <a href="/security/">Security</a> · <a href="/privacy/">Privacy</a> · <a href="/refund-policy/">Refund policy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a></div>
+  <div style="max-width:1120px;margin:0 auto;padding:0 20px 14px"><p style="margin-top:12px;font-size:12px;opacity:.85;line-height:1.5;max-width:920px"><strong>Notice:</strong> FieldQuote is an estimate and invoice formatting tool only — not legal, tax, or accounting advice. You are solely responsible for reviewing all pricing, tax rates, licensing disclosures, and terms for compliance with local laws before sending documents to clients. See our <a href="/terms/">Terms of Use</a>.</p></div>
+</footer>
 
 <div class="actionbar" id="actionbar">
   <button type="button" class="btn btn-dark" id="ab-save">Save</button>
@@ -440,7 +443,7 @@
 <!-- Print / Save PDF template -->
 <div id="print-sheet" aria-hidden="true"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous" defer></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script>

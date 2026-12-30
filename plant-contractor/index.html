@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://buy.stripe.com;">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BayDesk — Plant Safety Permits, Crew & MRO Log ($49 Once)</title>
 <meta name="description" content="Single-plant workspace for contractor superintendents: safety permits, crew certs, work requests, downtime, and MRO parts. $49 once.">
@@ -329,7 +330,9 @@
         <a href="https://muckandcollc.com/scopesign/">ScopeSign</a> · <a href="/about/">About</a> · <a href="/for-business/">For Business</a> · <a href="/security/">Security</a> · <a href="/privacy/">Privacy</a> · <a href="/refund-policy/">Refund policy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a>
       </nav>
     </div>
-  </footer>
+  
+  <div style="max-width:1120px;margin:0 auto;padding:0 20px 14px"><p style="margin-top:12px;font-size:12px;opacity:.85;line-height:1.5;max-width:920px"><strong>Safety &amp; Compliance Notice:</strong> BayDesk is a workflow and record-keeping tool only. It does not constitute legal, engineering, or OSHA/NFPA safety advice and does not replace your facility's EHS or safety program. You are solely responsible for compliance with OSHA, NFPA, and site safety rules and for verifying all permits (hot work, LOTO, confined space, heights, excavation) and contractor certifications before work begins. See our <a href="/terms/">Terms of Use</a>.</p></div>
+</footer>
 </div>
 
 <!-- ==================== APP VIEW ==================== -->
@@ -399,7 +402,7 @@
   <button type="button" class="btn btn-primary btn-sm" id="toast-undo-btn">Undo</button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" defer></script>
 <script src="qr.js" defer></script>
 <script src="config.js" defer></script>
 <script src="js/core.js" defer></script>

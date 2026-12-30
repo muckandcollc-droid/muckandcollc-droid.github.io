@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://buy.stripe.com;">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FacilityDesk — Commercial Maintenance & PM Log ($29 Once)</title>
 <meta name="description" content="Track commercial work orders, preventive maintenance schedules, assets, warranties, and QR labels in your browser. $29 once.">
@@ -629,6 +630,8 @@
       <a href="mailto:support@muckandcollc.com">support@muckandcollc.com</a> · <a href="/about/">About</a> · <a href="/for-business/">For Business</a> · <a href="/security/">Security</a> · <a href="/privacy/">Privacy</a> · <a href="/refund-policy/">Refund policy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a>
     </div>
   </div>
+
+  <div style="max-width:1120px;margin:0 auto;padding:0 20px 14px"><p style="margin-top:12px;font-size:12px;opacity:.85;line-height:1.5;max-width:920px"><strong>Safety &amp; Compliance Notice:</strong> FacilityDesk is a maintenance logging and PM scheduling tool only. It does not replace licensed inspection, OSHA/building-code compliance, or your facility's safety program. You are solely responsible for compliance with OSHA, local codes, and your site rules before acting on any work order or schedule. See our <a href="/terms/">Terms of Use</a>.</p></div>
 </footer>
 
 <!-- ==================== MODALS ==================== -->
@@ -1158,7 +1161,7 @@
 
 <script src="config.js"></script>
 <script src="qr.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>
