@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 675" width="1080" height="675" role="img" aria-label="SharpAnswer practice interviewer workspace preview">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8f6f1"/>
+      <stop offset="100%" stop-color="#eef2f6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="675" fill="url(#bg)"/>
+  <!-- Top bar -->
+  <rect x="0" y="0" width="1080" height="64" fill="#0f172a"/>
+  <rect x="36" y="16" width="32" height="32" rx="8" fill="#b84d12"/>
+  <text x="52" y="38" fill="#ffffff" font-family="system-ui,sans-serif" font-weight="800" font-size="18" text-anchor="middle">S</text>
+  <text x="82" y="34" fill="#ffffff" font-family="system-ui,sans-serif" font-weight="700" font-size="17">SharpAnswer</text>
+  <text x="82" y="51" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12">Muck &amp; Co LLC · 923 Occupations · O*NET 31.1 Database</text>
+  <rect x="850" y="16" width="90" height="32" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="895" y="37" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13" font-weight="600" text-anchor="middle">Free Plan</text>
+  <rect x="952" y="16" width="92" height="32" rx="8" fill="#b84d12"/>
+  <text x="998" y="37" fill="#ffffff" font-family="system-ui,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Pro · $19</text>
+
+  <!-- Left panel: Question & Answer -->
+  <rect x="36" y="92" width="620" height="546" rx="14" fill="#ffffff" stroke="#e2ddd3"/>
+  <rect x="60" y="116" width="230" height="26" rx="13" fill="#e6f2f2"/>
+  <text x="175" y="133" fill="#0f5c5c" font-family="system-ui,sans-serif" font-size="12" font-weight="700" text-anchor="middle">Maintenance &amp; Repair · Q2 of 3</text>
+  <rect x="540" y="116" width="92" height="26" rx="13" fill="#fef3c7"/>
+  <text x="586" y="133" fill="#92400e" font-family="monospace" font-size="12" font-weight="700" text-anchor="middle">01:42</text>
+
+  <text x="60" y="176" fill="#0f172a" font-family="system-ui,sans-serif" font-size="20" font-weight="700">Describe a time you diagnosed an unexpected</text>
+  <text x="60" y="204" fill="#0f172a" font-family="system-ui,sans-serif" font-size="20" font-weight="700">equipment breakdown under production pressure.</text>
+
+  <rect x="60" y="232" width="572" height="250" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="80" y="266" fill="#334155" font-family="system-ui,sans-serif" font-size="14">Situation: During a second-shift run, Line 3 hydraulic press stopped</text>
+  <text x="80" y="292" fill="#334155" font-family="system-ui,sans-serif" font-size="14">mid-cycle with a pressure fault before a scheduled shipment.</text>
+  <text x="80" y="330" fill="#334155" font-family="system-ui,sans-serif" font-size="14">Action: Locked out power, isolated the proportional valve, verified</text>
+  <text x="80" y="356" fill="#334155" font-family="system-ui,sans-serif" font-size="14">coil resistance with a multimeter, and swapped the spare from crib.</text>
+  <text x="80" y="394" fill="#334155" font-family="system-ui,sans-serif" font-size="14">Result: Restored full pressure in 38 minutes and logged a preventive</text>
+  <text x="80" y="420" fill="#334155" font-family="system-ui,sans-serif" font-size="14">inspection interval for the remaining three presses.</text>
+
+  <rect x="60" y="504" width="160" height="44" rx="9" fill="#0f5c5c"/>
+  <text x="140" y="531" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="700" text-anchor="middle">Voice or Typed</text>
+  <rect x="234" y="504" width="186" height="44" rx="9" fill="#f1eee7" stroke="#cbd5e1"/>
+  <text x="327" y="531" fill="#0f172a" font-family="system-ui,sans-serif" font-size="14" font-weight="600" text-anchor="middle">On-Device Camera</text>
+  <text x="60" y="592" fill="#5b6779" font-family="system-ui,sans-serif" font-size="12">100% browser-based · Rule-based practice feedback (not AI) · Data stays on your device</text>
+
+  <!-- Right panel: Rule-Based Feedback -->
+  <rect x="680" y="92" width="364" height="546" rx="14" fill="#ffffff" stroke="#e2ddd3"/>
+  <text x="706" y="132" fill="#0f172a" font-family="system-ui,sans-serif" font-size="17" font-weight="800">Rule-Based Practice Check</text>
+  <text x="706" y="154" fill="#5b6779" font-family="system-ui,sans-serif" font-size="12">STAR structure · Filler words · Pace · Skills</text>
+
+  <!-- STAR rows -->
+  <rect x="706" y="176" width="312" height="46" rx="9" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="724" y="204" fill="#065f46" font-family="system-ui,sans-serif" font-size="14" font-weight="700">✓ Situation &amp; Task clear</text>
+
+  <rect x="706" y="234" width="312" height="46" rx="9" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="724" y="262" fill="#065f46" font-family="system-ui,sans-serif" font-size="14" font-weight="700">✓ Specific Action steps named</text>
+
+  <rect x="706" y="292" width="312" height="46" rx="9" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="724" y="320" fill="#065f46" font-family="system-ui,sans-serif" font-size="14" font-weight="700">✓ Measurable Result (38 min)</text>
+
+  <!-- Metrics -->
+  <rect x="706" y="358" width="148" height="84" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="724" y="386" fill="#5b6779" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Speaking Pace</text>
+  <text x="724" y="422" fill="#0f172a" font-family="monospace" font-size="22" font-weight="700">138 wpm</text>
+
+  <rect x="870" y="358" width="148" height="84" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="888" y="386" fill="#5b6779" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Filler Words</text>
+  <text x="888" y="422" fill="#0f5c5c" font-family="monospace" font-size="22" font-weight="700">1 found</text>
+
+  <!-- Follow-up -->
+  <rect x="706" y="462" width="312" height="148" rx="10" fill="#0f172a"/>
+  <text x="724" y="492" fill="#fde68a" font-family="system-ui,sans-serif" font-size="12" font-weight="700">FOLLOW-UP PROMPT</text>
+  <text x="724" y="520" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="13">How did you coordinate with</text>
+  <text x="724" y="542" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="13">production supervisors while the</text>
+  <text x="724" y="564" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="13">press was locked out?</text>
+  <text x="724" y="594" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11">16 career fields · Pairs with CleanCV</text>
+</svg>
