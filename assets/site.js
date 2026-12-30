@@ -49,8 +49,24 @@
   document.querySelectorAll('[data-gallery]').forEach(function (card) {
     var btns = Array.prototype.slice.call(card.querySelectorAll('.prod-view-btn'));
     var imgs = Array.prototype.slice.call(card.querySelectorAll('.prod-screen img'));
+    var preload = function () {};
+    if (imgs.length > 1) {
+      var preloaded = false;
+      preload = function () {
+        if (preloaded) return;
+        preloaded = true;
+        imgs.forEach(function (img) {
+          img.loading = 'eager';
+          if (img.decode) img.decode().catch(function () {});
+        });
+      };
+      ['pointerenter', 'pointerdown', 'focusin', 'touchstart'].forEach(function (type) {
+        card.addEventListener(type, preload, { passive: true });
+      });
+    }
     btns.forEach(function (btn, idx) {
       btn.addEventListener('click', function () {
+        preload();
         btns.forEach(function (b, i) {
           var active = i === idx;
           b.classList.toggle('is-active', active);
