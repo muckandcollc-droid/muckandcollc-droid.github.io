@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://muckandcollc-droid.github.io/guided-by-the-grain/sitemap.xml
