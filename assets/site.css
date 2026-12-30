@@ -875,13 +875,15 @@ table.mc-table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
     box-shadow: var(--shadow-sm);
   }
   table.mc-table td, table.pricing-table td {
-    padding: 7px 0;
+    padding: 8px 0;
     border-bottom: 1px solid var(--surface-alt);
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    text-align: right;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    text-align: left;
+    white-space: normal !important;
+    word-break: break-word;
     background: transparent !important;
   }
   table.mc-table td:last-child, table.pricing-table td:last-child {
