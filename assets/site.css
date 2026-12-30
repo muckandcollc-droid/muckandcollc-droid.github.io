@@ -907,3 +907,7 @@ table.mc-table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
     display: none;
   }
 }
+
+/* Prevent any residual mobile horizontal overflow */
+html, body { max-width: 100%; overflow-x: clip; }
+.hero-grid > *, .grid-2 > *, .grid-3 > *, .sol-grid > *, .table-wrap { min-width: 0; max-width: 100%; }
