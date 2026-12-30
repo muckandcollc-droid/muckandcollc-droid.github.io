@@ -3,19 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SharpAnswer — Practice Interviewer for All Fields | Muck &amp; Co</title>
-<meta name="description" content="Practice job interviews for 923 occupations across all 16 career fields. Backed by real U.S. Department of Labor O*NET 31.1 tasks, skills, and knowledge. 100% private in your browser.">
+<title>Interview Practice by Occupation: Free Mock Interview Questions | Muck &amp; Co</title>
+<meta name="description" content="Practice interview questions for your occupation, including trades, maintenance, healthcare, office and service jobs. Answer out loud or in writing, free in your browser.">
 <meta name="theme-color" content="#0f172a">
 <link rel="canonical" href="https://muckandcollc.com/interview-coach/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Muck &amp; Co Digital Tools">
-<meta property="og:title" content="SharpAnswer — Practice Interviewer for All Fields of Work">
+<meta property="og:title" content="Interview Practice by Occupation: Free Mock Interview Questions | SharpAnswer">
 <meta property="og:description" content="Mock interviews backed by real O*NET 31.1 occupation data across 923 jobs. Instant on-device STAR feedback, filler-word tracking, and printable PDF prep sheets. One-time $19 Pro.">
 <meta property="og:url" content="https://muckandcollc.com/interview-coach/">
+<meta property="og:image" content="https://muckandcollc.com/interview-coach/og-sharpanswer.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SharpAnswer: interview practice by occupation for 923 O*NET roles">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="SharpAnswer — Practice Interviewer for All Fields">
+<meta name="twitter:title" content="Interview Practice by Occupation: Free Mock Interview Questions | SharpAnswer">
+<meta name="twitter:image" content="https://muckandcollc.com/interview-coach/og-sharpanswer.png">
 <meta name="twitter:description" content="923 O*NET 31.1 occupations. Practice by voice or text with transparent on-device STAR and role-keyword feedback. Zero subscriptions.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M18 44V20h15c6 0 10 3.2 10 8.5 0 4.2-2.6 7-6.8 8l7.6 7.5h-8.2l-6.6-6.8H25V44h-7zm7-12.5h7.4c2.4 0 3.8-1.1 3.8-3s-1.4-3-3.8-3H25v6z' fill='%23f8f6f1'/%3E%3Ccircle cx='48' cy='18' r='5' fill='%23c2571a'/%3E%3C/svg%3E">
+<script>
+  /* Remove ?unlock= from the address bar before analytics loads, so unlock codes never reach Google Analytics. */
+  (function () {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var code = params.get('unlock');
+      if (code !== null) {
+        window.__SHARP_PENDING_UNLOCK = code;
+        params.delete('unlock');
+        var qs = params.toString();
+        window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+      }
+    } catch (e) {}
+  })();
+</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-X2PEZX1Q7W"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -32,6 +52,7 @@
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Web Browser",
   "url": "https://muckandcollc.com/interview-coach/",
+  "image": "https://muckandcollc.com/interview-coach/og-sharpanswer.png",
   "description": "Client-side practice interviewer covering 923 occupations from the U.S. Department of Labor O*NET 31.1 Database, with on-device STAR feedback, voice dictation, and printable PDF prep sheets.",
   "offers": [
     { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free Tier" },
@@ -67,7 +88,7 @@
     },
     {
       "@type": "Question",
-      "name": "Does SharpAnswer use AI to predict hiring outcomes?",
+      "name": "Does SharpAnswer predict whether I will be hired?",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "No. Feedback uses transparent, rule-based on-device heuristics: STAR structure cues, filler-word detection, answer length and speaking pace, and keyword coverage against the role's O*NET skills and tasks."
@@ -102,7 +123,8 @@
       <button type="button" class="sa-nav-link" id="btn-backup">Backup / Restore</button>
       <button type="button" class="sa-nav-link" id="btn-help">Help</button>
       <span id="pro-status-pill" class="pro-pill hidden">Pro Active</span>
-      <button type="button" class="btn btn-primary btn-sm" id="btn-open-pro">Unlock Pro · $19</button>
+      <a class="btn btn-primary btn-sm" id="btn-open-pro" data-buy-pro href="https://buy.stripe.com/4gM8wPgb2g1i0fsaifcfK09">Get SharpAnswer Pro · $19 one-time</a>
+      <button type="button" class="sa-nav-link" id="btn-enter-code">Have a code?</button>
     </nav>
   </div>
 </header>
@@ -140,13 +162,13 @@
   <div class="wrap sa-hero-grid">
     <div>
       <div class="sa-eyebrow">O*NET® 31.1 Database · 100% On-Device</div>
-      <h1>Practice real interviews for any field of work.</h1>
+      <h1>Practice interview questions for your job, whatever the occupation</h1>
       <p class="sa-hero-lead">
-        Pick from 923 U.S. Department of Labor O*NET® occupations—from electricians and registered nurses to software developers and plant managers. Answer by voice or text, get instant STAR &amp; role-skill feedback, and print a role prep sheet.
+        SharpAnswer builds occupation-specific interview practice for 923 U.S. Department of Labor O*NET® occupations, with questions drawn from the real tasks, skills and knowledge of each job. Drill maintenance technician, electrician, HVAC, welder and machine operator interviews, or practice for nursing, office and service roles. No sign-up: answer out loud or in writing, get instant STAR and role-skill feedback, and keep your answers in your browser.
       </p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <a href="#workspace" class="btn btn-primary">Start Free Practice</a>
-        <button type="button" class="btn btn-outline" id="btn-hero-pro" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.28);">See Pro ($19 One-Time)</button>
+        <a class="btn btn-outline" id="btn-hero-pro" data-buy-pro href="https://buy.stripe.com/4gM8wPgb2g1i0fsaifcfK09" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.28);">Get SharpAnswer Pro · $19 one-time</a>
       </div>
       <div class="sa-hero-stats">
         <div class="sa-stat"><strong id="stat-occ">923</strong><span>O*NET® Occupations</span></div>
@@ -365,7 +387,7 @@
           <div class="outline-box" id="fb-outline"></div>
 
           <div class="honest-note">
-            <strong>Transparent practice feedback:</strong> Scores are calculated locally in your browser using deterministic rules (STAR cue phrases, filler-word matching, word count/timing, and O*NET® role keyword matching). This is a practice aid—not AI grading and not a hiring prediction.
+            <strong>Transparent practice feedback:</strong> Scores are calculated locally in your browser using deterministic rules (STAR cue phrases, filler-word matching, word count/timing, and O*NET® role keyword matching). This is a rule-based practice aid, not a hiring prediction.
           </div>
         </div>
 
@@ -374,7 +396,7 @@
           <h3>You completed all 3 free questions for this session</h3>
           <p>Upgrade to SharpAnswer Pro ($19 one-time) for unlimited questions per session, unlimited roles across all 923 O*NET® occupations, session history &amp; progress charts, local recording, and printable PDF prep sheets.</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" id="btn-gate-pro">Unlock Pro · $19 One-Time</button>
+            <a class="btn btn-primary" id="btn-gate-pro" data-buy-pro href="https://buy.stripe.com/4gM8wPgb2g1i0fsaifcfK09">Get SharpAnswer Pro · $19 one-time</a>
             <button type="button" class="btn btn-outline" id="btn-restart-free">Restart 3-Question Free Session</button>
           </div>
         </div>
@@ -386,7 +408,7 @@
       <div id="history-pro-gate" class="pro-gate">
         <h3>Session History, Progress Charts &amp; Saved Favorites</h3>
         <p>Track your STAR structure score, filler-word reduction, and role keyword coverage over time, and bookmark tricky questions to drill again. Included in SharpAnswer Pro ($19 one-time).</p>
-        <button type="button" class="btn btn-primary" data-open-pro>Unlock Pro · $19 One-Time</button>
+        <a class="btn btn-primary" data-buy-pro href="https://buy.stripe.com/4gM8wPgb2g1i0fsaifcfK09">Get SharpAnswer Pro · $19 one-time</a>
       </div>
 
       <div id="history-pro-content" class="hidden">
@@ -420,7 +442,7 @@
       <div id="prep-pro-gate" class="pro-gate">
         <h3>Printable PDF Role Prep Sheet</h3>
         <p>Generate a clean, structured interview cheat sheet for any of the 923 O*NET® occupations—complete with core tasks, top skills, 10 likely role-specific questions, STAR reminders, and smart questions to ask the interviewer.</p>
-        <button type="button" class="btn btn-primary" data-open-pro>Unlock Pro · $19 One-Time</button>
+        <a class="btn btn-primary" data-buy-pro href="https://buy.stripe.com/4gM8wPgb2g1i0fsaifcfK09">Get SharpAnswer Pro · $19 one-time</a>
       </div>
 
       <div id="prep-pro-content" class="hidden">
@@ -432,10 +454,170 @@
       </div>
     </section>
 
+
+    <!-- OCCUPATION-SPECIFIC PRACTICE: static, crawlable links for all 16 career clusters -->
+    <section class="info-section no-print" id="occupations" aria-labelledby="occupations-heading">
+      <h2 id="occupations-heading" style="font-size:1.45rem;">Interview practice by occupation and career cluster</h2>
+      <p style="color:var(--ink-2);margin-top:4px;font-size:0.94rem;max-width:820px;">Every occupation gets its own practice questions, built from that job's O*NET® 31.1 core tasks, knowledge areas and work activities. That matters most in hands-on fields: a maintenance technician interview practice session asks about diagnosing equipment, preventive maintenance and lockout/tagout, while skilled trades, manufacturing and healthcare roles get questions about their own work. Pick a career cluster or a popular role below, or search all 923 occupations above. Free practice needs no sign-up.</p>
+      <div class="cluster-grid">
+      <div class="cluster-card" id="cluster-maintenance-repair">
+        <h3><a href="/interview-coach/?cluster=maintenance-repair#workspace">Installation, Maintenance &amp; Repair</a></h3>
+        <p class="cluster-count">50 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=49-9071.00#workspace">Maintenance Technicians (General Maintenance and Repair Workers) interview questions</a></li>
+        <li><a href="/interview-coach/?role=49-9041.00#workspace">Industrial Machinery Mechanics interview questions</a></li>
+        <li><a href="/interview-coach/?role=49-9021.00#workspace">HVAC Mechanics and Installers interview questions</a></li>
+        <li><a href="/interview-coach/?role=49-3023.00#workspace">Automotive Service Technicians and Mechanics interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-construction">
+        <h3><a href="/interview-coach/?cluster=construction#workspace">Construction &amp; Skilled Trades</a></h3>
+        <p class="cluster-count">61 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=47-2111.00#workspace">Electricians interview questions</a></li>
+        <li><a href="/interview-coach/?role=47-2031.00#workspace">Carpenters interview questions</a></li>
+        <li><a href="/interview-coach/?role=47-2152.00#workspace">Plumbers, Pipefitters, and Steamfitters interview questions</a></li>
+        <li><a href="/interview-coach/?role=47-2061.00#workspace">Construction Laborers interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-production">
+        <h3><a href="/interview-coach/?cluster=production#workspace">Manufacturing &amp; Production</a></h3>
+        <p class="cluster-count">107 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=51-4121.00#workspace">Welders, Cutters, Solderers, and Brazers interview questions</a></li>
+        <li><a href="/interview-coach/?role=51-9161.00#workspace">Computer Numerically Controlled Tool Operators interview questions</a></li>
+        <li><a href="/interview-coach/?role=51-4041.00#workspace">Machinists interview questions</a></li>
+        <li><a href="/interview-coach/?role=51-9061.00#workspace">Inspectors, Testers, Sorters, Samplers, and Weighers interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-healthcare">
+        <h3><a href="/interview-coach/?cluster=healthcare#workspace">Healthcare &amp; Clinical Support</a></h3>
+        <p class="cluster-count">108 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=29-1141.00#workspace">Registered Nurses interview questions</a></li>
+        <li><a href="/interview-coach/?role=31-1131.00#workspace">Nursing Assistants interview questions</a></li>
+        <li><a href="/interview-coach/?role=31-9092.00#workspace">Medical Assistants interview questions</a></li>
+        <li><a href="/interview-coach/?role=31-1121.00#workspace">Home Health Aides interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-management">
+        <h3><a href="/interview-coach/?cluster=management#workspace">Management &amp; Executive</a></h3>
+        <p class="cluster-count">56 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=11-1021.00#workspace">General and Operations Managers interview questions</a></li>
+        <li><a href="/interview-coach/?role=11-3013.00#workspace">Facilities Managers interview questions</a></li>
+        <li><a href="/interview-coach/?role=11-9021.00#workspace">Construction Managers interview questions</a></li>
+        <li><a href="/interview-coach/?role=11-3051.00#workspace">Industrial Production Managers interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-business-finance">
+        <h3><a href="/interview-coach/?cluster=business-finance#workspace">Business, Finance &amp; Accounting</a></h3>
+        <p class="cluster-count">48 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=13-2011.00#workspace">Accountants and Auditors interview questions</a></li>
+        <li><a href="/interview-coach/?role=13-1051.00#workspace">Cost Estimators interview questions</a></li>
+        <li><a href="/interview-coach/?role=13-1071.00#workspace">Human Resources Specialists interview questions</a></li>
+        <li><a href="/interview-coach/?role=13-1081.00#workspace">Logisticians interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-tech-math">
+        <h3><a href="/interview-coach/?cluster=tech-math#workspace">Computing, IT &amp; Data</a></h3>
+        <p class="cluster-count">36 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=15-1252.00#workspace">Software Developers interview questions</a></li>
+        <li><a href="/interview-coach/?role=15-1232.00#workspace">Computer User Support Specialists interview questions</a></li>
+        <li><a href="/interview-coach/?role=15-1244.00#workspace">Network and Computer Systems Administrators interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-engineering-arch">
+        <h3><a href="/interview-coach/?cluster=engineering-arch#workspace">Architecture &amp; Engineering</a></h3>
+        <p class="cluster-count">56 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=17-2141.00#workspace">Mechanical Engineers interview questions</a></li>
+        <li><a href="/interview-coach/?role=17-2112.00#workspace">Industrial Engineers interview questions</a></li>
+        <li><a href="/interview-coach/?role=17-2051.00#workspace">Civil Engineers interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-science">
+        <h3><a href="/interview-coach/?cluster=science#workspace">Life, Physical &amp; Social Sciences</a></h3>
+        <p class="cluster-count">60 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=19-4031.00#workspace">Chemical Technicians interview questions</a></li>
+        <li><a href="/interview-coach/?role=19-4021.00#workspace">Biological Technicians interview questions</a></li>
+        <li><a href="/interview-coach/?role=19-4042.00#workspace">Environmental Science and Protection Technicians, Including Health interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-community-legal">
+        <h3><a href="/interview-coach/?cluster=community-legal#workspace">Community, Social Services &amp; Legal</a></h3>
+        <p class="cluster-count">21 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=21-1093.00#workspace">Social and Human Service Assistants interview questions</a></li>
+        <li><a href="/interview-coach/?role=23-2011.00#workspace">Paralegals and Legal Assistants interview questions</a></li>
+        <li><a href="/interview-coach/?role=21-1094.00#workspace">Community Health Workers interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-education-arts">
+        <h3><a href="/interview-coach/?cluster=education-arts#workspace">Education, Training, Media &amp; Design</a></h3>
+        <p class="cluster-count">102 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=25-2021.00#workspace">Elementary School Teachers interview questions</a></li>
+        <li><a href="/interview-coach/?role=25-2031.00#workspace">Secondary School Teachers interview questions</a></li>
+        <li><a href="/interview-coach/?role=25-9042.00#workspace">Teaching Assistants, Preschool, Elementary, Middle, and Secondary School, Except Special Education interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-protective-food">
+        <h3><a href="/interview-coach/?cluster=protective-food#workspace">Protective Services, Culinary &amp; Hospitality</a></h3>
+        <p class="cluster-count">42 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=33-9032.00#workspace">Security Guards interview questions</a></li>
+        <li><a href="/interview-coach/?role=33-2011.00#workspace">Firefighters interview questions</a></li>
+        <li><a href="/interview-coach/?role=35-2014.00#workspace">Cooks, Restaurant interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-grounds-personal">
+        <h3><a href="/interview-coach/?cluster=grounds-personal#workspace">Building Services &amp; Personal Care</a></h3>
+        <p class="cluster-count">39 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=37-2011.00#workspace">Janitors and Cleaners, Except Maids and Housekeeping Cleaners interview questions</a></li>
+        <li><a href="/interview-coach/?role=37-3011.00#workspace">Landscaping and Groundskeeping Workers interview questions</a></li>
+        <li><a href="/interview-coach/?role=37-2012.00#workspace">Maids and Housekeeping Cleaners interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-sales-office">
+        <h3><a href="/interview-coach/?cluster=sales-office#workspace">Sales, Customer Service &amp; Admin</a></h3>
+        <p class="cluster-count">73 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=43-4051.00#workspace">Customer Service Representatives interview questions</a></li>
+        <li><a href="/interview-coach/?role=41-2011.00#workspace">Cashiers interview questions</a></li>
+        <li><a href="/interview-coach/?role=43-3031.00#workspace">Bookkeeping, Accounting, and Auditing Clerks interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-agriculture">
+        <h3><a href="/interview-coach/?cluster=agriculture#workspace">Farming, Forestry &amp; Environment</a></h3>
+        <p class="cluster-count">12 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=45-2091.00#workspace">Agricultural Equipment Operators interview questions</a></li>
+        <li><a href="/interview-coach/?role=45-2092.00#workspace">Farmworkers and Laborers, Crop, Nursery, and Greenhouse interview questions</a></li>
+        <li><a href="/interview-coach/?role=45-4022.00#workspace">Logging Equipment Operators interview questions</a></li>
+        </ul>
+      </div>
+      <div class="cluster-card" id="cluster-transportation">
+        <h3><a href="/interview-coach/?cluster=transportation#workspace">Transportation, Logistics &amp; Operations</a></h3>
+        <p class="cluster-count">52 occupations</p>
+        <ul>
+        <li><a href="/interview-coach/?role=53-3032.00#workspace">Heavy and Tractor-Trailer Truck Drivers interview questions</a></li>
+        <li><a href="/interview-coach/?role=53-7065.00#workspace">Stockers and Order Fillers interview questions</a></li>
+        <li><a href="/interview-coach/?role=53-7062.00#workspace">Laborers and Freight, Stock, and Material Movers, Hand interview questions</a></li>
+        </ul>
+      </div>
+      </div>
+      <p style="margin-top:16px;font-size:0.92rem;">Preparing for the interview starts with the resume. Check yours with the <a href="/guides/free-ats-resume-checker/">free ATS resume checker guide</a>, then practice answers for the same job here. More interview prep: <a href="/guides/common-interview-questions-by-field/">common interview questions by field</a>, <a href="/guides/star-method-interview-answers/">STAR method interview answers</a>, <a href="/guides/questions-to-ask-the-interviewer/">questions to ask the interviewer</a> and <a href="/guides/how-to-practice-interviewing-out-loud/">how to practice interviewing out loud</a>.</p>
+    </section>
+
     <!-- FREE VS PRO -->
     <section class="info-section no-print" aria-labelledby="pricing-heading">
       <h2 id="pricing-heading" style="font-size:1.45rem;">Simple, one-time pricing — no job-hunt subscriptions</h2>
-      <p style="color:var(--muted);margin-top:4px;font-size:0.94rem;">Other interview platforms charge $20–$79 every month. Pay once, keep it on your device, and practice at your own pace.</p>
+      <p style="color:var(--muted);margin-top:4px;font-size:0.94rem;">No subscription and no recurring charges. Pay once, keep it on your device, and practice at your own pace.</p>
       <div class="compare-grid">
         <div class="plan-card">
           <span class="tag">Free Forever</span>
@@ -464,7 +646,9 @@
             <li>Local audio/video practice recording &amp; playback</li>
             <li>JSON Backup &amp; Restore across devices</li>
           </ul>
-          <button type="button" class="btn btn-primary" style="width:100%;" data-open-pro>Unlock SharpAnswer Pro · $19</button>
+          <a class="btn btn-primary" style="width:100%;" data-buy-pro href="https://buy.stripe.com/4gM8wPgb2g1i0fsaifcfK09">Get SharpAnswer Pro · $19 one-time</a>
+          <p class="license-line">One-time license per browser. Use your code to turn on Pro in another browser or device.</p>
+          <p style="text-align:center;margin-top:8px;font-size:0.86rem;"><button type="button" class="linklike" data-open-pro>Already bought Pro? Enter your unlock code</button></p>
         </div>
       </div>
 
@@ -502,12 +686,12 @@
           <p>Voice dictation uses the browser's built-in Web Speech API, which works best in Chrome, Edge, and Safari. If your browser does not support speech recognition, SharpAnswer automatically falls back to typing with the exact same STAR and keyword feedback.</p>
         </details>
         <details class="faq-item">
-          <summary>Is the feedback AI or a hiring prediction?</summary>
+          <summary>Is the feedback a hiring prediction?</summary>
           <p>No. We use transparent, deterministic on-device checks: STAR structure cues, filler-word counting, word count &amp; speaking pace, and keyword overlap against the role's O*NET® skills and tasks. That means zero API costs, instant results, and full privacy.</p>
         </details>
         <details class="faq-item">
           <summary>How does Pro unlock work across devices, and what if I want a refund?</summary>
-          <p>After purchasing Pro ($19 one-time), you receive an unlock code and a one-click restore link to unlock Pro on any browser or device you own. If SharpAnswer Pro isn't helpful, email <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a> within 14 days for a full refund.</p>
+          <p>After purchasing Pro ($19 one-time), you receive an unlock code and a one-click restore link. One-time license per browser. Use your code to turn on Pro in another browser or device. If SharpAnswer Pro isn't helpful, email <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a> within 14 days for a full refund.</p>
         </details>
       </div>
     </section>
@@ -518,12 +702,15 @@
   <div class="wrap sa-footer-grid">
     <div>
       <strong style="color:#fff;">SharpAnswer</strong> by <a href="https://muckandcollc.com/">Muck &amp; Co LLC</a> (White Lake, MI)<br>
-      Support &amp; 14-day refunds: <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a>
+      Support &amp; 14-day refunds: <a href="mailto:muckandcollc@gmail.com">muckandcollc@gmail.com</a><br>
+      Payments processed by Stripe · <a href="https://muckandcollc.com/refund-policy/">14-day refund policy</a><br>
+      One-time license per browser. Use your code to turn on Pro in another browser or device.
     </div>
     <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
       <a href="https://muckandcollc.com/">All Tools</a>
       <a href="https://muckandcollc.com/cleancv/">CleanCV</a>
       <a href="/guides/common-interview-questions-by-field/">Interview Guide</a>
+      <a href="/guides/star-method-interview-answers/">STAR Method</a>
       <a href="https://muckandcollc.com/security/">Security</a>
       <a href="https://muckandcollc.com/terms/">Terms</a>
     </div>
@@ -566,6 +753,7 @@
     </ul>
 
     <div id="pro-checkout-area" style="margin-bottom:18px;padding:12px;background:var(--surface-alt);border-radius:10px;"></div>
+    <p class="license-line" style="margin:-8px 0 16px;">One-time license per browser. Use your code to turn on Pro in another browser or device.</p>
 
     <div style="border-top:1px solid var(--border);padding-top:14px;">
       <label for="unlock-code-input" style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:6px;">Already have an unlock code?</label>
