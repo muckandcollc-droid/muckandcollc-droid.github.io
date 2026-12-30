@@ -87,4 +87,19 @@
       });
     });
   }
+
+  // 5. Auto-populate data-label on responsive tables for stacked mobile cards
+  document.querySelectorAll('table.mc-table, table.pricing-table').forEach(function (tbl) {
+    var headers = Array.prototype.slice.call(tbl.querySelectorAll('thead th')).map(function (th) {
+      return (th.textContent || '').trim();
+    });
+    if (!headers.length) return;
+    tbl.querySelectorAll('tbody tr').forEach(function (tr) {
+      Array.prototype.slice.call(tr.querySelectorAll('td')).forEach(function (td, i) {
+        if (!td.getAttribute('data-label') && headers[i]) {
+          td.setAttribute('data-label', headers[i]);
+        }
+      });
+    });
+  });
 })();

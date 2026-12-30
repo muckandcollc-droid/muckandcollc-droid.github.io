@@ -1,6 +1,4 @@
 /* Muck & Co LLC — Corporate Storefront Design System */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
-
 :root {
   --ink: #0f172a;
   --ink-2: #334155;
@@ -13,8 +11,8 @@
   --slate-950: #0b1220;
   --slate-900: #0f172a;
   --slate-800: #1e293b;
-  --accent: #c2571a;
-  --accent-hover: #a64611;
+  --accent: #b84d12;
+  --accent-hover: #9a3f0d;
   --teal: #0f5c5c;
   --teal-soft: #e6f2f2;
   --amber-soft: #fef3c7;
@@ -791,4 +789,119 @@ table.mc-table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
   background: rgba(255, 255, 255, 0.2);
   border-color: rgba(255, 255, 255, 0.6);
   color: #ffffff !important;
+}
+
+/* === Polish additions: mobile quick-tools strip, 44px tap targets, stacked mobile tables === */
+.hero-quick-tools {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.hero-quick-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #cbd5e1;
+  width: 100%;
+  margin-bottom: 2px;
+}
+.hero-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.hero-quick-chip:hover {
+  background: rgba(184, 77, 18, 0.9);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+.hero-quick-chip span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+@media (max-width: 768px) {
+  .btn, .btn-sm, .mc-menu-btn, .mc-nav a, .mc-nav-trigger, .mc-drop-link, .prod-view-btn, .filter-btn {
+    min-height: 44px;
+  }
+  .mc-footer a {
+    display: inline-block;
+    padding: 4px 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .table-wrap {
+    overflow-x: visible;
+    background: transparent;
+    box-shadow: none;
+    border: none;
+  }
+  table.mc-table, table.pricing-table {
+    width: 100%;
+    min-width: 0 !important;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  table.mc-table thead, table.pricing-table thead {
+    display: none;
+  }
+  table.mc-table tbody, table.pricing-table tbody,
+  table.mc-table tr, table.pricing-table tr,
+  table.mc-table td, table.pricing-table td {
+    display: block;
+    width: 100%;
+  }
+  table.mc-table tr, table.pricing-table tr {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  table.mc-table td, table.pricing-table td {
+    padding: 7px 0;
+    border-bottom: 1px solid var(--surface-alt);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    text-align: right;
+    background: transparent !important;
+  }
+  table.mc-table td:last-child, table.pricing-table td:last-child {
+    border-bottom: none;
+    padding-top: 10px;
+    justify-content: flex-start;
+    text-align: left;
+    flex-wrap: wrap;
+  }
+  table.mc-table td::before, table.pricing-table td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+  table.mc-table td:empty::before, table.pricing-table td:empty::before {
+    display: none;
+  }
 }
