@@ -30,6 +30,10 @@
     tr { page-break-inside: avoid; break-inside: avoid; }
     thead { display: table-header-group; }
   }
+  @media screen and (max-width: 700px) {
+    th, td { font-size: 7.5pt; padding: 3px 2px; overflow-wrap: anywhere; word-break: break-word; }
+    body { margin: 0.3in 8px; }
+  }
   @media screen {
     body { max-width: 11in; margin: 0.5in auto; }
   }
