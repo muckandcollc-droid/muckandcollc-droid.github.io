@@ -41,52 +41,80 @@ window.CRIBDESK_PDF = (function () {
     doc.setTextColor(15, 23, 42);
   }
 
+  /* Draw one wrapped table row. cols: [{x, w, text, align}] ; returns row height used. */
+  function rowLines(doc, cols) {
+    doc.setFontSize(8.5);
+    var lines = cols.map(function (c) {
+      return c.w ? doc.splitTextToSize(String(c.text == null || c.text === '' ? '—' : c.text), c.w) : [String(c.text)];
+    });
+    var n = Math.max.apply(null, lines.map(function (l) { return l.length; }));
+    return { lines: lines, h: Math.max(1, n) * 4.1 + 3.2 };
+  }
+
+  function drawRow(doc, cols, y) {
+    var r = rowLines(doc, cols);
+    cols.forEach(function (c, i) {
+      doc.text(r.lines[i], c.x, y, c.align ? { align: c.align } : undefined);
+    });
+    doc.setDrawColor(226, 221, 211);
+    doc.line(14, y + (r.lines.reduce(function (m, l) { return Math.max(m, l.length); }, 1) - 1) * 4.1 + 2.4, 196, y + (r.lines.reduce(function (m, l) { return Math.max(m, l.length); }, 1) - 1) * 4.1 + 2.4);
+    return r.h;
+  }
+
   function exportPurchaseRequisition(items, shopName, isPro) {
     var jsPDF = getJsPDF();
     if (!jsPDF) return;
     var doc = new jsPDF({ unit: 'mm', format: 'letter' });
-    var today = new Date().toISOString().slice(0, 10);
+    var today = new Date().toLocaleDateString('en-CA');
     var reqNo = 'REQ-' + today.replace(/-/g, '') + '-' + String(Math.floor(100 + Math.random() * 900));
     drawHeader(doc, 'PURCHASE REQUISITION', shopName, reqNo + '  |  ' + today);
 
     var y = 34;
-    doc.setFontSize(9);
-    doc.setFont('helvetica', 'bold');
-    doc.setFillColor(241, 238, 231);
-    doc.rect(14, y - 5, 182, 8, 'F');
-    doc.text('SKU / Part #', 16, y);
-    doc.text('Description', 48, y);
-    doc.text('Vendor', 112, y);
-    doc.text('Bin', 140, y);
-    doc.text('Qty', 160, y, { align: 'right' });
-    doc.text('Unit $', 176, y, { align: 'right' });
-    doc.text('Ext $', 194, y, { align: 'right' });
-
-    y += 7;
-    doc.setFont('helvetica', 'normal');
+    function head() {
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'bold');
+      doc.setFillColor(241, 238, 231);
+      doc.rect(14, y - 5, 182, 8, 'F');
+      doc.text('SKU / Part #', 16, y);
+      doc.text('Description', 46, y);
+      doc.text('Vendor', 100, y);
+      doc.text('Bin', 128, y);
+      doc.text('Qty', 162, y, { align: 'right' });
+      doc.text('Unit $', 178, y, { align: 'right' });
+      doc.text('Ext $', 194, y, { align: 'right' });
+      y += 7;
+      doc.setFont('helvetica', 'normal');
+    }
+    head();
     var grandTotal = 0;
 
     items.forEach(function (row) {
-      if (y > 248) {
+      var ext = (Number(row.orderQty) || 0) * (Number(row.unitCost) || 0);
+      grandTotal += ext;
+      var cols = [
+        { x: 16, w: 28, text: row.sku },
+        { x: 46, w: 52, text: row.desc },
+        { x: 100, w: 26, text: row.vendor },
+        { x: 128, w: 26, text: row.bin },
+        { x: 162, text: row.orderQty, align: 'right' },
+        { x: 178, text: '$' + (Number(row.unitCost) || 0).toFixed(2), align: 'right' },
+        { x: 194, text: '$' + ext.toFixed(2), align: 'right' }
+      ];
+      var h = rowLines(doc, cols).h;
+      if (y + h > 262) {
         doc.addPage();
         drawHeader(doc, 'PURCHASE REQUISITION (CONT.)', shopName, reqNo);
         y = 36;
+        head();
       }
-      var ext = (Number(row.orderQty) || 0) * (Number(row.unitCost) || 0);
-      grandTotal += ext;
-      doc.setFontSize(8.5);
-      doc.text(String(row.sku || '').slice(0, 16), 16, y);
-      doc.text(String(row.desc || '').slice(0, 34), 48, y);
-      doc.text(String(row.vendor || '—').slice(0, 15), 112, y);
-      doc.text(String(row.bin || '—').slice(0, 11), 140, y);
-      doc.text(String(row.orderQty), 160, y, { align: 'right' });
-      doc.text('$' + (Number(row.unitCost) || 0).toFixed(2), 176, y, { align: 'right' });
-      doc.text('$' + ext.toFixed(2), 194, y, { align: 'right' });
-      doc.setDrawColor(226, 221, 211);
-      doc.line(14, y + 2.5, 196, y + 2.5);
-      y += 7.5;
+      y += drawRow(doc, cols, y);
     });
 
+    if (y > 240) {
+      doc.addPage();
+      drawHeader(doc, 'PURCHASE REQUISITION (CONT.)', shopName, reqNo);
+      y = 36;
+    }
     y += 4;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
@@ -106,53 +134,60 @@ window.CRIBDESK_PDF = (function () {
     var jsPDF = getJsPDF();
     if (!jsPDF) return;
     var doc = new jsPDF({ unit: 'mm', format: 'letter' });
-    var today = new Date().toISOString().slice(0, 10);
+    var today = new Date().toLocaleDateString('en-CA');
     drawHeader(doc, 'CYCLE COUNT VARIANCE REPORT', shopName, 'Date: ' + today);
 
     var y = 34;
-    doc.setFontSize(9);
-    doc.setFont('helvetica', 'bold');
-    doc.setFillColor(241, 238, 231);
-    doc.rect(14, y - 5, 182, 8, 'F');
-    doc.text('SKU', 16, y);
-    doc.text('Description', 46, y);
-    doc.text('Bin', 112, y);
-    doc.text('Sys', 144, y, { align: 'right' });
-    doc.text('Phys', 158, y, { align: 'right' });
-    doc.text('Var', 172, y, { align: 'right' });
-    doc.text('Var $', 194, y, { align: 'right' });
-
-    y += 7;
-    doc.setFont('helvetica', 'normal');
+    function head() {
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'bold');
+      doc.setFillColor(241, 238, 231);
+      doc.rect(14, y - 5, 182, 8, 'F');
+      doc.text('SKU', 16, y);
+      doc.text('Description', 46, y);
+      doc.text('Bin', 100, y);
+      doc.text('Sys', 142, y, { align: 'right' });
+      doc.text('Phys', 158, y, { align: 'right' });
+      doc.text('Var', 174, y, { align: 'right' });
+      doc.text('Var $', 194, y, { align: 'right' });
+      y += 7;
+      doc.setFont('helvetica', 'normal');
+    }
+    head();
     var totalVarCost = 0;
 
     rows.forEach(function (r) {
-      if (y > 250) {
+      totalVarCost += r.varCost;
+      var cols = [
+        { x: 16, w: 28, text: r.sku },
+        { x: 46, w: 52, text: r.desc },
+        { x: 100, w: 28, text: r.bin },
+        { x: 142, text: r.sysQty, align: 'right' },
+        { x: 158, text: r.physQty, align: 'right' },
+        { x: 174, text: (r.varQty > 0 ? '+' : '') + r.varQty, align: 'right' },
+        { x: 194, text: (r.varCost >= 0 ? '+$' : '-$') + Math.abs(r.varCost).toFixed(2), align: 'right' }
+      ];
+      var h = rowLines(doc, cols).h;
+      if (y + h > 262) {
         doc.addPage();
         drawHeader(doc, 'CYCLE COUNT VARIANCE (CONT.)', shopName, today);
         y = 36;
+        head();
       }
-      totalVarCost += r.varCost;
-      doc.setFontSize(8.5);
-      doc.text(String(r.sku).slice(0, 15), 16, y);
-      doc.text(String(r.desc).slice(0, 35), 46, y);
-      doc.text(String(r.bin || '—').slice(0, 12), 112, y);
-      doc.text(String(r.sysQty), 144, y, { align: 'right' });
-      doc.text(String(r.physQty), 158, y, { align: 'right' });
-      doc.text((r.varQty > 0 ? '+' : '') + r.varQty, 172, y, { align: 'right' });
-      doc.text((r.varCost >= 0 ? '+$' : '-$') + Math.abs(r.varCost).toFixed(2), 194, y, { align: 'right' });
-      doc.setDrawColor(226, 221, 211);
-      doc.line(14, y + 2.5, 196, y + 2.5);
-      y += 7.5;
+      y += drawRow(doc, cols, y);
     });
 
+    if (y > 255) {
+      doc.addPage();
+      drawHeader(doc, 'CYCLE COUNT VARIANCE (CONT.)', shopName, today);
+      y = 36;
+    }
     y += 5;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10.5);
     doc.text('Net Variance Value: ' + (totalVarCost >= 0 ? '+$' : '-$') + Math.abs(totalVarCost).toFixed(2), 194, y, { align: 'right' });
     doc.save('CribDesk-Cycle-Count-' + today + '.pdf');
   }
-
 
   function drawHeaderLandscape(doc, title, shopName, metaRight) {
     doc.setFillColor(15, 23, 42);

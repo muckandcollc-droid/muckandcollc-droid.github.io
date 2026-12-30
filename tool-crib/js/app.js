@@ -64,22 +64,32 @@
     var calAttnCount = s.parts.filter(calNeedsAttention).length;
     setCnt('cnt-calibration', calAttnCount, calAttnCount > 0);
 
-    // Backup reminder banner
-    var bkBanner = document.getElementById('backup-reminder-banner');
-    if (bkBanner) {
-      var needsBackup = s.parts.length > 0 && (!s.settings.lastBackupAt || CD.daysSince(s.settings.lastBackupAt) >= 7);
-      bkBanner.classList.toggle('hidden', !needsBackup);
-    }
+    updateBanners();
+  }
 
-    // Review prompt after Pro unlock
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  /* Show at most one banner above the dashboard. Priority: unlock code, backup reminder, review prompt. */
+  function updateBanners() {
+    var s = CD.getState();
+    var pro = CD.isPro();
+    var unlockB = document.getElementById('unlock-code-banner');
+    var bkBanner = document.getElementById('backup-reminder-banner');
     var revEl = document.getElementById('review-prompt');
     var revLink = document.getElementById('review-link');
     if (revLink && CFG.REVIEW_URL) revLink.href = CFG.REVIEW_URL;
-    if (revEl) {
-      var dismissed = false;
-      try { dismissed = localStorage.getItem('cribdesk_review_dismissed') === '1'; } catch (e) {}
-      revEl.classList.toggle('hidden', !pro || dismissed);
+    var unlockVisible = !!unlockB && !unlockB.classList.contains('hidden') && lsGet('cribdesk_unlock_banner_dismissed') !== '1';
+    if (unlockB) {
+      unlockB.classList.toggle('hidden', !unlockVisible);
+      unlockB.classList.add('banner-compact');
     }
+    var needsBackup = s.parts.length > 0 && (!s.settings.lastBackupAt || CD.daysSince(s.settings.lastBackupAt) >= 7) && lsGet('cribdesk_backup_banner_dismissed') !== '1';
+    var revDismissed = lsGet('cribdesk_review_dismissed') === '1';
+    var showBackup = !unlockVisible && needsBackup;
+    var showReview = !unlockVisible && !showBackup && pro && !revDismissed;
+    if (bkBanner) { bkBanner.classList.toggle('hidden', !showBackup); bkBanner.classList.add('banner-compact'); }
+    if (revEl) { revEl.classList.toggle('hidden', !showReview); revEl.classList.add('banner-compact'); }
   }
 
   function setCnt(id, val, isAlert) {
@@ -87,6 +97,11 @@
     if (!el) return;
     el.textContent = String(val);
     el.classList.toggle('alert', !!isAlert);
+  }
+
+  function savedToast(msg, withUndo) {
+    if (CD.saveOk && !CD.saveOk()) return;
+    CD.showToast(msg, withUndo);
   }
 
   function renderAll() {
@@ -106,6 +121,7 @@
     else if (activeTab === 'machines') renderMachines(container);
     else if (activeTab === 'labels') renderLabels(container);
     else if (activeTab === 'calibration') renderCalibration(container);
+    if (CD.labelControls) CD.labelControls(document);
   }
 
 
@@ -433,7 +449,15 @@
       CD.showToast('Catalog CSV exported.');
     });
 
-    bindInput('f-q', function (v) { filters.q = v; renderCatalog(el); });
+    bindInput('f-q', function (v) {
+      filters.q = v;
+      var before = document.getElementById('f-q');
+      var caret = before && before.selectionStart != null ? before.selectionStart : v.length;
+      renderCatalog(el);
+      if (CD.labelControls) CD.labelControls(document);
+      var i = document.getElementById('f-q');
+      if (i) { i.focus(); try { i.setSelectionRange(caret, caret); } catch (e) {} }
+    });
     bindSelect('f-cat', function (v) { filters.cat = v; renderCatalog(el); });
     bindSelect('f-type', function (v) { filters.type = v; renderCatalog(el); });
     bindSelect('f-crit', function (v) { filters.crit = v; renderCatalog(el); });
@@ -452,7 +476,7 @@
         next.parts = next.parts.filter(function (p) { return p.id !== pid; });
         CD.setState(next, true);
         renderAll();
-        CD.showToast('Item deleted.', true);
+        savedToast('Item deleted.', true);
       });
     });
   }
@@ -485,7 +509,7 @@
             '</select></div>' +
             '<div class="form-field"><label>Employee / Badge #</label><input class="input" id="co-emp" required placeholder="e.g. D. Kowalski (#118)"></div>' +
             '<div class="form-field"><label>Machine or Work Order</label><input class="input" id="co-target" placeholder="e.g. PRS-02 / WO-4820"></div>' +
-            '<div class="form-field"><label>Qty</label><input type="number" min="1" value="1" class="input" id="co-qty" required></div>' +
+            '<div class="form-field"><label>Qty</label><input type="number" min="0.001" step="any" value="1" class="input" id="co-qty" required></div>' +
             '<div class="form-field"><label>Due Back Date</label><input type="date" class="input" id="co-due" value="' + defaultDue + '" required></div>' +
             '<div class="form-field full"><label>Notes</label><input class="input" id="co-notes" placeholder="Optional job or calibration note"></div>' +
             '<div class="form-field full"><button type="submit" class="btn btn-primary" ' + (tools.length ? '' : 'disabled') + '>Check Out Tool</button></div>' +
@@ -500,7 +524,7 @@
             '</select></div>' +
             '<div class="form-field"><label>Machine / Cost Center / WO</label><input class="input" id="is-target" required placeholder="e.g. CNC-01 / Job 88412"></div>' +
             '<div class="form-field"><label>Issued To (Employee)</label><input class="input" id="is-actor" required placeholder="e.g. R. Patel (#129)"></div>' +
-            '<div class="form-field"><label>Qty Issued</label><input type="number" min="1" value="1" class="input" id="is-qty" required></div>' +
+            '<div class="form-field"><label>Qty Issued</label><input type="number" min="1" value="1" class="input" step="any" id="is-qty" required></div>' +
             '<div class="form-field"><label>Note</label><input class="input" id="is-note" placeholder="e.g. Scheduled PM or breakdown"></div>' +
             '<div class="form-field full"><button type="submit" class="btn btn-dark" ' + (consumables.length ? '' : 'disabled') + '>Issue Part &amp; Deduct Stock</button></div>' +
           '</form>' +
@@ -559,7 +583,7 @@
       });
       CD.saveState(true);
       renderAll();
-      CD.showToast('Checked out ' + part.sku + ' to ' + co.employee + '.');
+      savedToast('Checked out ' + part.sku + ' to ' + co.employee + '.');
     });
 
     var isForm = document.getElementById('form-issue');
@@ -577,7 +601,7 @@
       });
       CD.saveState(true);
       renderAll();
-      CD.showToast('Issued ' + qty + ' × ' + part.sku + ' to ' + val('is-target') + '.');
+      savedToast('Issued ' + qty + ' × ' + part.sku + ' to ' + val('is-target') + '.');
     });
 
     el.querySelectorAll('[data-coview]').forEach(function (b) {
@@ -621,7 +645,7 @@
                 '<td>' + CD.esc(r.vendor || '—') + '</td>' +
                 '<td class="mono">' + CD.esc(r.bin || '—') + '</td>' +
                 '<td><span class="pill ' + (r.qty <= 0 ? 'pill-danger' : 'pill-warn') + '">' + r.qty + '</span> / ' + r.min + ' / ' + r.max + '</td>' +
-                '<td><input type="number" min="1" class="input" style="width:76px;padding:5px 8px" data-req-qty="' + CD.esc(r.id) + '" value="' + r.orderQty + '"></td>' +
+                '<td><input type="number" min="0" step="any" class="input" style="width:76px;padding:5px 8px" data-req-qty="' + CD.esc(r.id) + '" value="' + r.orderQty + '"></td>' +
                 '<td><strong>' + CD.money(r.extCost) + '</strong></td>' +
                 '<td><button type="button" class="btn btn-xs btn-teal" data-quick-rcv="' + CD.esc(r.id) + '">Receive</button></td>' +
               '</tr>';
@@ -635,7 +659,7 @@
           '<div class="form-field full"><label>Part / Tool</label><select class="select" id="rcv-part" required>' +
             s.parts.map(function (p) { return '<option value="' + CD.esc(p.id) + '">' + CD.esc(p.sku + ' — ' + p.desc + ' (Current QOH: ' + p.qty + ')') + '</option>'; }).join('') +
           '</select></div>' +
-          '<div class="form-field"><label>Qty Received</label><input type="number" min="1" value="5" class="input" id="rcv-qty" required></div>' +
+          '<div class="form-field"><label>Qty Received</label><input type="number" min="1" value="5" class="input" step="any" id="rcv-qty" required></div>' +
           '<div class="form-field"><label>PO / Packing Slip #</label><input class="input" id="rcv-po" required placeholder="e.g. PO-2026-418"></div>' +
           '<div class="form-field"><label>Received By</label><input class="input" id="rcv-actor" value="Crib Attendant" required></div>' +
           '<div class="form-field"><label>Notes</label><input class="input" id="rcv-note" placeholder="Optional vendor or lot note"></div>' +
@@ -645,7 +669,7 @@
 
     el.querySelectorAll('[data-req-qty]').forEach(function (inp) {
       inp.addEventListener('change', function () {
-        reorderQtyMap[inp.getAttribute('data-req-qty')] = Math.max(1, Number(inp.value) || 1);
+        reorderQtyMap[inp.getAttribute('data-req-qty')] = Math.max(0, Number(inp.value) || 1);
         renderReorder(el);
       });
     });
@@ -658,7 +682,7 @@
         var row = reqRows.find(function (r) { return r.id === pid; });
         if (sel) sel.value = pid;
         if (qtyEl && row) qtyEl.value = row.orderQty;
-        if (sel) sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (sel) sel.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' });
       });
     });
 
@@ -692,7 +716,7 @@
       delete reorderQtyMap[part.id];
       CD.saveState(true);
       renderAll();
-      CD.showToast('Received +' + qty + ' × ' + part.sku + ' (' + val('rcv-po') + ').');
+      savedToast('Received +' + qty + ' × ' + part.sku + ' (' + val('rcv-po') + ').');
     });
   }
 
@@ -709,6 +733,7 @@
 
     var varianceRows = ccParts.map(function (p) {
       var phys = cycleInputs[p.id] !== undefined && cycleInputs[p.id] !== '' ? Number(cycleInputs[p.id]) : Number(p.qty);
+      if (!isFinite(phys) || phys < 0) phys = Number(p.qty);
       var varQty = phys - Number(p.qty);
       var varCost = varQty * (Number(p.unitCost) || 0);
       return { id: p.id, sku: p.sku, desc: p.desc, bin: p.bin, sysQty: Number(p.qty), physQty: phys, varQty: varQty, varCost: varCost };
@@ -747,7 +772,7 @@
               '<td><strong class="mono">' + CD.esc(r.sku) + '</strong><div style="font-size:.79rem;color:var(--muted)">' + CD.esc(r.desc) + '</div></td>' +
               '<td class="mono">' + CD.esc(r.bin || '—') + '</td>' +
               '<td>' + r.sysQty + '</td>' +
-              '<td><input type="number" min="0" class="input" style="width:82px;padding:5px 8px" data-cc-id="' + CD.esc(r.id) + '" value="' + r.physQty + '"></td>' +
+              '<td><input type="number" min="0" step="any" class="input" style="width:82px;padding:5px 8px" data-cc-id="' + CD.esc(r.id) + '" value="' + r.physQty + '"></td>' +
               '<td><span class="pill ' + vClass + '">' + (r.varQty > 0 ? '+' : '') + r.varQty + '</span></td>' +
               '<td>' + (r.varCost >= 0 ? '+' : '-') + CD.money(Math.abs(r.varCost)) + '</td>' +
             '</tr>';
@@ -787,6 +812,12 @@
     bindSelect('cc-zone', function (v) { filters.ccZone = v; renderCounts(el); });
     el.querySelectorAll('[data-cc-id]').forEach(function (inp) {
       inp.addEventListener('change', function () {
+        var v = Number(inp.value);
+        if (inp.value !== '' && (!isFinite(v) || v < 0)) {
+          CD.showToast('A physical count cannot be negative. The previous value was kept.');
+          renderCounts(el);
+          return;
+        }
         cycleInputs[inp.getAttribute('data-cc-id')] = inp.value;
         renderCounts(el);
       });
@@ -798,7 +829,7 @@
         if (r.varQty !== 0) {
           var part = s.parts.find(function (p) { return p.id === r.id; });
           if (part) {
-            part.qty = r.physQty;
+            part.qty = Math.max(0, Number(r.physQty) || 0);
             part.lastMoved = new Date().toISOString();
             s.transactions.unshift({
               id: CD.uid('TX'), at: new Date().toISOString(), type: 'CYCLE_ADJUST', partId: part.id, sku: part.sku,
@@ -812,7 +843,7 @@
       cycleInputs = {};
       CD.saveState(true);
       renderAll();
-      CD.showToast('Applied ' + applied + ' cycle count adjustment(s).', true);
+      if (CD.saveOk()) CD.showToast('Applied ' + applied + ' cycle count adjustment' + (applied === 1 ? '' : 's') + '.', true);
     });
 
     bind('cc-export-csv', function () {
@@ -830,7 +861,15 @@
       CD.showToast('Cycle count variance PDF exported.');
     });
 
-    bindInput('tx-q', function (v) { filters.txQ = v; renderCounts(el); });
+    bindInput('tx-q', function (v) {
+      filters.txQ = v;
+      var before = document.getElementById('tx-q');
+      var caret = before && before.selectionStart != null ? before.selectionStart : v.length;
+      renderCounts(el);
+      if (CD.labelControls) CD.labelControls(document);
+      var i = document.getElementById('tx-q');
+      if (i) { i.focus(); try { i.setSelectionRange(caret, caret); } catch (e) {} }
+    });
     bindSelect('tx-type', function (v) { filters.txType = v; renderCounts(el); });
     bind('tx-export-csv', function () {
       if (!CD.isPro()) { openProModal('Transaction history CSV export is a Pro feature.'); return; }
@@ -937,7 +976,7 @@
         s.machines = s.machines.filter(function (m) { return m.id !== mid; });
         CD.saveState(true);
         renderAll();
-        CD.showToast('Machine removed.', true);
+        savedToast('Machine removed.', true);
       });
     });
     el.querySelectorAll('[data-unlink-bom]').forEach(function (b) {
@@ -1014,7 +1053,7 @@
         logTx(p, 'Sent out for calibration');
         CD.saveState(true);
         renderAll();
-        CD.showToast(p.sku + ' marked out for calibration. Check-out is blocked until it is marked back.' + (open ? ' Note: it is currently checked out; check it in when it returns.' : ''));
+        savedToast(p.sku + ' marked out for calibration. Check-out is blocked until it is marked back.' + (open ? ' Note: it is currently checked out; check it in when it returns.' : ''));
       });
     });
     el.querySelectorAll('[data-cal-back]').forEach(function (b) {
@@ -1025,7 +1064,7 @@
         logTx(p, 'Back from calibration');
         CD.saveState(true);
         renderAll();
-        CD.showToast(p.sku + ' marked back from calibration. Use Mark Calibrated to record the new calibration date.');
+        savedToast(p.sku + ' marked back from calibration. Use Mark Calibrated to record the new calibration date.');
       });
     });
     el.querySelectorAll('[data-edit-part]').forEach(function (b) {
@@ -1080,7 +1119,7 @@
       CD.saveState(true);
       CD.closeModal();
       renderAll();
-      CD.showToast(p.sku + ' calibrated. Next due ' + calNextDue(p) + '.');
+      savedToast(p.sku + ' calibrated. Next due ' + calNextDue(p) + '.');
     });
   }
 
@@ -1239,14 +1278,14 @@
         '<div class="form-field full"><label>Description *</label><input class="input" id="p-desc" required value="' + CD.esc(p.desc) + '" placeholder="e.g. 6205-2RS Sealed Ball Bearing"></div>' +
         '<div class="form-field"><label>Category</label><select class="select" id="p-cat">' + CATEGORIES.map(function (c) { return '<option value="' + CD.esc(c) + '"' + (p.category === c ? ' selected' : '') + '>' + CD.esc(c) + '</option>'; }).join('') + '</select></div>' +
         '<div class="form-field"><label>Item Type</label><select class="select" id="p-type"><option value="consumable"' + (p.type !== 'tool' ? ' selected' : '') + '>Consumable / Spare Part</option><option value="tool"' + (p.type === 'tool' ? ' selected' : '') + '>Reusable Tool (Check-Out)</option></select></div>' +
-        '<div class="form-field"><label>Manufacturer</label><input class="input" id="p-mfg" value="' + CD.esc(p.mfg) + '" placeholder="e.g. SKF, Mitutoyo, SMC"></div>' +
+        '<div class="form-field"><label>Manufacturer</label><input class="input" id="p-mfg" value="' + CD.esc(p.mfg) + '" placeholder="e.g. Ridgeway Bearings"></div>' +
         '<div class="form-field"><label>Manufacturer Part # (MPN)</label><input class="input mono" id="p-mpn" value="' + CD.esc(p.mpn) + '"></div>' +
-        '<div class="form-field"><label>Quantity on Hand</label><input type="number" min="0" class="input" id="p-qty" value="' + p.qty + '"></div>' +
+        '<div class="form-field"><label>Quantity on Hand</label><input type="number" min="0" step="any" class="input" id="p-qty" value="' + p.qty + '"></div>' +
         '<div class="form-field"><label>Unit Cost ($)</label><input type="number" min="0" step="0.01" class="input" id="p-cost" value="' + p.unitCost + '"></div>' +
-        '<div class="form-field"><label>Min (Reorder Point)</label><input type="number" min="0" class="input" id="p-min" value="' + p.min + '"></div>' +
-        '<div class="form-field"><label>Max (Order-Up-To)</label><input type="number" min="0" class="input" id="p-max" value="' + p.max + '"></div>' +
+        '<div class="form-field"><label>Min (Reorder Point)</label><input type="number" min="0" step="any" class="input" id="p-min" value="' + p.min + '"></div>' +
+        '<div class="form-field"><label>Max (Order-Up-To)</label><input type="number" min="0" step="any" class="input" id="p-max" value="' + p.max + '"></div>' +
         '<div class="form-field"><label>Criticality</label><select class="select" id="p-crit"><option value="A"' + (p.criticality === 'A' ? ' selected' : '') + '>A — Critical (Line Stop)</option><option value="B"' + (p.criticality === 'B' ? ' selected' : '') + '>B — Important</option><option value="C"' + (p.criticality === 'C' ? ' selected' : '') + '>C — Standard</option></select></div>' +
-        '<div class="form-field"><label>Preferred Vendor</label><input class="input" id="p-vendor" value="' + CD.esc(p.vendor) + '" placeholder="e.g. MSC, Grainger, Motion"></div>' +
+        '<div class="form-field"><label>Preferred Vendor</label><input class="input" id="p-vendor" value="' + CD.esc(p.vendor) + '" placeholder="e.g. Northbridge Tooling Co."></div>' +
         '<div class="form-field full"><label>Notes</label><input class="input" id="p-notes" value="' + CD.esc(p.notes) + '"></div>' +
         '<div class="form-field full" style="border-top:1px solid var(--border);padding-top:10px"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="p-cal-req"' + (p.requiresCal ? ' checked' : '') + '> Requires calibration (gages, torque wrenches, meters)</label></div>' +
         '<div class="form-field"><label for="p-cal-last">Last calibrated</label><input type="date" class="input" id="p-cal-last" value="' + CD.esc(p.calLastDate || '') + '"></div>' +
@@ -1304,6 +1343,13 @@
         CD.showToast('For a tool that requires calibration, enter the last calibrated date and an interval in days.');
         return;
       }
+      var dupSku = s.parts.some(function (x) { return (!isEdit || x.id !== p.id) && String(x.sku).trim().toLowerCase() === obj.sku.toLowerCase(); });
+      if (dupSku) {
+        CD.showToast('SKU ' + obj.sku + ' is already in the catalog. Use a different SKU, or edit the existing item.');
+        var skuEl = document.getElementById('p-sku');
+        if (skuEl) skuEl.focus();
+        return;
+      }
       if (isEdit) {
         var idx = s.parts.findIndex(function (x) { return x.id === p.id; });
         if (idx !== -1) s.parts[idx] = obj;
@@ -1313,7 +1359,7 @@
       CD.saveState(true);
       CD.closeModal();
       renderAll();
-      CD.showToast((isEdit ? 'Updated ' : 'Added ') + obj.sku + '.');
+      savedToast((isEdit ? 'Updated ' : 'Added ') + obj.sku + '.');
     });
   }
 
@@ -1376,7 +1422,7 @@
       CD.saveState(true);
       CD.closeModal();
       renderAll();
-      CD.showToast('Checked in ' + co.sku + ' (' + cond + ').');
+      savedToast('Checked in ' + co.sku + ' (' + cond + ').');
     });
   }
 
@@ -1403,7 +1449,7 @@
       CD.saveState(true);
       CD.closeModal();
       renderAll();
-      CD.showToast('Added machine ' + val('m-code').trim() + '.');
+      savedToast('Added machine ' + val('m-code').trim() + '.');
     });
   }
 
@@ -1416,7 +1462,7 @@
         '<div class="form-field full"><label>Spare Part / Tool</label><select class="select" id="lb-part" required>' +
           s.parts.map(function (p) { return '<option value="' + CD.esc(p.id) + '">' + CD.esc(p.sku + ' — ' + p.desc + ' (' + p.bin + ')') + '</option>'; }).join('') +
         '</select></div>' +
-        '<div class="form-field"><label>Qty Required per Machine</label><input type="number" min="1" value="1" class="input" id="lb-qty" required></div>' +
+        '<div class="form-field"><label>Qty Required per Machine</label><input type="number" min="1" value="1" class="input" step="any" id="lb-qty" required></div>' +
         '<div class="form-field"><label>Replacement / PFEP Note</label><input class="input" id="lb-note" placeholder="e.g. Replace in matched pairs"></div>' +
       '</form>',
       '<button type="button" class="btn" id="m-cancel">Cancel</button><button type="submit" form="form-link-bom" class="btn btn-teal">Link to BOM</button>'
@@ -1431,7 +1477,7 @@
       CD.saveState(true);
       CD.closeModal();
       renderAll();
-      CD.showToast('Linked spare part to ' + m.code + '.');
+      savedToast('Linked spare part to ' + m.code + '.');
     });
   }
 
@@ -1441,9 +1487,10 @@
     CD.openModal('Import Parts from CSV Spreadsheet',
       '<p style="font-size:.88rem;color:var(--ink-2);margin-bottom:10px">Upload a <code>.csv</code> file or paste rows below. Expected header columns (order flexible): <code class="mono">SKU, Description, Category, Type, Manufacturer, MPN, Bin, Qty, Min, Max, UnitCost, Criticality, Vendor</code>.</p>' +
       '<div class="form-field" style="margin-bottom:10px"><label>Choose CSV File</label><input type="file" accept=".csv,text/csv" id="csv-file-inp" class="input"></div>' +
-      '<div class="form-field"><label>Or Paste CSV Text</label><textarea id="csv-paste" class="textarea mono" rows="6" placeholder="SKU,Description,Bin,Qty,Min,Max,UnitCost,Criticality,Vendor&#10;BRG-6204-2RS,6204 Sealed Bearing,Z1-A02-S1-B05,8,4,12,14.50,A,Motion Industries"></textarea></div>' +
+      '<div class="form-field"><label>Or Paste CSV Text</label><textarea id="csv-paste" class="textarea mono" rows="6" placeholder="SKU,Description,Bin,Qty,Min,Max,UnitCost,Criticality,Vendor&#10;BRG-6204-2RS,6204 Sealed Bearing,Z1-A02-S1-B05,8,4,12,14.50,A,Lakeshore Industrial Supply"></textarea></div>' +
+      '<div id="csv-preview" style="margin-top:10px"></div>' +
       (!CD.isPro() ? '<p style="font-size:.8rem;color:var(--warn);margin-top:8px">Free tier caps total catalog at ' + maxFree + ' items. Upgrade to Pro for unlimited bulk import.</p>' : ''),
-      '<button type="button" class="btn" id="m-cancel">Cancel</button><button type="button" class="btn btn-primary" id="csv-do-import">Import Rows</button>'
+      '<button type="button" class="btn" id="m-cancel">Cancel</button><button type="button" class="btn btn-primary" id="csv-do-import">Review Import</button>'
     );
     bind('m-cancel', CD.closeModal);
     var fileInp = document.getElementById('csv-file-inp');
@@ -1457,59 +1504,163 @@
       };
       reader.readAsText(f);
     });
-    bind('csv-do-import', function () {
+    var pendingImport = null;
+
+    function analyzeCsv() {
       var rows = CD.parseCSV(val('csv-paste'));
-      if (rows.length < 2) { CD.showToast('Paste a header row plus at least one data row.'); return; }
+      var res = { fatal: '', add: [], dupExisting: [], dupFile: [], bad: [], skippedCap: 0, missingCols: [] };
+      if (rows.unclosedQuote) { res.fatal = 'A quoted value is not closed. Check for a missing " in the file.'; return res; }
+      if (rows.length < 2) { res.fatal = 'Paste a header row plus at least one data row.'; return res; }
       var hdr = rows[0].map(function (h) { return h.toLowerCase().replace(/[^a-z0-9]/g, ''); });
+      var hasSku = ['sku', 'partnumber', 'partno', 'part'].some(function (n) { return hdr.indexOf(n) !== -1; });
+      var hasDesc = ['description', 'desc', 'name', 'item'].some(function (n) { return hdr.indexOf(n) !== -1; });
+      if (!hasSku && !hasDesc) { res.fatal = 'No SKU or Description column found. Use a header row such as: SKU, Description, Bin, Qty, Min, Max, UnitCost.'; return res; }
+      [['qty', ['qty', 'qoh', 'quantity', 'onhand']], ['min', ['min', 'reorder', 'reorderpoint']], ['max', ['max', 'maxqty']], ['unit cost', ['unitcost', 'cost', 'price']]].forEach(function (c) {
+        if (!c[1].some(function (n) { return hdr.indexOf(n) !== -1; })) res.missingCols.push(c[0]);
+      });
       function col(r, names) {
         for (var i = 0; i < names.length; i++) {
           var idx = hdr.indexOf(names[i]);
-          if (idx !== -1 && r[idx] !== undefined) return r[idx];
+          if (idx !== -1 && r[idx] !== undefined) return String(r[idx]).trim();
         }
         return '';
       }
-      var added = 0, skippedCap = 0;
+      function num(raw, label, errs) {
+        if (raw === '') return 0;
+        var cleaned = raw.replace(/[$,\s]/g, '');
+        if (!/^-?(\d+\.?\d*|\.\d+)$/.test(cleaned)) { errs.push(label + ' "' + raw + '" is not a number'); return 0; }
+        var n = Number(cleaned);
+        if (n < 0) { errs.push(label + ' ' + raw + ' is negative'); return 0; }
+        return n;
+      }
+      var existing = {};
+      s.parts.forEach(function (p) { existing[String(p.sku).trim().toLowerCase()] = p; });
+      var seen = {};
+      var planned = s.parts.length;
       for (var i = 1; i < rows.length; i++) {
         var r = rows[i];
+        var lineNo = i + 1;
         var sku = col(r, ['sku', 'partnumber', 'partno', 'part']);
         var desc = col(r, ['description', 'desc', 'name', 'item']);
-        if (!sku && !desc) continue;
-        if (!CD.isPro() && s.parts.length >= maxFree) { skippedCap++; continue; }
-        s.parts.push({
+        if (!sku && !desc) { res.bad.push({ line: lineNo, sku: '', reason: 'no SKU or description' }); continue; }
+        if (!sku) { res.bad.push({ line: lineNo, sku: '', reason: 'missing SKU for "' + desc + '"' }); continue; }
+        var errs = [];
+        var qty = num(col(r, ['qty', 'qoh', 'quantity', 'onhand']), 'Qty', errs);
+        var min = num(col(r, ['min', 'reorder', 'reorderpoint']), 'Min', errs);
+        var max = num(col(r, ['max', 'maxqty']), 'Max', errs);
+        var cost = num(col(r, ['unitcost', 'cost', 'price']), 'Unit cost', errs);
+        if (r.length > hdr.length) errs.push('more values than header columns (check commas and quotes)');
+        if (errs.length) { res.bad.push({ line: lineNo, sku: sku, reason: errs.join('; ') }); continue; }
+        var critRaw = col(r, ['criticality', 'crit']).toUpperCase();
+        var obj = {
           id: CD.uid('P'),
-          sku: sku || ('SKU-' + (s.parts.length + 1)),
+          sku: sku,
           desc: desc || sku,
           category: col(r, ['category', 'cat']) || 'Consumables',
           type: (col(r, ['type']).toLowerCase().indexOf('tool') !== -1) ? 'tool' : 'consumable',
           mfg: col(r, ['manufacturer', 'mfg', 'brand']),
           mpn: col(r, ['mpn', 'mfgpart', 'model']),
           bin: col(r, ['bin', 'binlocation', 'location']),
-          qty: Math.max(0, Number(col(r, ['qty', 'qoh', 'quantity', 'onhand'])) || 0),
-          min: Math.max(0, Number(col(r, ['min', 'reorder', 'reorderpoint'])) || 0),
-          max: Math.max(0, Number(col(r, ['max', 'maxqty'])) || 0),
-          unitCost: Math.max(0, Number(String(col(r, ['unitcost', 'cost', 'price'])).replace(/[^0-9.]/g, '')) || 0),
-          criticality: (['A', 'B', 'C'].indexOf(col(r, ['criticality', 'crit']).toUpperCase()) !== -1) ? col(r, ['criticality', 'crit']).toUpperCase() : 'B',
+          qty: qty, min: min, max: max, unitCost: cost,
+          criticality: (['A', 'B', 'C'].indexOf(critRaw) !== -1) ? critRaw : 'B',
           vendor: col(r, ['vendor', 'supplier']),
           leadDays: 3,
           lastMoved: new Date().toISOString(),
-          notes: col(r, ['notes', 'note'])
-        });
-        added++;
+          notes: col(r, ['notes', 'note']),
+          _line: lineNo
+        };
+        var key = sku.toLowerCase();
+        if (seen[key]) { res.dupFile.push(obj); continue; }
+        seen[key] = true;
+        if (existing[key]) { obj._existingId = existing[key].id; res.dupExisting.push(obj); continue; }
+        if (!CD.isPro() && planned >= maxFree) { res.skippedCap++; continue; }
+        planned++;
+        res.add.push(obj);
       }
-      if (added > 0) {
+      return res;
+    }
+
+    function showImportPreview(res) {
+      var box = document.getElementById('csv-preview');
+      if (!box) return;
+      function list(items, fmt) {
+        return '<ul style="margin:4px 0 8px 18px;font-size:.82rem">' + items.slice(0, 12).map(fmt).join('') + (items.length > 12 ? '<li>…and ' + (items.length - 12) + ' more</li>' : '') + '</ul>';
+      }
+      var h = '';
+      if (res.fatal) {
+        h = '<div class="banner banner-warn" role="alert"><div>' + CD.esc(res.fatal) + '</div></div>';
+        box.innerHTML = h;
+        pendingImport = null;
+        return;
+      }
+      h += '<p style="font-size:.9rem;margin:8px 0 4px"><strong>' + res.add.length + '</strong> new item' + (res.add.length === 1 ? '' : 's') + ' ready to add.</p>';
+      if (res.missingCols.length) h += '<p style="font-size:.82rem;color:var(--muted)">No column for ' + CD.esc(res.missingCols.join(', ')) + '. Those values will be 0.</p>';
+      if (res.bad.length) {
+        h += '<p style="font-size:.88rem;margin:6px 0 0"><strong>' + res.bad.length + ' row' + (res.bad.length === 1 ? '' : 's') + ' with errors</strong> (not imported):</p>' +
+          list(res.bad, function (b) { return '<li>Row ' + b.line + (b.sku ? ' (' + CD.esc(b.sku) + ')' : '') + ': ' + CD.esc(b.reason) + '</li>'; });
+      }
+      if (res.dupFile.length) {
+        h += '<p style="font-size:.88rem;margin:6px 0 0"><strong>' + res.dupFile.length + ' duplicate SKU' + (res.dupFile.length === 1 ? '' : 's') + ' repeated inside the file</strong> (only the first row is used):</p>' +
+          list(res.dupFile, function (d) { return '<li>Row ' + d._line + ': ' + CD.esc(d.sku) + '</li>'; });
+      }
+      if (res.dupExisting.length) {
+        h += '<p style="font-size:.88rem;margin:6px 0 0"><strong>' + res.dupExisting.length + ' SKU' + (res.dupExisting.length === 1 ? '' : 's') + ' already in your catalog:</strong></p>' +
+          list(res.dupExisting, function (d) { return '<li>Row ' + d._line + ': ' + CD.esc(d.sku) + '</li>'; }) +
+          '<fieldset style="border:0;padding:0;margin:0 0 8px;font-size:.86rem"><legend style="font-weight:700">For SKUs already in the catalog:</legend>' +
+          '<label style="display:flex;gap:6px;align-items:center"><input type="radio" name="csv-dup-mode" value="skip" checked> Skip them (keep existing items unchanged)</label>' +
+          '<label style="display:flex;gap:6px;align-items:center"><input type="radio" name="csv-dup-mode" value="update"> Update existing items with the CSV values (merge)</label></fieldset>';
+      }
+      if (res.skippedCap) h += '<p style="font-size:.84rem;color:var(--warn)">' + res.skippedCap + ' row(s) would exceed the ' + maxFree + '-item Free limit and will be skipped.</p>';
+      h += '<button type="button" class="btn btn-primary" id="csv-confirm-import">Import ' + res.add.length + ' new item' + (res.add.length === 1 ? '' : 's') + (res.dupExisting.length ? ' and apply duplicate choice' : '') + '</button>';
+      box.innerHTML = h;
+      pendingImport = res;
+      bind('csv-confirm-import', commitImport);
+    }
+
+    function commitImport() {
+      var res = pendingImport;
+      if (!res) return;
+      var modeEl = document.querySelector('input[name="csv-dup-mode"]:checked');
+      var mode = modeEl ? modeEl.value : 'skip';
+      var added = 0, updated = 0;
+      res.add.forEach(function (o) { delete o._line; s.parts.push(o); added++; });
+      if (mode === 'update') {
+        res.dupExisting.forEach(function (o) {
+          var ex = s.parts.find(function (p) { return p.id === o._existingId; });
+          if (!ex) return;
+          ['desc', 'bin', 'qty', 'min', 'max', 'unitCost', 'vendor', 'notes'].forEach(function (k) { if (o[k] !== '' && o[k] !== undefined) ex[k] = o[k]; });
+          if (o.mfg) ex.mfg = o.mfg;
+          if (o.mpn) ex.mpn = o.mpn;
+          if (o.category) ex.category = o.category;
+          ex.lastMoved = new Date().toISOString();
+          updated++;
+        });
+      }
+      if (added > 0 || updated > 0) {
         s.transactions.unshift({
           id: CD.uid('TX'), at: new Date().toISOString(), type: 'IMPORT', partId: '', sku: 'CSV-IMPORT',
-          qtyDelta: added, actor: 'CSV Import', target: 'Catalog', unitCost: 0, note: 'Imported ' + added + ' item(s) from CSV'
+          qtyDelta: added, actor: 'CSV Import', target: 'Catalog', unitCost: 0, note: 'Imported ' + added + ' item(s), updated ' + updated + ' from CSV'
         });
         CD.saveState(true);
       }
+      var skippedDup = mode === 'update' ? 0 : res.dupExisting.length;
+      var msg = 'Imported ' + added + ' item(s)' + (updated ? ', updated ' + updated + ' existing' : '') +
+        (skippedDup ? ', skipped ' + skippedDup + ' duplicate(s)' : '') +
+        (res.dupFile.length ? ', skipped ' + res.dupFile.length + ' repeated in file' : '') +
+        (res.bad.length ? ', ' + res.bad.length + ' row(s) with errors not imported' : '') + '.';
       CD.closeModal();
       renderAll();
-      if (skippedCap > 0) {
-        openProModal('Imported ' + added + ' item(s). ' + skippedCap + ' row(s) skipped due to the 50-item Free cap.');
+      if (res.skippedCap > 0) {
+        openProModal(msg + ' ' + res.skippedCap + ' row(s) skipped due to the ' + maxFree + '-item Free cap.');
+      } else if (added > 0 || updated > 0) {
+        savedToast(msg);
       } else {
-        CD.showToast('Imported ' + added + ' item(s) into catalog.');
+        CD.showToast(msg);
       }
+    }
+
+    bind('csv-do-import', function () {
+      showImportPreview(analyzeCsv());
     });
   }
 
@@ -1561,7 +1712,9 @@
       var errEl = document.getElementById('unlock-err-msg');
       if (res.ok) {
         CD.closeModal();
+        lsSet('cribdesk_unlock_banner_dismissed', '0');
         CD.showUnlockBanner(res.code);
+        updateBanners();
         renderAll();
         CD.showToast('CribDesk Pro unlocked!');
       } else if (errEl) {
@@ -1616,7 +1769,7 @@
       CD.saveState(false);
       CD.closeModal();
       renderAll();
-      CD.showToast('Settings saved.');
+      savedToast('Settings saved.');
     });
     bind('btn-export-json', exportJsonBackup);
     var imp = document.getElementById('inp-import-json');
@@ -1631,7 +1784,7 @@
           CD.setState(parsed, true);
           CD.closeModal();
           renderAll();
-          CD.showToast('JSON backup restored (' + parsed.parts.length + ' items).', true);
+          savedToast('JSON backup restored (' + parsed.parts.length + ' items).', true);
         } catch (e) { CD.showToast('Invalid CribDesk JSON backup file.'); }
       };
       reader.readAsText(f);
@@ -1641,7 +1794,7 @@
       CD.setState(CD.defaultState(), true);
       CD.closeModal();
       renderAll();
-      CD.showToast('All local data cleared.', true);
+      savedToast('All local data cleared.', true);
     });
   }
 
@@ -1656,9 +1809,13 @@
 
   function loadSampleShop() {
     if (typeof window.CRIBDESK_SAMPLE !== 'function') return;
-    CD.setState(window.CRIBDESK_SAMPLE(), true);
+    var sample = window.CRIBDESK_SAMPLE();
+    var maxM = CFG.FREE_MAX_MACHINES || 3;
+    var trimmed = false;
+    if (!CD.isPro() && sample.machines.length > maxM) { sample.machines = sample.machines.slice(0, maxM); trimmed = true; }
+    CD.setState(sample, true);
     openApp('dashboard');
-    CD.showToast('Loaded sample machine shop data (22 items, 4 machines).', true);
+    if (CD.saveOk()) CD.showToast('Loaded sample machine shop data (' + sample.parts.length + ' items, ' + sample.machines.length + ' machines' + (trimmed ? '; Free includes up to ' + maxM + ' machines, Pro is unlimited' : '') + ').', true);
   }
 
   function copyText(txt, okMsg) {
@@ -1698,11 +1855,41 @@
     bind('dismiss-unlock-banner', function () {
       var b = document.getElementById('unlock-code-banner');
       if (b) b.classList.add('hidden');
+      lsSet('cribdesk_unlock_banner_dismissed', '1');
+      updateBanners();
+    });
+    bind('dismiss-backup-banner', function () {
+      lsSet('cribdesk_backup_banner_dismissed', '1');
+      updateBanners();
     });
     bind('review-dismiss-btn', function () {
-      try { localStorage.setItem('cribdesk_review_dismissed', '1'); } catch (e) {}
-      var r = document.getElementById('review-prompt');
-      if (r) r.classList.add('hidden');
+      lsSet('cribdesk_review_dismissed', '1');
+      updateBanners();
+    });
+
+    // Tab bar scroll hint on narrow screens
+    var tabsWrap = document.querySelector('.app-tabs-wrap');
+    function updateTabHint() {
+      if (!tabsWrap) return;
+      var more = tabsWrap.scrollWidth - tabsWrap.clientWidth;
+      tabsWrap.classList.toggle('can-scroll-right', more > 4 && tabsWrap.scrollLeft < more - 4);
+      tabsWrap.classList.toggle('can-scroll-left', tabsWrap.scrollLeft > 4);
+      var hint = document.getElementById('tabs-scroll-hint');
+      if (hint) hint.classList.toggle('is-visible', more > 4 && tabsWrap.scrollLeft < more - 4);
+    }
+    if (tabsWrap) {
+      tabsWrap.addEventListener('scroll', updateTabHint, { passive: true });
+      window.addEventListener('resize', updateTabHint);
+      setTimeout(updateTabHint, 50);
+    }
+
+    // Another tab changed the saved data
+    window.addEventListener('cribdesk:external-change', function () {
+      cycleInputs = {};
+      reorderQtyMap = {};
+      if (document.getElementById('active-modal-backdrop')) CD.closeModal();
+      renderAll();
+      CD.showToast('CribDesk data was changed in another tab. This tab has been reloaded with the latest saved data.');
     });
     bind('toast-undo-btn', function () {
       if (CD.undo()) {
@@ -1733,7 +1920,9 @@
       }
       openApp('dashboard');
       if (res.ok) {
+        lsSet('cribdesk_unlock_banner_dismissed', '0');
         CD.showUnlockBanner(res.code);
+        updateBanners();
         CD.showToast('CribDesk Pro unlocked!');
       } else {
         openProModal(res.error);

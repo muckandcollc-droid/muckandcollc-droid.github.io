@@ -105,7 +105,7 @@
             <span>No monthly fees</span>
             <span>No per-seat charges</span>
             <span>No cloud login</span>
-            <span>JSON &amp; CSV backup</span>
+            <span>JSON backup (CSV export in Pro)</span>
           </div>
         </div>
 
@@ -273,7 +273,7 @@
         <div class="cd-sec-head">
           <span class="kicker">Simple One-Time Pricing</span>
           <h2>Try free with up to 50 parts. Unlock Pro once for $69.</h2>
-          <p>Compare $69 once to $50–$160/month subscriptions or $5,500+/year industrial software contracts. Every Pro feature listed below works immediately upon unlock.</p>
+          <p>One payment of $69, with no monthly subscription. Every Pro feature listed below works immediately upon unlock.</p>
         </div>
         <div class="cd-pricing-grid">
           <div class="cd-price-card">
@@ -440,6 +440,7 @@
       <button type="button" class="tab-btn" data-tab="labels">QR Labels &amp; Scan</button>
     </div>
   </nav>
+  <div class="tabs-scroll-hint" id="tabs-scroll-hint" aria-hidden="true">Swipe the tabs to see more &rarr;</div>
 
   <main class="app-main">
     <!-- Post-unlock save-code banner -->
@@ -457,7 +458,10 @@
       <div>
         <strong>Backup reminder:</strong> Your storeroom data lives locally in this browser. Download a JSON backup so your catalog and history are always safe.
       </div>
-      <button type="button" class="btn btn-xs btn-dark" id="banner-backup-btn">Download JSON Backup</button>
+      <div class="banner-actions">
+        <button type="button" class="btn btn-xs btn-dark" id="banner-backup-btn">Download JSON Backup</button>
+        <button type="button" class="btn btn-xs" id="dismiss-backup-banner" aria-label="Dismiss backup reminder">Dismiss</button>
+      </div>
     </div>
 
     <!-- Review prompt (shown after Pro unlock) -->

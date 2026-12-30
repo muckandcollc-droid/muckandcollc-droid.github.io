@@ -30,6 +30,7 @@ window.CRIBDESK = (function () {
   function loadState() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
+      savedRaw = raw;
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.parts)) {
@@ -46,16 +47,60 @@ window.CRIBDESK = (function () {
     return state;
   }
 
+  var lastSaveOk = true;
+  var savedRaw = null;
+
+  function showStorageError() {
+    var b = document.getElementById('storage-error-banner');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'storage-error-banner';
+      b.className = 'storage-error-banner';
+      b.setAttribute('role', 'alert');
+      b.innerHTML = '<strong>Not saved.</strong> Your browser storage is full or unavailable, so the last change is only on screen and will be lost if you reload. Download a JSON backup now, then free up space or remove old data. <button type="button" class="btn btn-xs" id="storage-error-backup">Download JSON Backup</button>';
+      document.body.appendChild(b);
+      var btn = document.getElementById('storage-error-backup');
+      if (btn) btn.addEventListener('click', function () {
+        downloadFile('CribDesk-Backup-' + new Date().toLocaleDateString('en-CA') + '.json', JSON.stringify(state, null, 2), 'application/json');
+      });
+    }
+    b.classList.remove('hidden');
+  }
+
+  function hideStorageError() {
+    var b = document.getElementById('storage-error-banner');
+    if (b) b.classList.add('hidden');
+  }
+
   function saveState(recordUndo) {
     if (recordUndo && state) {
       try { undoSnapshot = JSON.stringify(state); } catch (e) {}
     }
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      var raw = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, raw);
+      savedRaw = raw;
+      lastSaveOk = true;
+      hideStorageError();
+      return true;
     } catch (e) {
-      showToast('Browser storage is full — export a JSON backup now.');
+      lastSaveOk = false;
+      showStorageError();
+      return false;
     }
   }
+
+  function saveOk() { return lastSaveOk; }
+
+  /* Another tab changed the saved data: reload it here and tell the app. */
+  window.addEventListener('storage', function (e) {
+    if (e.key !== STORAGE_KEY && e.key !== null) return;
+    if (e.key === STORAGE_KEY && e.newValue === savedRaw) return;
+    loadState();
+    try { window.dispatchEvent(new CustomEvent('cribdesk:external-change')); } catch (err) {
+      var ev = document.createEvent('Event'); ev.initEvent('cribdesk:external-change', false, false); window.dispatchEvent(ev);
+    }
+  });
 
   function getState() {
     if (!state) loadState();
@@ -67,7 +112,7 @@ window.CRIBDESK = (function () {
       try { undoSnapshot = JSON.stringify(state); } catch (e) {}
     }
     state = next;
-    saveState(false);
+    return saveState(false);
   }
 
   function undo() {
@@ -241,6 +286,7 @@ window.CRIBDESK = (function () {
 
   function csvCell(v) {
     var s = String(v == null ? '' : v);
+    if (/^[=+@\t\r]/.test(s) || (/^-/.test(s) && isNaN(Number(s)))) s = "'" + s;
     if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
@@ -270,7 +316,9 @@ window.CRIBDESK = (function () {
       }
     }
     if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
-    return rows.filter(function (r) { return r.some(function (c) { return c !== ''; }); });
+    rows = rows.filter(function (r) { return r.some(function (c) { return c !== ''; }); });
+    rows.unclosedQuote = inQ;
+    return rows;
   }
 
   function showToast(msg, withUndo) {
@@ -285,14 +333,24 @@ window.CRIBDESK = (function () {
     toastTimer = setTimeout(function () { toast.classList.add('hidden'); }, 4500);
   }
 
+  var modalOpener = null;
+  var modalKeyHandler = null;
+
+  function focusables(root) {
+    return Array.prototype.filter.call(root.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'), function (el) {
+      return el.offsetParent !== null || el === document.activeElement;
+    });
+  }
+
   function openModal(title, bodyHtml, footHtml) {
     var root = document.getElementById('modal-root');
     if (!root) return;
+    if (!document.getElementById('active-modal-backdrop')) modalOpener = document.activeElement;
     root.innerHTML =
-      '<div class="modal-backdrop" id="active-modal-backdrop" role="dialog" aria-modal="true">' +
+      '<div class="modal-backdrop" id="active-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="active-modal-title" tabindex="-1">' +
         '<div class="modal-card">' +
           '<div class="modal-head">' +
-            '<h2>' + esc(title) + '</h2>' +
+            '<h2 id="active-modal-title">' + esc(title) + '</h2>' +
             '<button type="button" class="btn btn-xs" id="modal-close-x" aria-label="Close">✕</button>' +
           '</div>' +
           '<div class="modal-body">' + bodyHtml + '</div>' +
@@ -303,11 +361,60 @@ window.CRIBDESK = (function () {
     var cx = document.getElementById('modal-close-x');
     if (cx) cx.addEventListener('click', closeModal);
     if (bd) bd.addEventListener('click', function (e) { if (e.target === bd) closeModal(); });
+    if (bd) {
+      labelControls(bd);
+      var first = bd.querySelector('.modal-body input:not([type="hidden"]), .modal-body select, .modal-body textarea') || focusables(bd)[0] || bd;
+      try { first.focus(); } catch (e) {}
+      if (modalKeyHandler) document.removeEventListener('keydown', modalKeyHandler, true);
+      modalKeyHandler = function (e) {
+        var dlg = document.getElementById('active-modal-backdrop');
+        if (!dlg) return;
+        if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); closeModal(); return; }
+        if (e.key !== 'Tab') return;
+        var f = focusables(dlg);
+        if (!f.length) { e.preventDefault(); dlg.focus(); return; }
+        var firstEl = f[0], lastEl = f[f.length - 1];
+        if (e.shiftKey && (document.activeElement === firstEl || !dlg.contains(document.activeElement))) { e.preventDefault(); lastEl.focus(); }
+        else if (!e.shiftKey && (document.activeElement === lastEl || !dlg.contains(document.activeElement))) { e.preventDefault(); firstEl.focus(); }
+      };
+      document.addEventListener('keydown', modalKeyHandler, true);
+    }
   }
 
   function closeModal() {
     var root = document.getElementById('modal-root');
+    var wasOpen = !!document.getElementById('active-modal-backdrop');
     if (root) root.innerHTML = '';
+    if (modalKeyHandler) { document.removeEventListener('keydown', modalKeyHandler, true); modalKeyHandler = null; }
+    if (wasOpen && modalOpener && document.contains(modalOpener) && typeof modalOpener.focus === 'function') {
+      try { modalOpener.focus(); } catch (e) {}
+    }
+    if (wasOpen) modalOpener = null;
+  }
+
+  /* Give every form control a programmatic label. */
+  var autoLabelSeq = 0;
+  function labelControls(scope) {
+    scope = scope || document;
+    Array.prototype.forEach.call(scope.querySelectorAll('label:not([for])'), function (lab) {
+      if (lab.querySelector('input, select, textarea')) return;
+      var holder = lab.closest('.form-field') || lab.parentElement;
+      if (!holder) return;
+      var ctl = holder.querySelector('input:not([type="hidden"]), select, textarea');
+      if (!ctl || (lab.compareDocumentPosition(ctl) & Node.DOCUMENT_POSITION_PRECEDING)) return;
+      if (!ctl.id) ctl.id = 'auto-field-' + (++autoLabelSeq);
+      lab.setAttribute('for', ctl.id);
+    });
+    Array.prototype.forEach.call(scope.querySelectorAll('input, select, textarea'), function (ctl) {
+      if (ctl.type === 'hidden') return;
+      if (ctl.getAttribute('aria-label') || ctl.getAttribute('aria-labelledby')) return;
+      if (ctl.id && scope.querySelector('label[for="' + ctl.id + '"]')) return;
+      if (ctl.closest('label')) return;
+      var hint = ctl.getAttribute('placeholder') || ctl.getAttribute('title');
+      if (!hint && ctl.tagName === 'SELECT' && ctl.options.length) hint = 'Filter: ' + ctl.options[0].textContent;
+      if (!hint && ctl.id) hint = ctl.id.replace(/[-_]/g, ' ');
+      if (hint) ctl.setAttribute('aria-label', hint);
+    });
   }
 
   function applyTheme(dark) {
@@ -328,6 +435,8 @@ window.CRIBDESK = (function () {
     CFG: CFG,
     loadState: loadState,
     saveState: saveState,
+    saveOk: saveOk,
+    labelControls: labelControls,
     getState: getState,
     setState: setState,
     defaultState: defaultState,
