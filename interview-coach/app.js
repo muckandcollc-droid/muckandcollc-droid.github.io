@@ -171,12 +171,16 @@
     if (isPro) {
       if (pill) pill.classList.remove('hidden');
       if (btnOpen) btnOpen.classList.add('hidden');
+      var heroBuy = $('btn-hero-pro');
+      if (heroBuy) heroBuy.classList.add('hidden');
       document.querySelectorAll('[data-pro-badge]').forEach(function (el) { el.classList.add('hidden'); });
       var recBtn = $('btn-record');
       if (recBtn && !recActive) recBtn.textContent = '⏺ Local Record';
     } else {
       if (pill) pill.classList.add('hidden');
       if (btnOpen) btnOpen.classList.remove('hidden');
+      var heroBuyOff = $('btn-hero-pro');
+      if (heroBuyOff) heroBuyOff.classList.remove('hidden');
       document.querySelectorAll('[data-pro-badge]').forEach(function (el) { el.classList.remove('hidden'); });
     }
     updateFreeRoleNotice();
@@ -985,14 +989,64 @@
     if (m) m.classList.add('hidden');
   }
 
+  var BUY_LABEL = 'Get SharpAnswer Pro · ' + (CFG.PRICE_DISPLAY || '$19') + ' one-time';
+
+  function wireBuyLinks() {
+    document.querySelectorAll('[data-buy-pro]').forEach(function (a) {
+      if (PAY_LINK) a.setAttribute('href', PAY_LINK);
+      a.textContent = BUY_LABEL;
+    });
+  }
+
+  /* Deep links from the occupation directory: ?role=47-2111.00 or ?cluster=construction */
+  async function applyDeepLink() {
+    var params = new URLSearchParams(window.location.search);
+    var role = params.get('role');
+    var cluster = params.get('cluster');
+    if (!indexData) return;
+    if (role) {
+      var item = indexData.items.find(function (x) { return x.c === role; });
+      if (item) {
+        await selectCluster(item.g);
+        await selectOccupation(item.c, item.g);
+      }
+    } else if (cluster && indexData.clusters.some(function (c) { return c.id === cluster; })) {
+      await selectCluster(cluster);
+      var first = indexData.items.find(function (x) { return x.g === cluster; });
+      if (first) await selectOccupation(first.c, cluster);
+    }
+    if (role || cluster) {
+      switchTab('setup');
+      var ws = $('workspace');
+      if (ws && ws.scrollIntoView) ws.scrollIntoView({ block: 'start' });
+    }
+  }
+
+  /* Directory links switch roles without a reload when already on the page. */
+  function wireDirectoryLinks() {
+    document.querySelectorAll('a[href*="/interview-coach/?role="], a[href*="/interview-coach/?cluster="]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        var u = new URL(a.href, window.location.href);
+        e.preventDefault();
+        var keep = new URLSearchParams(window.location.search);
+        keep.delete('role'); keep.delete('cluster');
+        var role = u.searchParams.get('role'); var cluster = u.searchParams.get('cluster');
+        if (role) keep.set('role', role); else if (cluster) keep.set('cluster', cluster);
+        window.history.replaceState(null, '', window.location.pathname + (keep.toString() ? '?' + keep.toString() : '') + '#workspace');
+        applyDeepLink();
+      });
+    });
+  }
+
   function renderProCheckoutArea() {
     var area = $('pro-checkout-area');
     if (!area) return;
     if (PAY_LINK) {
-      area.innerHTML = '<a href="' + esc(PAY_LINK) + '" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%;">Buy SharpAnswer Pro — ' + esc(CFG.PRICE_DISPLAY || '$19') + ' One-Time</a>' +
-        '<p style="font-size:0.78rem;color:var(--muted);margin-top:6px;text-align:center;">Secure Stripe-hosted checkout. Instant unlock code after payment.</p>';
+      area.innerHTML = '<a href="' + esc(PAY_LINK) + '" class="btn btn-primary" data-buy-pro style="width:100%;">' + esc(BUY_LABEL) + '</a>' +
+        '<p style="font-size:0.78rem;color:var(--muted);margin-top:6px;text-align:center;">Secure Stripe-hosted checkout. Your unlock code is shown when you return to SharpAnswer.</p>';
     } else {
-      area.innerHTML = '<p style="font-size:0.9rem;font-weight:700;color:var(--ink);margin-bottom:4px;">Pro checkout opening soon — email <a href="mailto:' + esc(SUPPORT_EMAIL) + '">' + esc(SUPPORT_EMAIL) + '</a></p>' +
+      area.innerHTML = '<p style="font-size:0.9rem;font-weight:700;color:var(--ink);margin-bottom:4px;">To buy SharpAnswer Pro, email <a href="mailto:' + esc(SUPPORT_EMAIL) + '">' + esc(SUPPORT_EMAIL) + '</a></p>' +
         '<p style="font-size:0.8rem;color:var(--muted);">One-time ' + esc(CFG.PRICE_DISPLAY || '$19') + ' purchase · 14-day refund guarantee.</p>';
     }
   }
@@ -1042,14 +1096,16 @@
   async function init() {
     // Check ?unlock= query parameter
     var params = new URLSearchParams(window.location.search);
-    var urlCode = params.get('unlock');
+    // The <head> script removes ?unlock= before analytics runs and stashes the code here.
+    var urlCode = (typeof window.__SHARP_PENDING_UNLOCK === 'string' && window.__SHARP_PENDING_UNLOCK) ? window.__SHARP_PENDING_UNLOCK : params.get('unlock');
+    try { delete window.__SHARP_PENDING_UNLOCK; } catch (e) {}
+    if (params.has('unlock') && window.history && window.history.replaceState) {
+      params.delete('unlock');
+      window.history.replaceState(null, '', window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash);
+    }
     if (urlCode) {
       var ok = await tryUnlockCode(urlCode, true);
-      if (ok && window.history && window.history.replaceState) {
-        params.delete('unlock');
-        var cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
-        window.history.replaceState({}, '', cleanUrl);
-      }
+
     } else if (isPro && localStorage.getItem(PRO_CODE_KEY)) {
       showUnlockBanner(localStorage.getItem(PRO_CODE_KEY));
     }
@@ -1085,9 +1141,11 @@
         }
       });
     });
-    document.querySelectorAll('[data-open-pro], #btn-open-pro, #btn-hero-pro, #btn-gate-pro').forEach(function (btn) {
+    // Pro purchase buttons are direct links to Stripe checkout. Only code-entry controls open the Pro modal.
+    document.querySelectorAll('[data-open-pro], #btn-enter-code').forEach(function (btn) {
       btn.addEventListener('click', function () { openModal('modal-pro'); });
     });
+    wireBuyLinks();
     $('btn-help').addEventListener('click', function () { openModal('modal-help'); });
     $('btn-backup').addEventListener('click', function () { openModal('modal-backup'); });
 
@@ -1164,6 +1222,8 @@
 
     setupSearch();
     await loadIndex();
+    wireDirectoryLinks();
+    await applyDeepLink();
 
     if (!localStorage.getItem(ONBOARD_KEY) && !urlCode) {
       // Show onboarding subtly only if user clicks or first visit? Keep first visit super clean—no blocking overlay on initial load so visitors can search immediately!
