@@ -779,3 +779,16 @@ table.mc-table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
 }
 .mc-crumb a { color: #cbd5e1; }
 .mc-crumb a:hover { color: #ffffff; }
+
+/* High-contrast secondary button on dark photographic heroes */
+.btn-ghost-light {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(6px);
+}
+.btn-ghost-light:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #ffffff !important;
+}
