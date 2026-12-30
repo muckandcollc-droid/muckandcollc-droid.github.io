@@ -4,7 +4,7 @@ window.SHARPANSWER_CONFIG = {
   APP_URL: 'https://muckandcollc.com/interview-coach/',
   PRICE_DISPLAY: '$19',
   STRIPE_PAYMENT_LINK: 'https://buy.stripe.com/4gM8wPgb2g1i0fsaifcfK09',
-  SUPPORT_EMAIL: 'muckandcollc@gmail.com',
+  SUPPORT_EMAIL: 'support@muckandcollc.com',
   /* SHA-256 of unlock codes, checked case-insensitively. */
   PRO_UNLOCK_CODE_HASHES: [
     '4a19fddc55c2d40de623b9d9b1280ce7e41b95f074ab8e21fae8febd1a4239bb',

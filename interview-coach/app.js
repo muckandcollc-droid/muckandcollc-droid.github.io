@@ -11,7 +11,7 @@
   var FREE_MAX_ROLES = CFG.FREE_MAX_ROLES || 1;
   var PAY_LINK = CFG.STRIPE_PAYMENT_LINK || '';
   var HASHES = CFG.PRO_UNLOCK_CODE_HASHES || [];
-  var SUPPORT_EMAIL = CFG.SUPPORT_EMAIL || 'muckandcollc@gmail.com';
+  var SUPPORT_EMAIL = CFG.SUPPORT_EMAIL || 'support@muckandcollc.com';
 
   var JOB_ZONES = {
     1: 'Job Zone 1 · Little or No Preparation Needed',
@@ -544,7 +544,8 @@
     var scored = [];
     indexData.items.forEach(function (it) {
       var words = itemWords(it);
-      var total = 0, ok = true;
+      var titleWords = normQuery(it.t).split(' ').filter(Boolean);
+      var total = 0, ok = true, titleHit = false;
       tokens.forEach(function (tk) {
         if (tk.length < 4) { if (words.indexOf(tk) === -1) ok = false; return; }
         var best = 9;
@@ -553,13 +554,18 @@
           if (w.length < 3) continue;
           var d = editDistance(tk, w);
           if (d > 0 && tk.length >= 6 && w.length > tk.length && editDistance(tk, w.slice(0, tk.length)) <= 1) d = 1;
-          if (d < best) best = d;
+          // A typo that matches a word in the role title itself ranks above a match only in an alternate title.
+          if (d < best || (d === best && titleWords.some(function (tw) { return tw === w || singularWord(tw) === w || tw === singularWord(w); }) && !titleHit)) {
+            best = d;
+            titleHit = titleWords.some(function (tw) { return tw === w || singularWord(tw) === w || tw === singularWord(w); });
+          }
         }
+        if (titleHit) total -= 0.5;
         var allow = tk.length >= 8 ? 2 : 1;
         if (best > allow) ok = false;
         total += best;
       });
-      if (ok) scored.push({ it: it, score: 40 - total * 5 + Math.max(0, 12 - Math.floor(it.t.length / 8)) });
+      if (ok) scored.push({ it: it, score: 40 - total * 5 + Math.max(0, 6 - Math.floor(it.t.length / 16)) });
     });
     return scored.sort(function (a, b) { return b.score - a.score || a.it.t.localeCompare(b.it.t); });
   }
