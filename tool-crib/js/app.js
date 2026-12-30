@@ -645,7 +645,7 @@
                 '<td>' + CD.esc(r.vendor || '—') + '</td>' +
                 '<td class="mono">' + CD.esc(r.bin || '—') + '</td>' +
                 '<td><span class="pill ' + (r.qty <= 0 ? 'pill-danger' : 'pill-warn') + '">' + r.qty + '</span> / ' + r.min + ' / ' + r.max + '</td>' +
-                '<td><input type="number" min="0" step="any" class="input" style="width:76px;padding:5px 8px" data-req-qty="' + CD.esc(r.id) + '" value="' + r.orderQty + '"></td>' +
+                '<td><input type="number" min="0" step="any" class="input" style="width:76px;padding:5px 8px" data-req-qty="' + CD.esc(r.id) + '" aria-label="Order quantity for ' + CD.esc(r.sku) + '" value="' + r.orderQty + '"></td>' +
                 '<td><strong>' + CD.money(r.extCost) + '</strong></td>' +
                 '<td><button type="button" class="btn btn-xs btn-teal" data-quick-rcv="' + CD.esc(r.id) + '">Receive</button></td>' +
               '</tr>';
@@ -772,7 +772,7 @@
               '<td><strong class="mono">' + CD.esc(r.sku) + '</strong><div style="font-size:.79rem;color:var(--muted)">' + CD.esc(r.desc) + '</div></td>' +
               '<td class="mono">' + CD.esc(r.bin || '—') + '</td>' +
               '<td>' + r.sysQty + '</td>' +
-              '<td><input type="number" min="0" step="any" class="input" style="width:82px;padding:5px 8px" data-cc-id="' + CD.esc(r.id) + '" value="' + r.physQty + '"></td>' +
+              '<td><input type="number" min="0" step="any" class="input" style="width:82px;padding:5px 8px" data-cc-id="' + CD.esc(r.id) + '" aria-label="Physical count for ' + CD.esc(r.sku) + '" value="' + r.physQty + '"></td>' +
               '<td><span class="pill ' + vClass + '">' + (r.varQty > 0 ? '+' : '') + r.varQty + '</span></td>' +
               '<td>' + (r.varCost >= 0 ? '+' : '-') + CD.money(Math.abs(r.varCost)) + '</td>' +
             '</tr>';
