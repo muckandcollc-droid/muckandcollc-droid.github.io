@@ -72,9 +72,64 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function lowerFirst(s) {
-    if (!s) return '';
-    if (/^[A-Z]{2,}/.test(s)) return s;
-    return s.charAt(0).toLowerCase() + s.slice(1);
+    s = lowerPhrase(s);
+    return s;
+  }
+
+  var IRREG_PLURAL = { men: 'man', women: 'woman', people: 'person', children: 'child', clergy: 'member of the clergy' };
+  function singularWord(w) {
+    var lw = w.toLowerCase();
+    if (IRREG_PLURAL[lw]) return IRREG_PLURAL[lw];
+    if (/men$/.test(lw) && lw.length > 4) return w.slice(0, -3) + 'man';
+    if (/women$/.test(lw) && lw.length > 6) return w.slice(0, -5) + 'woman';
+    if (/ies$/.test(lw) && lw.length > 4) return w.slice(0, -3) + 'y';
+    if (/(ches|shes|sses|xes|zzes)$/.test(lw)) return w.slice(0, -2);
+    if (/s$/.test(lw) && !/(ss|us|is)$/.test(lw)) return w.slice(0, -1);
+    return w;
+  }
+  function singularSegment(seg) {
+    var parts = seg.split(/(\s+and\s+|\s+or\s+)/i);
+    return parts.map(function (part) {
+      if (/^\s+(and|or)\s+$/i.test(part)) return ' or ';
+      var lead = (part.match(/^\s*/) || [''])[0];
+      var trail = (part.match(/\s*$/) || [''])[0];
+      var core = part.trim().replace(/^(and|or)\s+/i, '');
+      if (!core) return part;
+      var words = core.split(/\s+/);
+      var idx = words.length - 1;
+      var ofIdx = words.map(function (x) { return x.toLowerCase(); }).indexOf('of');
+      if (ofIdx > 0) idx = ofIdx - 1;
+      var slash = words[idx].split('/');
+      slash[slash.length - 1] = singularWord(slash[slash.length - 1]);
+      words[idx] = slash.join('/');
+      return lead + words.join(' ') + trail;
+    }).join('');
+  }
+  function singularTitle(t) {
+    t = String(t || '').trim();
+    if (!t) return '';
+    var segs = t.split(/,\s*/);
+    var out = segs.map(singularSegment);
+    if (out.length === 1) return out[0];
+    var last = out[out.length - 1];
+    if (/^or\s/i.test(last)) return out.slice(0, -1).join(', ') + ', ' + last;
+    return out.slice(0, -1).join(', ') + ' or ' + last;
+  }
+  function articleFor(name) {
+    var n = String(name || '').trim();
+    if (/^(uni|use|usu|uti|eu|ewe|one\b|ubiq)/i.test(n)) return 'a';
+    if (/^(hour|honest|honor|heir)/i.test(n)) return 'an';
+    return /^[aeiou]/i.test(n) ? 'an' : 'a';
+  }
+  function roleAsPhrase(occ) {
+    var name = singularTitle(occ && occ.t);
+    return articleFor(name) + ' ' + name;
+  }
+  function lowerPhrase(s) {
+    return String(s || '').replace(/[A-Za-z][A-Za-z'\/-]*/g, function (w) {
+      if (w.length >= 2 && w === w.toUpperCase() && !/^(AND|OR|OF|THE|TO)$/.test(w)) return w; // keep acronyms like HVAC
+      return w.toLowerCase();
+    });
   }
 
   /* App State */
@@ -96,32 +151,127 @@
   var mediaRecorder = null;
   var recChunks = [];
   var recActive = false;
+  var recUrl = null;
+  var recordedWithVideo = false;
+  var recordingReady = false;
 
   var persisted = loadState();
   var isPro = localStorage.getItem(PRO_KEY) === '1';
 
-  function loadState() {
+  /* ---------- Stored-data validation, multi-tab merge ---------- */
+  function isHistoryEntry(h) {
+    return !!h && typeof h === 'object' && !Array.isArray(h) &&
+      typeof h.question === 'string' && typeof h.answer === 'string' &&
+      typeof h.starScore === 'number' && isFinite(h.starScore);
+  }
+  function isFavorite(f) {
+    return !!f && typeof f === 'object' && !Array.isArray(f) && typeof f.q === 'string';
+  }
+  function favKey(f) { return String(f.roleCode || '') + '\u0001' + f.q; }
+  function histId(h, i) {
+    if (h.id) return String(h.id);
+    h.id = 'h-legacy-' + String(h.date || '') + '-' + i + '-' + String(h.question || '').length;
+    return h.id;
+  }
+  function strList(a) { return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }) : []; }
+
+  function normalizeState(parsed) {
+    parsed = (parsed && typeof parsed === 'object') ? parsed : {};
+    var hist = Array.isArray(parsed.history) ? parsed.history.filter(isHistoryEntry) : [];
+    hist.forEach(function (h, i) { histId(h, i); });
+    var favs = Array.isArray(parsed.favorites) ? parsed.favorites.filter(isFavorite) : [];
+    return {
+      freeRoleCode: typeof parsed.freeRoleCode === 'string' ? parsed.freeRoleCode : null,
+      freeRoleTitle: typeof parsed.freeRoleTitle === 'string' ? parsed.freeRoleTitle : '',
+      history: hist,
+      favorites: favs,
+      backupDismissed: !!parsed.backupDismissed,
+      deletedHistory: strList(parsed.deletedHistory),
+      deletedFavs: strList(parsed.deletedFavs),
+      clearedAt: typeof parsed.clearedAt === 'string' ? parsed.clearedAt : ''
+    };
+  }
+
+  function readDiskState() {
     try {
       var raw = localStorage.getItem(STORE_KEY);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        return {
-          freeRoleCode: parsed.freeRoleCode || null,
-          freeRoleTitle: parsed.freeRoleTitle || '',
-          history: Array.isArray(parsed.history) ? parsed.history : [],
-          favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
-          backupDismissed: !!parsed.backupDismissed
-        };
-      }
+      if (raw) return normalizeState(JSON.parse(raw));
     } catch (e) {}
-    return { freeRoleCode: null, freeRoleTitle: '', history: [], favorites: [], backupDismissed: false };
+    return normalizeState(null);
+  }
+
+  function loadState() { return readDiskState(); }
+
+  function uniq(list) {
+    var seen = {}, out = [];
+    list.forEach(function (x) { if (!seen[x]) { seen[x] = 1; out.push(x); } });
+    return out.slice(-1000);
+  }
+
+  /* Merge another copy (from disk or another tab) into local. Union by id, minus deletions. */
+  function mergeStates(local, other) {
+    var delH = uniq((local.deletedHistory || []).concat(other.deletedHistory || []));
+    var delF = uniq((local.deletedFavs || []).concat(other.deletedFavs || []));
+    var clearedAt = (local.clearedAt || '') > (other.clearedAt || '') ? local.clearedAt : (other.clearedAt || '');
+    var delHSet = {}; delH.forEach(function (x) { delHSet[x] = 1; });
+    var delFSet = {}; delF.forEach(function (x) { delFSet[x] = 1; });
+    var seen = {}, hist = [];
+    local.history.concat(other.history).forEach(function (h) {
+      var id = String(h.id);
+      if (seen[id] || delHSet[id]) return;
+      if (clearedAt && String(h.date || '') <= clearedAt) return;
+      seen[id] = 1;
+      hist.push(h);
+    });
+    hist.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+    var seenF = {}, favs = [];
+    local.favorites.concat(other.favorites).forEach(function (f) {
+      var k = favKey(f);
+      if (seenF[k] || delFSet[k]) return;
+      seenF[k] = 1;
+      favs.push(f);
+    });
+    return {
+      freeRoleCode: local.freeRoleCode || other.freeRoleCode || null,
+      freeRoleTitle: local.freeRoleCode ? local.freeRoleTitle : (other.freeRoleTitle || ''),
+      history: hist,
+      favorites: favs,
+      backupDismissed: !!(local.backupDismissed || other.backupDismissed),
+      deletedHistory: delH,
+      deletedFavs: delF,
+      clearedAt: clearedAt
+    };
   }
 
   function saveState() {
     try {
+      // Re-read storage first so another open tab's newer answers and favorites are not overwritten.
+      persisted = mergeStates(persisted, readDiskState());
       localStorage.setItem(STORE_KEY, JSON.stringify(persisted));
     } catch (e) {}
     updateBackupReminder();
+  }
+
+  function showSyncNotice(msg) {
+    var el = $('sync-notice');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(showSyncNotice._t);
+    showSyncNotice._t = setTimeout(function () { el.classList.add('hidden'); }, 9000);
+  }
+
+  function onStorageEvent(e) {
+    if (!e || e.key !== STORE_KEY) return;
+    var before = persisted.history.length + '|' + persisted.favorites.length;
+    persisted = mergeStates(persisted, readDiskState());
+    var after = persisted.history.length + '|' + persisted.favorites.length;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(persisted)); } catch (err) {}
+    renderHistoryTab();
+    updateFreeRoleNotice();
+    var qObj = session.questions[session.currentIndex];
+    if (qObj) updateFavButton(qObj);
+    showSyncNotice('Your saved answers or favorites were changed in another SharpAnswer tab. Both tabs have been merged' + (before !== after ? ' and this view was updated.' : '.'));
   }
 
   /* SHA-256 Helper */
@@ -218,7 +368,7 @@
     indexData = await resp.json();
     if ($('stat-occ')) $('stat-occ').textContent = String(indexData.occupationCount);
     if ($('stat-prompts')) {
-      var total = (indexData.taskCount || 0) + (indexData.knowledgeCount || 0) + (indexData.activityCount || 0) + 24;
+      var total = (indexData.taskCount || 0) + (indexData.knowledgeCount || 0) + (indexData.activityCount || 0);
       $('stat-prompts').textContent = total.toLocaleString();
     }
     renderClusters();
@@ -298,75 +448,247 @@
     if (isPro) renderPrepSheet();
   }
 
-  /* Search & Autocomplete */
-  function searchOccupations(query) {
-    if (!indexData) return [];
-    var lq = String(query || '').toLowerCase().trim();
-    if (!lq) return [];
+  /* Search & Autocomplete (aliases, typo tolerance, keyboard support) */
+  var SEARCH_ALIASES = {
+    rn: ['Registered Nurses'], cna: ['Nursing Assistants'], lpn: ['Licensed Practical and Licensed Vocational Nurses'], lvn: ['Licensed Practical and Licensed Vocational Nurses'],
+    np: ['Nurse Practitioners'], crna: ['Nurse Anesthetists'], emt: ['Emergency Medical Technicians'], paramedic: ['Emergency Medical Technicians'],
+    hvac: ['Heating, Air Conditioning, and Refrigeration Mechanics and Installers'], 'hvac tech': ['Heating, Air Conditioning, and Refrigeration Mechanics and Installers'],
+    cdl: ['Heavy and Tractor-Trailer Truck Drivers'], trucker: ['Heavy and Tractor-Trailer Truck Drivers'], 'truck driver': ['Heavy and Tractor-Trailer Truck Drivers', 'Light Truck Drivers'],
+    'maint tech': ['Maintenance and Repair Workers, General'], 'maintenance tech': ['Maintenance and Repair Workers, General'], 'maintenance technician': ['Maintenance and Repair Workers, General'], maintenance: ['Maintenance and Repair Workers, General', 'Industrial Machinery Mechanics'],
+    electrician: ['Electricians'], hr: ['Human Resources Specialists', 'Human Resources Managers'], 'human resources': ['Human Resources Specialists', 'Human Resources Managers'],
+    swe: ['Software Developers'], 'software engineer': ['Software Developers'], developer: ['Software Developers'], programmer: ['Software Developers'],
+    it: ['Computer User Support Specialists', 'Computer Network Support Specialists'], 'help desk': ['Computer User Support Specialists'], 'it support': ['Computer User Support Specialists'],
+    pm: ['Project Management Specialists'], 'project manager': ['Project Management Specialists'], ceo: ['Chief Executives'], cfo: ['Treasurers and Controllers', 'Financial Managers'],
+    cpa: ['Accountants and Auditors'], accountant: ['Accountants and Auditors'], qa: ['Inspectors, Testers, Sorters, Samplers, and Weighers', 'Quality Control Analysts'],
+    cnc: ['Computer Numerically Controlled Tool Operators', 'Computer Numerically Controlled Tool Programmers'], machinist: ['Machinists'],
+    millwright: ['Millwrights'], welder: ['Welders, Cutters, Solderers, and Brazers'], plumber: ['Plumbers, Pipefitters, and Steamfitters'],
+    carpenter: ['Carpenters'], 'forklift driver': ['Industrial Truck and Tractor Operators'], 'forklift operator': ['Industrial Truck and Tractor Operators'], forklift: ['Industrial Truck and Tractor Operators'],
+    janitor: ['Janitors and Cleaners, Except Maids and Housekeeping Cleaners'], custodian: ['Janitors and Cleaners, Except Maids and Housekeeping Cleaners'],
+    'nurse aide': ['Nursing Assistants'], 'nursing assistant': ['Nursing Assistants'], caregiver: ['Home Health and Personal Care Aides', 'Nursing Assistants'],
+    icu: ['Critical Care Nurses', 'Registered Nurses'], er: ['Emergency Medicine Physicians', 'Registered Nurses'], 'registered nurse': ['Registered Nurses'], nurse: ['Registered Nurses'],
+    teacher: ['Elementary School Teachers, Except Special Education', 'Secondary School Teachers, Except Special and Career/Technical Education'],
+    cashier: ['Cashiers'], barista: ['Fast Food and Counter Workers', 'Bartenders'], server: ['Waiters and Waitresses'], waiter: ['Waiters and Waitresses'], waitress: ['Waiters and Waitresses'],
+    cook: ['Cooks, Restaurant'], chef: ['Chefs and Head Cooks'], mechanic: ['Automotive Service Technicians and Mechanics', 'Industrial Machinery Mechanics'],
+    'auto mechanic': ['Automotive Service Technicians and Mechanics'], superintendent: ['Construction Managers', 'First-Line Supervisors of Construction Trades and Extraction Workers'],
+    'data scientist': ['Data Scientists'], pilot: ['Airline Pilots, Copilots, and Flight Engineers', 'Commercial Pilots'], police: ['Police and Sheriff\'s Patrol Officers'], 'police officer': ['Police and Sheriff\'s Patrol Officers'],
+    firefighter: ['Firefighters'], security: ['Security Guards'], 'security guard': ['Security Guards'], 'dental assistant': ['Dental Assistants'], pharmacist: ['Pharmacists'], 'pharmacy tech': ['Pharmacy Technicians'],
+    'medical assistant': ['Medical Assistants'], 'office manager': ['First-Line Supervisors of Office and Administrative Support Workers'], receptionist: ['Receptionists and Information Clerks'],
+    'software developer': ['Software Developers'], 'web developer': ['Web Developers'], 'delivery driver': ['Light Truck Drivers', 'Driver/Sales Workers'], 'bus driver': ['Bus Drivers, School', 'Bus Drivers, Transit and Intercity'],
+    'warehouse worker': ['Laborers and Freight, Stock, and Material Movers, Hand', 'Stockers and Order Fillers'], 'line cook': ['Cooks, Restaurant'], 'sales rep': ['Sales Representatives, Wholesale and Manufacturing, Except Technical and Scientific Products'],
+    'real estate agent': ['Real Estate Sales Agents'], realtor: ['Real Estate Brokers', 'Real Estate Sales Agents'], lawyer: ['Lawyers'], attorney: ['Lawyers'], paralegal: ['Paralegals and Legal Assistants']
+  };
+  var SENIORITY = /^(sr|jr|senior|junior|lead|principal|chief|head|staff|i|ii|iii|iv|v|1|2|3|entry|level|intern|assistant)$/;
+  function normQuery(q) {
+    return String(q || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9/' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function editDistance(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur[0] = i;
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], prev[j - 2] + 1);
+      }
+      var tmp = prev; prev = cur; cur = tmp;
+    }
+    return prev[b.length];
+  }
+  function itemWords(it) {
+    return normQuery(it.t + ' ' + (it.a || '').replace(/\|/g, ' ')).split(' ').filter(Boolean);
+  }
+  function aliasTargets(q) {
+    var titles = SEARCH_ALIASES[q];
+    if (!titles) return [];
+    var out = [];
+    titles.forEach(function (t) {
+      var hit = indexData.items.find(function (it) { return it.t.toLowerCase() === t.toLowerCase(); });
+      if (hit && out.indexOf(hit) === -1) out.push(hit);
+    });
+    return out;
+  }
+  function scoreItems(lq, opts) {
     var wantsPostsec = /postsecondary|professor|college|university/.test(lq);
-    var parts = lq.split(/\s+/).filter(Boolean);
-
+    var parts = lq.split(' ').filter(Boolean);
+    var short = lq.length <= 3;
+    var wordRe = new RegExp('(^|[^a-z0-9])' + lq.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&') + '(?=$|[^a-z0-9])');
     return indexData.items.map(function (it) {
-      var lt = it.t.toLowerCase();
-      var la = (it.a || '').toLowerCase();
+      var lt = normQuery(it.t);
+      var la = normQuery((it.a || '').replace(/\|/g, ' | '));
       var lc = it.c.toLowerCase();
       var score = 0;
-      if (lt === lq || lt === lq + 's' || lt === lq + 'es') score = 120;
-      else if (lc.startsWith(lq)) score = 110;
-      else if (lt.startsWith(lq)) score = 95;
-      else if (la.split(' | ').some(function (x) { return x === lq || x === lq + 's'; })) score = 88;
-      else if (lt.indexOf(lq) !== -1) score = 70;
-      else if (la.indexOf(lq) !== -1) score = 55;
-      else if (parts.length > 1 && parts.every(function (p) { return lt.indexOf(p) !== -1 || la.indexOf(p) !== -1; })) score = 45;
+      if (short) {
+        if (lt === lq || lt === lq + 's') score = 120;
+        else if (wordRe.test(lt)) score = 80;
+        else if (la.split(' | ').some(function (x) { return wordRe.test(x); })) score = 60;
+        else if (lc.indexOf(lq) === 0 && /\d/.test(lq)) score = 110;
+      } else {
+        if (lt === lq || lt === lq + 's' || lt === lq + 'es') score = 120;
+        else if (lc.indexOf(lq) === 0 && /\d/.test(lq)) score = 110;
+        else if (lt.indexOf(lq) === 0) score = 95;
+        else if (la.split(' | ').some(function (x) { return x === lq || x === lq + 's' || singularTitle(x).toLowerCase() === lq; })) score = 88;
+        else if (lt.indexOf(lq) !== -1) score = 70;
+        else if (la.indexOf(lq) !== -1) score = 55;
+        else if (parts.length > 1 && parts.every(function (p) { return lt.indexOf(p) !== -1 || la.indexOf(p) !== -1; })) score = 45;
+      }
       if (score > 0) {
         if (!wantsPostsec && lt.indexOf('postsecondary') !== -1) score -= 18;
         score += Math.max(0, 12 - Math.floor(lt.length / 8));
       }
       return { it: it, score: score };
-    })
-    .filter(function (x) { return x.score > 0; })
-    .sort(function (a, b) { return b.score - a.score || a.it.t.localeCompare(b.it.t); })
-    .slice(0, 12)
-    .map(function (x) { return x.it; });
+    }).filter(function (x) { return x.score > 0; })
+      .sort(function (a, b) { return b.score - a.score || a.it.t.localeCompare(b.it.t); });
   }
+  function fuzzyItems(tokens) {
+    var scored = [];
+    indexData.items.forEach(function (it) {
+      var words = itemWords(it);
+      var total = 0, ok = true;
+      tokens.forEach(function (tk) {
+        if (tk.length < 4) { if (words.indexOf(tk) === -1) ok = false; return; }
+        var best = 9;
+        for (var i = 0; i < words.length; i++) {
+          var w = words[i];
+          if (w.length < 3) continue;
+          var d = editDistance(tk, w);
+          if (d > 0 && tk.length >= 6 && w.length > tk.length && editDistance(tk, w.slice(0, tk.length)) <= 1) d = 1;
+          if (d < best) best = d;
+        }
+        var allow = tk.length >= 8 ? 2 : 1;
+        if (best > allow) ok = false;
+        total += best;
+      });
+      if (ok) scored.push({ it: it, score: 40 - total * 5 + Math.max(0, 12 - Math.floor(it.t.length / 8)) });
+    });
+    return scored.sort(function (a, b) { return b.score - a.score || a.it.t.localeCompare(b.it.t); });
+  }
+  /* Returns { hits: [...], note: '' | 'fuzzy' | 'closest' | 'none' } */
+  function searchOccupationsEx(query) {
+    if (!indexData) return { hits: [], note: 'none' };
+    var lq = normQuery(query);
+    if (!lq) return { hits: [], note: 'none' };
+    var alias = aliasTargets(lq);
+    var direct = scoreItems(lq).map(function (x) { return x.it; });
+    var hits = alias.concat(direct.filter(function (it) { return alias.indexOf(it) === -1; }));
+    if (hits.length) return { hits: hits.slice(0, 12), note: '' };
+
+    // Drop seniority / level words and retry ("Sr. SWE II" -> "swe").
+    var tokens = lq.split(' ').filter(function (t) { return t && !SENIORITY.test(t); });
+    var stripped = tokens.join(' ');
+    if (stripped && stripped !== lq) {
+      alias = aliasTargets(stripped);
+      direct = scoreItems(stripped).map(function (x) { return x.it; });
+      hits = alias.concat(direct.filter(function (it) { return alias.indexOf(it) === -1; }));
+      if (hits.length) return { hits: hits.slice(0, 12), note: '' };
+    }
+    // Alias on any token ("registered nurse icu" -> icu).
+    var aliasTok = [];
+    tokens.forEach(function (t) { aliasTargets(t).forEach(function (it) { if (aliasTok.indexOf(it) === -1) aliasTok.push(it); }); });
+
+    // Multi-word: match any meaningful token, longest first.
+    var meaningful = tokens.filter(function (t) { return t.length >= 3 && !STOP_SEARCH[t]; }).sort(function (a, b) { return b.length - a.length; });
+    var partial = [];
+    meaningful.forEach(function (t) {
+      var sing = singularWord(t);
+      [t, sing].forEach(function (v) {
+        scoreItems(v).forEach(function (x) { if (partial.indexOf(x.it) === -1) partial.push(x.it); });
+      });
+    });
+    hits = aliasTok.concat(partial.filter(function (it) { return aliasTok.indexOf(it) === -1; }));
+    if (hits.length) return { hits: hits.slice(0, 12), note: 'closest' };
+
+    // Typo tolerance.
+    if (meaningful.length) {
+      var fz = fuzzyItems(meaningful).map(function (x) { return x.it; });
+      if (fz.length) return { hits: fz.slice(0, 12), note: 'fuzzy' };
+    }
+    // Nothing close: suggest a few popular roles.
+    var popular = ['Registered Nurses', 'Electricians', 'Customer Service Representatives', 'Retail Salespersons', 'Heavy and Tractor-Trailer Truck Drivers'];
+    var sug = [];
+    popular.forEach(function (t) { var h = indexData.items.find(function (it) { return it.t === t; }); if (h) sug.push(h); });
+    return { hits: sug, note: 'none' };
+  }
+  var STOP_SEARCH = { the: 1, and: 1, for: 1, with: 1, job: 1, jobs: 1, work: 1, worker: 1, position: 1, role: 1 };
+  function searchOccupations(query) { return searchOccupationsEx(query).hits; }
 
   function setupSearch() {
     var input = $('role-search');
     var box = $('search-results');
     if (!input || !box) return;
+    var activeIdx = -1;
+
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-controls', 'search-results');
+    box.setAttribute('role', 'listbox');
+
+    function setExpanded(on) { input.setAttribute('aria-expanded', on ? 'true' : 'false'); if (!on) input.removeAttribute('aria-activedescendant'); }
+    function closeBox() { box.classList.add('hidden'); setExpanded(false); activeIdx = -1; }
+
+    function setActive(i) {
+      var opts = box.querySelectorAll('.search-item');
+      if (!opts.length) return;
+      activeIdx = (i + opts.length) % opts.length;
+      opts.forEach(function (o, k) {
+        o.classList.toggle('active', k === activeIdx);
+        o.setAttribute('aria-selected', k === activeIdx ? 'true' : 'false');
+      });
+      input.setAttribute('aria-activedescendant', opts[activeIdx].id);
+      opts[activeIdx].scrollIntoView({ block: 'nearest' });
+    }
+
+    async function choose(btn) {
+      var code = btn.getAttribute('data-code');
+      var cl = btn.getAttribute('data-cluster');
+      input.value = btn.querySelector('.search-item-title').textContent;
+      closeBox();
+      await selectCluster(cl);
+      await selectOccupation(code, cl);
+    }
 
     function renderResults(q) {
-      var hits = searchOccupations(q);
-      if (!q.trim()) { box.classList.add('hidden'); return; }
-      if (!hits.length) {
-        box.innerHTML = '<div style="padding:12px 14px;font-size:0.88rem;color:var(--muted);">No matching occupation found. Try a broader term like "nurse", "electrician", or "manager".</div>';
-        box.classList.remove('hidden');
-        return;
-      }
-      box.innerHTML = hits.map(function (it) {
+      activeIdx = -1;
+      if (!q.trim()) { closeBox(); return; }
+      var res = searchOccupationsEx(q);
+      var hits = res.hits;
+      var head = '';
+      if (res.note === 'fuzzy') head = '<div class="search-note">No exact match. Did you mean:</div>';
+      else if (res.note === 'closest') head = '<div class="search-note">No exact match for that full title. Closest roles:</div>';
+      else if (res.note === 'none') head = '<div class="search-note">No matching occupation found. Try a broader term like "nurse", "electrician", or "manager". Popular roles:</div>';
+      box.innerHTML = head + hits.map(function (it, i) {
         var altSnippet = it.a ? 'Also: ' + it.a.split(' | ').slice(0, 3).join(', ') : '';
-        return '<button type="button" class="search-item" role="option" data-code="' + esc(it.c) + '" data-cluster="' + esc(it.g) + '">' +
+        return '<button type="button" class="search-item" role="option" aria-selected="false" tabindex="-1" id="search-opt-' + i + '" data-code="' + esc(it.c) + '" data-cluster="' + esc(it.g) + '">' +
           '<span><span class="search-item-title">' + esc(it.t) + '</span>' +
           (altSnippet ? '<span class="search-item-meta">' + esc(altSnippet) + '</span>' : '') +
           '</span><span class="search-item-code mono">' + esc(it.c) + '</span></button>';
       }).join('');
       box.classList.remove('hidden');
+      setExpanded(true);
       box.querySelectorAll('.search-item').forEach(function (btn) {
-        btn.addEventListener('click', async function () {
-          var code = btn.getAttribute('data-code');
-          var cl = btn.getAttribute('data-cluster');
-          input.value = btn.querySelector('.search-item-title').textContent;
-          box.classList.add('hidden');
-          await selectCluster(cl);
-          await selectOccupation(code, cl);
-        });
+        btn.addEventListener('click', function () { choose(btn); });
       });
     }
 
     input.addEventListener('input', function () { renderResults(input.value); });
     input.addEventListener('focus', function () { if (input.value.trim()) renderResults(input.value); });
+    input.addEventListener('keydown', function (e) {
+      var open = !box.classList.contains('hidden');
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (!open) renderResults(input.value); setActive(activeIdx + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (open) setActive(activeIdx - 1); }
+      else if (e.key === 'Enter') {
+        if (!open) return;
+        var opts = box.querySelectorAll('.search-item');
+        if (!opts.length) return;
+        e.preventDefault();
+        choose(opts[activeIdx >= 0 ? activeIdx : 0]);
+      } else if (e.key === 'Escape') {
+        if (open) { e.stopPropagation(); closeBox(); }
+      }
+    });
     document.addEventListener('click', function (e) {
-      if (!input.contains(e.target) && !box.contains(e.target)) box.classList.add('hidden');
+      if (!input.contains(e.target) && !box.contains(e.target)) closeBox();
     });
   }
 
@@ -374,9 +696,9 @@
   function buildQuestionsForRole(occ, level, focus) {
     var taskQs = (occ.tasks || []).map(function (t, i) {
       var templates = [
-        'Tell me about a time you had to ' + lowerFirst(t) + '.',
-        'Walk me through your step-by-step approach when you ' + lowerFirst(t) + '. How do you verify accuracy and quality?',
-        'Describe a challenging situation where you needed to ' + lowerFirst(t) + ' under a tight deadline.'
+        'Tell me about a time you had to ' + lowerPhrase(t) + '.',
+        'Walk me through your step-by-step approach when you ' + lowerPhrase(t) + '. How do you verify accuracy and quality?',
+        'Describe a challenging situation where you needed to ' + lowerPhrase(t) + ' under a tight deadline.'
       ];
       return {
         id: occ.c + '-task-' + i,
@@ -391,7 +713,7 @@
       return {
         id: occ.c + '-know-' + i,
         cat: 'Technical Knowledge',
-        q: 'How do you apply ' + k + ' in your work as a ' + occ.t + '? Share a specific example where that knowledge solved a problem or prevented an error.',
+        q: 'How do you apply your knowledge of ' + lowerPhrase(k) + ' in your work as ' + roleAsPhrase(occ) + '? Share a specific example where that knowledge solved a problem or prevented an error.',
         source: 'O*NET® 31.1 Knowledge Area (' + k + ')',
         hintTask: k
       };
@@ -401,7 +723,7 @@
       return {
         id: occ.c + '-act-' + i,
         cat: 'Work Activity',
-        q: 'Describe a situation that required ' + lowerFirst(a) + '. What steps did you take and what was the outcome?',
+        q: 'Describe a situation that required ' + lowerPhrase(a) + '. What steps did you take and what was the outcome?',
         source: 'O*NET® 31.1 Work Activity (' + a + ')',
         hintTask: a
       };
@@ -470,6 +792,7 @@
     };
 
     switchTab('practice');
+    scrollToQuestionPending = true;
     renderCurrentQuestion();
   }
 
@@ -494,9 +817,30 @@
     $('feedback-card').classList.add('hidden');
     $('free-limit-gate').classList.add('hidden');
     $('local-recording-playback').classList.add('hidden');
+    recordingReady = false;
 
     updateFavButton(qObj);
     resetTimer();
+    resetFollowups();
+    if (scrollToQuestionPending) {
+      scrollToQuestionPending = false;
+      scrollQuestionIntoView();
+    }
+  }
+
+  var scrollToQuestionPending = false;
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function scrollQuestionIntoView() {
+    var q = $('q-text');
+    if (!q) return;
+    var header = document.querySelector('.sa-header');
+    var hh = header ? header.getBoundingClientRect().height : 0;
+    var box = q.closest('.q-box') || q;
+    var top = box.getBoundingClientRect().top + window.pageYOffset - hh - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    try { q.setAttribute('tabindex', '-1'); q.focus({ preventScroll: true }); } catch (e) {}
   }
 
   function updateFavButton(qObj) {
@@ -513,83 +857,295 @@
     return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
   }
 
+  function announceTimer(msg) {
+    var el = $('timer-live');
+    if (el) el.textContent = msg;
+  }
+
   function resetTimer() {
     clearInterval(timerState.interval);
     var sec = parseInt($('timer-sec').value, 10) || 0;
-    timerState = { totalSec: sec, leftSec: sec, running: false, interval: null, startedAt: null };
+    timerState = { totalSec: sec, leftSec: sec, running: false, interval: null, startedAt: null, deadline: 0, warned: false };
     $('timer-text').textContent = sec > 0 ? formatSec(sec) : 'No limit';
     $('btn-timer-toggle').textContent = 'Start';
     $('timer-display').classList.remove('warn');
+    announceTimer('');
+  }
+
+  function tickTimer() {
+    // Deadline-based so throttled background tabs do not drift.
+    var left = Math.max(0, Math.ceil((timerState.deadline - Date.now()) / 1000));
+    if (left !== timerState.leftSec) {
+      timerState.leftSec = left;
+      $('timer-text').textContent = formatSec(left);
+    }
+    if (left <= 15 && left > 0) {
+      $('timer-display').classList.add('warn');
+      if (!timerState.warned && left <= 15) { timerState.warned = true; announceTimer('15 seconds left.'); }
+    }
+    if (left === 0) {
+      clearInterval(timerState.interval);
+      timerState.running = false;
+      $('btn-timer-toggle').textContent = 'Time up';
+      $('timer-display').classList.add('warn');
+      announceTimer('Time is up.');
+    }
   }
 
   function toggleTimer() {
     if (timerState.totalSec === 0) return;
     if (timerState.running) {
+      tickTimer();
       clearInterval(timerState.interval);
       timerState.running = false;
-      $('btn-timer-toggle').textContent = 'Resume';
+      if (timerState.leftSec > 0) $('btn-timer-toggle').textContent = 'Resume';
     } else {
+      if (timerState.leftSec <= 0) return;
       timerState.running = true;
       if (!timerState.startedAt) timerState.startedAt = Date.now();
+      timerState.deadline = Date.now() + timerState.leftSec * 1000;
       $('btn-timer-toggle').textContent = 'Pause';
-      timerState.interval = setInterval(function () {
-        timerState.leftSec = Math.max(0, timerState.leftSec - 1);
-        $('timer-text').textContent = formatSec(timerState.leftSec);
-        if (timerState.leftSec <= 15) $('timer-display').classList.add('warn');
-        if (timerState.leftSec === 0) {
-          clearInterval(timerState.interval);
-          timerState.running = false;
-          $('btn-timer-toggle').textContent = 'Time up';
-        }
-      }, 1000);
+      timerState.interval = setInterval(tickTimer, 250);
     }
   }
 
   /* On-Device Practice Feedback Engine (Transparent Heuristics) */
-  function analyzeAnswer(text, occ, elapsedSec) {
+  var STOP = {};
+  ('a an the and or but if of to in on at by for with from as is are was were be been being it its this that these those i me my we our you your they them their he she his her '
+   + 'do does did done have has had having will would can could should shall may might must not no yes so than then there here what which who whom whose when where why how all any some each every '
+   + 'about into over under after before again once also just very more most other such only own same too up down out off through during while because until both few many much '
+   + 'tell describe walk time had needed need got get make made use used using work working job role').split(/\s+/).forEach(function (w) { STOP[w] = 1; });
+
+  function stemWord(w) {
+    w = String(w || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (w.length > 5 && /ies$/.test(w)) return w.slice(0, -3) + 'y';
+    if (w.length > 5 && /ing$/.test(w)) w = w.slice(0, -3);
+    else if (w.length > 4 && /ed$/.test(w)) w = w.slice(0, -2);
+    else if (w.length > 4 && /(ches|shes|xes|sses)$/.test(w)) w = w.slice(0, -2);
+    else if (w.length > 3 && /s$/.test(w) && !/(ss|us|is)$/.test(w)) w = w.slice(0, -1);
+    if (w.length > 3 && /([^aeiou])\1$/.test(w)) w = w.slice(0, -1); // shimm -> shim
+    if (w.length > 3 && /e$/.test(w)) w = w.slice(0, -1);
+    return w;
+  }
+  function contentStems(text) {
+    var out = {};
+    String(text || '').toLowerCase().split(/[^a-z0-9']+/).forEach(function (w) {
+      w = w.replace(/'s$/, '');
+      if (w.length < 3 || STOP[w]) return;
+      var s = stemWord(w);
+      if (s.length >= 3) out[s] = 1;
+    });
+    return out;
+  }
+
+  var IRREGULAR_PAST = 'made|took|ran|built|led|wrote|spoke|taught|found|kept|brought|chose|set|put|met|sent|won|began|did|got|gave|went|saw|knew|thought|told|held|left|paid|sold|stood|drove|broke|drew|fell|felt|grew|heard|hid|laid|lost|meant|rose|shook|shot|shut|sat|spent|threw|caught|fed|fought|flew|forgot|hung|rode|rang|slid|spun|split|spread|struck|swept|swung|cut|read|quit|beat|bent|dealt|lent|sped|stuck|swore|understood|withdrew|overcame|foresaw|rebuilt|rewrote|retook|undertook|oversaw';
+  var NOT_PAST_ED = { need: 1, hundred: 1, red: 1, bed: 1, fed0: 1, speed: 1, breed: 1, seed: 1, deed: 1, weed: 1, indeed: 1, hundred0: 1, shed: 1, wed: 1, ted: 1, ed: 1, naked: 1, wicked: 1, sacred: 1, hundred1: 1, used: 0 };
+  function isPastVerb(w) {
+    w = String(w || '').toLowerCase();
+    if (new RegExp('^(?:' + IRREGULAR_PAST + ')$').test(w)) return true;
+    if (w.length >= 4 && /ed$/.test(w) && !NOT_PAST_ED[w]) return true;
+    return false;
+  }
+  var ADVERBS_OK = /^(?:also|then|personally|quickly|carefully|finally|first|immediately|later|already|just|even|actually|slowly|safely|successfully|manually|directly|eventually|subsequently|next|again|once|only|still|therefore|thus|soon|thoroughly|properly|separately|individually)$/;
+
+  /* Count first-person past-tense actions, including coordinated verbs ("I shimmed it, tightened the mounts, and retrained the crew"). */
+  function countIActions(text) {
+    var sentences = String(text || '').split(/(?<=[.!?])\s+|\n+/);
+    var count = 0;
+    sentences.forEach(function (sent) {
+      var clauses = sent.split(/,|;|\b(?:and|but|so|then)\b/i);
+      var active = false;
+      clauses.forEach(function (cl) {
+        var toks = cl.toLowerCase().replace(/[^a-z'\s]/g, ' ').split(/\s+/).filter(Boolean);
+        if (!toks.length) return;
+        var iPos = -1;
+        for (var i = 0; i < toks.length; i++) {
+          if (toks[i] === 'i' || toks[i] === "i'm" || toks[i] === "i've" || toks[i] === "i'd") { iPos = i; break; }
+        }
+        if (iPos !== -1) {
+          var found = false;
+          for (var j = iPos + 1; j < Math.min(toks.length, iPos + 5); j++) {
+            if (isPastVerb(toks[j])) { found = true; break; }
+            if (!(ADVERBS_OK.test(toks[j]) || toks[j] === 'have' || toks[j] === 'had' || toks[j] === 'not')) break;
+          }
+          if (found) { count++; active = true; } else { active = false; }
+          return;
+        }
+        if (/^(?:we|they|he|she|it|you|there)$/.test(toks[0])) { active = false; return; }
+        if (active) {
+          var k = 0;
+          while (k < toks.length && ADVERBS_OK.test(toks[k])) k++;
+          if (k < toks.length && isPastVerb(toks[k])) count++;
+          else active = false;
+        }
+      });
+    });
+    return count;
+  }
+
+  var NUM_WORDS = 'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred|thousand|half|twice|double|triple|dozen';
+  function hasResult(text) {
+    var t = String(text || '');
+    var pats = [
+      /\b(?:as a result|the result was|results? were|resulted in|in the end|consequently|because of (?:this|that)|thanks to (?:this|that)|which (?:meant|led to)|so that we|this led to)\b/i,
+      /\b(?:dropped|fell|decreased|declined|rose|increased|grew|improved|reduced|saved|cut|lowered|raised|eliminated|prevented|avoided|resolved|restored|recovered)\b[^.]{0,60}\b(?:from|to|by|down|up|percent|%)\b/i,
+      /\bfrom\s+(?:about\s+|around\s+|roughly\s+)?(?:\d[\d,.]*|NUMWORDS)\b[^.]{0,40}\bto\s+(?:about\s+|around\s+)?(?:\d[\d,.]*|NUMWORDS|zero|none)\b/i,
+      /\b(?:\d[\d,.]*|NUMWORDS)\s*(?:%|percent|hours?|hrs?|minutes?|mins?|days?|weeks?|months?|dollars|units|defects|errors|failures|complaints|incidents|jams|leaks|calls|orders|pallets|parts)\b/i,
+      /\b\d[\d,.]*\s*%/,
+      /\bno more\b|\bzero (?:defects?|incidents?|errors?|failures?|repeat|leaks?|injur\w*|accidents?|complaints?|rework|callbacks?|returns?)\b/i,
+      /\b(?:ahead of schedule|on time|under budget|on budget|shipped early|passed (?:the )?inspection|came in under|finished early|back online|up and running|running again|back in service|was restored|were restored)\b/i,
+      /\b(?:was|were) (?:completed|delivered|approved|accepted|promoted|recognized|fixed|repaired|solved|saved)\b/i,
+      /\b(?:outcome|impact) (?:was|meant)\b/i
+    ];
+    var numRe = new RegExp(NUM_WORDS, 'gi');
+    for (var i = 0; i < pats.length; i++) {
+      var src = pats[i].source.replace(/NUMWORDS/g, '(?:' + NUM_WORDS + ')');
+      if (new RegExp(src, pats[i].flags).test(t)) return true;
+    }
+    return false;
+  }
+  function hasNumber(text) {
+    return /\d/.test(text) || new RegExp('\\b(?:' + NUM_WORDS + ')\\b', 'i').test(text) || /%|\bpercent\b/i.test(text);
+  }
+
+  var SYNONYMS = {
+    troubleshooting: ['troubleshoot', 'diagnose', 'diagnosed', 'fault', 'root cause', 'find out why', 'figure out', 'traced', 'tested'],
+    'equipment maintenance': ['maintenance', 'maintain', 'repair', 'repaired', 'serviced', 'preventive', 'preventative', 'fixed'],
+    repairing: ['repair', 'repaired', 'fixed', 'replaced', 'rebuild', 'rebuilt', 'overhaul'],
+    installation: ['install', 'installed', 'mounted', 'fitted', 'replaced', 'assembled', 'set up'],
+    'operations monitoring': ['monitor', 'monitored', 'watching', 'watched', 'checked', 'readings', 'tracked', 'inspected', 'gauge', 'indicator'],
+    'critical thinking': ['analyzed', 'evaluated', 'weighed', 'figured', 'reasoned', 'root cause', 'compared'],
+    mechanical: ['machine', 'machines', 'gearbox', 'motor', 'pump', 'bearing', 'alignment', 'aligned', 'mechanical', 'equipment', 'shaft', 'coupling'],
+    mathematics: ['measured', 'calculated', 'thousandths', 'tolerance', 'tolerances', 'dimensions'],
+    'education and training': ['trained', 'retrained', 'training', 'taught', 'coached', 'walked the operator through', 'showed'],
+    'active listening': ['listened', 'heard', 'asked'],
+    'social perceptiveness': ['noticed', 'understood', 'sensed', 'realized'],
+    coordination: ['coordinated', 'scheduled', 'organized', 'handoff'],
+    'service orientation': ['customer', 'patient', 'client', 'resident', 'guest', 'helped'],
+    'judgment and decision making': ['decided', 'decision', 'prioritized', 'chose', 'judged'],
+    'complex problem solving': ['solved', 'problem', 'root cause', 'figured out', 'diagnosed'],
+    'quality control analysis': ['quality', 'inspected', 'inspection', 'tolerance', 'defect', 'checked'],
+    'time management': ['deadline', 'schedule', 'prioritized', 'on time'],
+    'speaking': ['explained', 'presented', 'told', 'communicated'],
+    'writing': ['documented', 'wrote', 'report', 'reported'],
+    'reading comprehension': ['read', 'manual', 'procedure', 'spec', 'instructions'],
+    'monitoring': ['monitored', 'checked', 'tracked', 'watched'],
+    'instructing': ['trained', 'taught', 'showed', 'coached'],
+    'negotiation': ['negotiated', 'agreed', 'compromise'],
+    'persuasion': ['convinced', 'persuaded', 'proposed'],
+    'management of personnel resources': ['crew', 'staff', 'team', 'scheduled', 'delegated'],
+    parts: ['part', 'parts', 'component', 'components', 'seal', 'bearing', 'rail', 'coupling']
+  };
+  function isSoftwareKw(kw, occ) {
+    if ((occ && occ.tech || []).some(function (t) { return String(t).toLowerCase() === String(kw).toLowerCase(); })) return true;
+    return /\b(software|microsoft|autodesk|apache|google|oracle|sap|epic systems|dassault|eclinicalworks|autocad|solidworks|excel)\b/i.test(kw);
+  }
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function wholeWord(lower, phrase) {
+    var p = String(phrase).toLowerCase().trim();
+    if (!p) return false;
+    return new RegExp('(^|[^a-z0-9])' + escapeRe(p) + '(?=$|[^a-z0-9])', 'i').test(lower);
+  }
+  function keywordHit(kw, lower, ansStems) {
+    var k = String(kw).toLowerCase();
+    if (wholeWord(lower, k)) return true;
+    var syn = SYNONYMS[k] || [];
+    for (var i = 0; i < syn.length; i++) if (wholeWord(lower, syn[i])) return true;
+    var toks = k.split(/\s+/).filter(function (t) { return t.length >= 4 && !STOP[t]; });
+    if (toks.length && toks.every(function (t) { return ansStems[stemWord(t)] || wholeWord(lower, t); })) return true;
+    // single-word stem match (whole word only)
+    if (toks.length === 1 && ansStems[stemWord(toks[0])]) return true;
+    return false;
+  }
+
+  function analyzeAnswer(text, occ, elapsedSec, qObj) {
     var clean = String(text || '').trim();
     var words = clean ? clean.split(/\s+/).filter(Boolean) : [];
     var wordCount = words.length;
     var lower = clean.toLowerCase();
+    var ansStems = contentStems(clean);
 
-    // STAR heuristic cues
+    // Template / keyword-stuffing detection: bare STAR labels repeated.
+    var labelHits = (lower.match(/\b(situation|task|action|result)\b/g) || []).length;
+    var distinctLabels = ['situation', 'task', 'action', 'result'].filter(function (l) { return new RegExp('\\b' + l + '\\b').test(lower); }).length;
+    var template = wordCount > 0 && distinctLabels >= 3 && labelHits / wordCount >= 0.4;
+
+    // Relevance: overlap with the question, its source task, and the role's tasks/skills/knowledge.
+    var refText = '';
+    if (qObj) refText += ' ' + (qObj.q || '') + ' ' + (qObj.hintTask || '');
+    if (occ) refText += ' ' + (occ.t || '') + ' ' + (occ.tasks || []).join(' ') + ' ' + (occ.skills || []).join(' ') + ' ' + (occ.know || []).join(' ') + ' ' + (occ.act || []).join(' ') + ' ' + (occ.alts || []).join(' ');
+    var refStems = contentStems(refText);
+    var overlap = 0;
+    Object.keys(ansStems).forEach(function (s) { if (refStems[s]) overlap++; });
+    var relevant = !qObj || overlap >= 1;
+
+    var sceneCue = /\b(when|while|during|ago|last (?:year|month|week|summer|winter|spring|fall|shift|job)|at my|in my|on my|at the|at a|in a|on a|recently|previously|one (?:day|night|time|morning)|my (?:last|previous|former|first)|(?:first|second) (?:year|month|week)|shift|project|client|patient|customer)\b/i.test(clean);
+    var taskCue = /\b(goal|responsible|responsibility|needed to|had to|task(?:ed)?|objective|challenge|assigned|required|target|problem|issue|my role|asked to|asked me|deadline|deadlines|priority|prioritize|find out why|in charge|duty|expected to|supposed to)\b/i.test(clean);
+    var iActions = countIActions(clean);
+    var weOnly = iActions === 0 && /\bwe\s+\w+/i.test(clean);
+    var result = hasResult(clean);
+
+    var tooShort = wordCount < 40;
+    var tooLong = wordCount > 350;
+
     var starChecks = [
       {
         key: 'Situation',
-        pass: /\b(when|while|during|at my|in my|last|recently|project|shift|client|patient|customer|team|plant|site|job|quarter|month|year|faced|situation|context|worked on)\b/i.test(clean) && wordCount >= 18,
-        tipPass: 'Context detected—you set the scene clearly.',
-        tipMiss: 'Add 1–2 sentences setting the scene (where, when, and what was at stake).'
+        pass: !template && relevant && wordCount >= 15 && sceneCue,
+        tipPass: 'Context detected: you set the scene (when, where, or what was going on).',
+        tipMiss: !relevant ? 'This answer may not address the question. Use an example tied to what was asked.' : 'Add 1–2 sentences setting the scene (where, when, and what was at stake).'
       },
       {
         key: 'Task',
-        pass: /\b(goal|responsible|needed to|had to|task|objective|challenge|assigned|required|target|problem|issue|my role|asked to|deadline|priority)\b/i.test(clean),
+        pass: !template && relevant && taskCue,
         tipPass: 'Responsibility or goal is clearly stated.',
-        tipMiss: 'State your specific responsibility or the target you had to hit.'
+        tipMiss: 'State your specific responsibility or the target you had to hit ("I was asked to…", "My task was…").'
       },
       {
         key: 'Action',
-        pass: /\b(i (built|created|led|fixed|inspected|tested|developed|organized|coordinated|implemented|reviewed|checked|updated|trained|resolved|designed|analyzed|measured|scheduled|communicated|collaborated|diagnosed|documented|replaced|prepared|verified|set up|worked with|spoke with)|first i|then i|my approach|steps i took)\b/i.test(clean),
-        tipPass: 'Specific "I" actions detected.',
-        tipMiss: 'Use concrete "I" verbs (e.g., "I inspected…", "I coordinated…", "I verified…") rather than only "we".'
+        pass: !template && relevant && iActions >= 1 && !tooLong,
+        tipPass: 'Specific "I" actions detected (' + iActions + ' first-person past-tense steps).',
+        tipMiss: tooLong ? 'Your answer is too long to follow. Trim it to the 2–3 actions that mattered.' : (weOnly ? 'You described what "we" did. Say what you personally did, with at least two specific "I" steps.' : 'Give concrete "I" steps in the past tense (e.g., "I inspected…", "I replaced…").')
       },
       {
         key: 'Result',
-        pass: /\b(result|outcome|reduced|increased|improved|saved|completed|achieved|delivered|resolved|prevented|passed|zero|%|percent|faster|on time|ahead of|under budget|learned|feedback|retained|cut down|avoided)\b/i.test(clean),
+        pass: !template && relevant && result,
         tipPass: 'Outcome or measurable result detected.',
-        tipMiss: 'Close with the outcome—time saved, errors avoided, safety/quality metric, or what you learned.'
+        tipMiss: 'Close with the outcome: what changed, ideally with a number, time saved, errors avoided, or a before-and-after.'
       }
     ];
     var starScore = starChecks.filter(function (s) { return s.pass; }).length;
 
-    // Filler words
-    var fillerRe = /\b(um+|uh+|like|you know|basically|actually|literally|sort of|kind of|i mean)\b/gi;
-    var fillerMatches = lower.match(fillerRe) || [];
+    var notes = [];
+    if (template) notes.push('This reads like a template: the words "situation", "task", "action" and "result" are repeated instead of a real story. Tell what actually happened.');
+    if (!relevant && wordCount >= 5) notes.push('This may not address the question. The answer does not mention the task, skill, or topic the question asks about.');
+    if (wordCount > 0 && wordCount < 8) notes.push('Too short to assess. Aim for 120–260 words.');
+    else if (tooShort) notes.push('Short answer (' + wordCount + ' words). Aim for 120–260 words so the interviewer hears the full story.');
+    if (tooLong) notes.push('Too long (' + wordCount + ' words). Aim for 120–260 words, about 1–2 minutes spoken.');
+    if (weOnly) notes.push('Mostly "we" statements. Interviewers want to hear your own contribution.');
+
+    var missing = starChecks.filter(function (s) { return !s.pass; }).map(function (s) { return s.key; });
+    var verdict;
+    if (template) verdict = 'Reads like a template';
+    else if (!relevant && wordCount >= 5) verdict = 'May not address the question';
+    else if (wordCount < 8) verdict = 'Too short to assess';
+    else if (starScore === 4) verdict = tooShort ? 'Complete STAR, but short' : (tooLong ? 'Complete STAR, but too long' : 'Strong STAR structure');
+    else if (missing.length === 1) verdict = 'Needs a ' + (missing[0] === 'Action' ? 'clearer Action' : missing[0]);
+    else verdict = 'Needs ' + missing.slice(0, -1).join(', ') + ' and ' + missing[missing.length - 1];
+
+    // Filler words. "like" counts only as a discourse marker (after a comma, or "it's like"), not "I like".
+    var fillerMatches = lower.match(/\b(um+|uh+|erm+|you know|basically|actually|literally|sort of|kind of|i mean)\b/gi) || [];
+    var likeMatches = clean.match(/(?:,\s*like\b)|(?:\b(?:it's|it was|was|is|and|so)\s+like\s*,)/gi) || [];
     var fillerCounts = {};
-    fillerMatches.forEach(function (f) { fillerCounts[f] = (fillerCounts[f] || 0) + 1; });
+    fillerMatches.forEach(function (f) { f = f.toLowerCase(); fillerCounts[f] = (fillerCounts[f] || 0) + 1; });
+    if (likeMatches.length) fillerCounts['like'] = likeMatches.length;
+    var fillerTotal = fillerMatches.length + likeMatches.length;
 
     // Pace / duration
     var paceLabel = '—';
-    if (wordCount > 0) {
+    if (wordCount > 0 && wordCount < 8) {
+      paceLabel = 'Too short to assess';
+    } else if (wordCount > 0) {
       if (elapsedSec && elapsedSec >= 8) {
         var wpm = Math.round((wordCount / elapsedSec) * 60);
         paceLabel = wpm + ' WPM (' + Math.round(elapsedSec) + 's)';
@@ -599,14 +1155,12 @@
       }
     }
 
-    // Role keyword coverage from real O*NET skills/knowledge/tasks
-    var roleKws = (occ && occ.kw) ? occ.kw.slice(0, 12) : [];
+    // Role keyword coverage: whole-word / stem matching with everyday synonyms; software names excluded.
+    var roleKws = (occ && occ.kw) ? occ.kw.filter(function (k) { return !isSoftwareKw(k, occ); }).slice(0, 12) : [];
     var hitKws = [];
     var missKws = [];
     roleKws.forEach(function (kw) {
-      var tokens = kw.split(/\s+/).filter(function (t) { return t.length >= 4; });
-      var matched = lower.indexOf(kw) !== -1 || (tokens.length > 0 && tokens.some(function (t) { return lower.indexOf(t) !== -1; }));
-      if (matched) hitKws.push(kw);
+      if (keywordHit(kw, lower, ansStems)) hitKws.push(kw);
       else missKws.push(kw);
     });
     var kwPct = roleKws.length ? Math.round((hitKws.length / roleKws.length) * 100) : 0;
@@ -614,19 +1168,109 @@
     return {
       wordCount: wordCount,
       paceLabel: paceLabel,
-      fillerTotal: fillerMatches.length,
+      fillerTotal: fillerTotal,
       fillerCounts: fillerCounts,
       starChecks: starChecks,
       starScore: starScore,
       hitKws: hitKws,
       missKws: missKws,
-      kwPct: kwPct
+      kwPct: kwPct,
+      notes: notes,
+      verdict: verdict,
+      template: template,
+      relevant: relevant,
+      iActions: iActions,
+      weOnly: weOnly,
+      hasNumber: hasNumber(clean),
+      sceneCue: sceneCue
     };
+  }
+
+  /* Follow-up pressure mode (Pro; free users get one preview) */
+  var FOLLOWUP_PREVIEW_KEY = 'sharpanswer.followupPreviewUsed';
+  function buildFollowups(fb, text, qObj) {
+    var out = [];
+    var t = String(text || '');
+    var add = function (why, q) { if (out.length < 2 && !out.some(function (x) { return x.q === q; })) out.push({ why: why, q: q }); };
+    var pass = {};
+    fb.starChecks.forEach(function (s) { pass[s.key] = s.pass; });
+    if (fb.template) {
+      add('The answer repeats the STAR labels', 'Forget the labels. Tell me exactly what happened, step by step, as if I were there.');
+      add('No concrete detail', 'What was the actual result, and how did you measure it?');
+      return out;
+    }
+    if (!fb.relevant && fb.wordCount >= 5) {
+      add('The answer may not address the question', 'How does that example relate to the question I asked? Give me one that fits.');
+    }
+    if (fb.wordCount < 40) {
+      add('The answer is short', 'That was brief. Walk me through it from the beginning, with more detail.');
+    }
+    if (!pass.Result) {
+      add('No result or outcome detected', 'What was the result? Give me a number, a time saved, or a before-and-after.');
+    } else if (!fb.hasNumber) {
+      add('The result has no number', 'Can you put a number on that result? How much did it change, and compared with what?');
+    }
+    if (fb.weOnly) {
+      add('Mostly "we" statements', 'You said "we" several times. What did you personally do?');
+    } else if (!pass.Action) {
+      add('No clear first-person actions', 'What exactly did you do yourself? Walk me through your steps in order.');
+    }
+    if (!pass.Situation) {
+      add('The situation is vague', 'Where and when did this happen, and what was at stake if it went wrong?');
+    }
+    if (!pass.Task) {
+      add('Your responsibility is unclear', 'What exactly were you responsible for, and what was the deadline or standard?');
+    }
+    if (fb.wordCount > 350) {
+      add('The answer is very long', 'Give me the short version: what was the one action that made the difference?');
+    }
+    // Strong answer: still press on depth, as a real interviewer would.
+    add('Going deeper', 'What would you do differently if you faced the same situation again?');
+    add('Going deeper', 'Who else was affected by this, and how did you keep them informed?');
+    return out;
+  }
+
+  function resetFollowups() {
+    var box = $('followup-box');
+    if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+  }
+
+  function renderFollowups(fb, text, qObj) {
+    var box = $('followup-box');
+    if (!box) return;
+    var fus = buildFollowups(fb, text, qObj);
+    var previewUsed = false;
+    try { previewUsed = localStorage.getItem(FOLLOWUP_PREVIEW_KEY) === '1'; } catch (e) {}
+    var list = '<ol class="followup-list">' + fus.map(function (f) {
+      return '<li><span class="followup-q">' + esc(f.q) + '</span><span class="followup-why">Why this follow-up: ' + esc(f.why) + '</span></li>';
+    }).join('') + '</ol>';
+    var html;
+    if (isPro) {
+      html = '<h4>Follow-up pressure</h4><p class="followup-intro">A tough interviewer would press on the gaps. Answer these out loud, then add the missing detail to your answer.</p>' + list;
+    } else if (!previewUsed) {
+      try { localStorage.setItem(FOLLOWUP_PREVIEW_KEY, '1'); } catch (e) {}
+      html = '<h4>Follow-up pressure <span class="badge-pro">Pro preview</span></h4><p class="followup-intro">Here is your free preview. A tough interviewer would press on the gaps:</p>' + list +
+        '<p class="followup-intro">Pro unlocks follow-up pressure on every answer.</p>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-open-pro>See Pro ($19 one-time)</button>';
+    } else {
+      html = '<h4>Follow-up pressure <span class="badge-pro">Pro</span></h4><p class="followup-intro">You used your free preview. Unlock Pro to get one or two pointed follow-up questions after every answer, chosen from what your answer is missing.</p>' +
+        '<button type="button" class="btn btn-primary btn-sm" data-open-pro>Unlock Follow-up Pressure with Pro · $19</button>';
+    }
+    box.innerHTML = html;
+    box.classList.remove('hidden');
+    box.querySelectorAll('[data-open-pro]').forEach(function (btn) {
+      btn.addEventListener('click', function () { openModal('modal-pro'); });
+    });
   }
 
   function renderFeedback(fb, qObj, occ) {
     $('feedback-card').classList.remove('hidden');
-    $('fb-overall-badge').textContent = 'STAR ' + fb.starScore + '/4 · ' + fb.kwPct + '% Role Keywords';
+    $('fb-overall-badge').textContent = fb.verdict + ' · STAR ' + fb.starScore + '/4 · ' + fb.kwPct + '% Role Keywords';
+    var notesEl = $('fb-notes');
+    if (notesEl) {
+      notesEl.innerHTML = fb.notes.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('');
+      notesEl.classList.toggle('hidden', !fb.notes.length);
+    }
     $('fb-words').textContent = String(fb.wordCount);
     $('fb-pace').textContent = fb.paceLabel;
     $('fb-fillers').textContent = String(fb.fillerTotal);
@@ -662,17 +1306,21 @@
   function handleAnalyze() {
     var text = $('answer-input').value.trim();
     if (!text) {
+      var hint = $('answer-hint');
+      if (hint) { hint.textContent = 'Type or dictate an answer first.'; hint.classList.remove('hidden'); }
       $('answer-input').focus();
       return;
     }
+    if ($('answer-hint')) $('answer-hint').classList.add('hidden');
     var qObj = session.questions[session.currentIndex];
     var elapsed = timerState.totalSec > 0 && timerState.startedAt
       ? Math.max(1, timerState.totalSec - timerState.leftSec)
       : 0;
     if (timerState.running) toggleTimer();
 
-    var fb = analyzeAnswer(text, selectedOcc, elapsed);
+    var fb = analyzeAnswer(text, selectedOcc, elapsed, qObj);
     renderFeedback(fb, qObj, selectedOcc);
+    renderFollowups(fb, text, qObj);
 
     // Record in local history
     persisted.history.unshift({
@@ -688,7 +1336,10 @@
       kwPct: fb.kwPct,
       fillerTotal: fb.fillerTotal
     });
-    if (persisted.history.length > 200) persisted.history.length = 200;
+    if (persisted.history.length > 200) {
+      persisted.history.slice(200).forEach(function (h) { persisted.deletedHistory.push(String(h.id)); });
+      persisted.history.length = 200;
+    }
     saveState();
     if (isPro) renderHistoryTab();
   }
@@ -697,10 +1348,12 @@
     if (!session.questions.length) return;
     if (!isPro && session.currentIndex + 1 >= FREE_Q_LIMIT) {
       $('free-limit-gate').classList.remove('hidden');
-      $('free-limit-gate').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('free-limit-gate').scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
       return;
     }
+    if (recordingReady && !window.confirm('Your recording for this question is not saved anywhere else. Download it first if you want to keep it. Move to the next question?')) return;
     session.currentIndex = (session.currentIndex + 1) % session.questions.length;
+    scrollToQuestionPending = true;
     renderCurrentQuestion();
   }
 
@@ -742,7 +1395,15 @@
       updateWordCount();
     };
     recognition.onerror = function (e) {
-      notice.textContent = 'Microphone notice (' + e.error + '). Check browser mic permissions or continue by typing.';
+      var micMsgs = {
+        'not-allowed': 'Microphone access was blocked. Allow the microphone in your browser address bar, or type your answer.',
+        'service-not-allowed': 'Voice dictation is blocked by this browser or device. You can type your answer instead.',
+        'no-speech': 'No speech was detected. Try again, or type your answer.',
+        'audio-capture': 'No microphone was found. Connect a microphone, or type your answer.',
+        'network': 'Voice dictation needs a network connection in this browser. You can type your answer instead.',
+        'aborted': 'Dictation stopped.'
+      };
+      notice.textContent = micMsgs[e.error] || 'Dictation stopped unexpectedly. You can type your answer instead.';
       notice.classList.remove('hidden');
     };
     recognition.onend = function () {
@@ -798,6 +1459,7 @@
       return;
     }
     try {
+      recordedWithVideo = !!camStream;
       var recStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!camStream });
       recChunks = [];
       mediaRecorder = new MediaRecorder(recStream);
@@ -807,11 +1469,25 @@
         $('btn-record').classList.remove('mic-live');
         $('btn-record').textContent = '⏺ Local Record';
         recStream.getTracks().forEach(function (t) { t.stop(); });
-        var blob = new Blob(recChunks, { type: mediaRecorder.mimeType || 'video/webm' });
+        var mime = mediaRecorder.mimeType || (recordedWithVideo ? 'video/webm' : 'audio/webm');
+        var blob = new Blob(recChunks, { type: mime });
+        if (recUrl) { try { URL.revokeObjectURL(recUrl); } catch (e) {} }
         var url = URL.createObjectURL(blob);
-        $('rec-playback-video').src = url;
+        recUrl = url;
+        var vid = $('rec-playback-video');
+        var aud = $('rec-playback-audio');
+        var isAudio = !recordedWithVideo || mime.indexOf('audio/') === 0;
+        vid.src = url; // kept for download/testing; hidden for audio-only recordings
+        if (isAudio) {
+          vid.classList.add('hidden');
+          if (aud) { aud.src = url; aud.classList.remove('hidden'); }
+        } else {
+          vid.classList.remove('hidden');
+          if (aud) { aud.classList.add('hidden'); aud.removeAttribute('src'); }
+        }
         $('rec-download-link').href = url;
         $('local-recording-playback').classList.remove('hidden');
+        recordingReady = true;
       };
       mediaRecorder.start();
       recActive = true;
@@ -858,7 +1534,8 @@
       });
       favWrap.querySelectorAll('[data-del-fav]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          persisted.favorites.splice(parseInt(btn.getAttribute('data-del-fav'), 10), 1);
+          var removed = persisted.favorites.splice(parseInt(btn.getAttribute('data-del-fav'), 10), 1)[0];
+          if (removed) persisted.deletedFavs.push(favKey(removed));
           saveState();
           renderHistoryTab();
         });
@@ -869,7 +1546,7 @@
     if (!persisted.history.length) {
       histWrap.innerHTML = '<p style="font-size:0.88rem;color:var(--muted);">No analyzed answers yet. Complete a question in Mock Interview mode and click "Analyze Answer" to log your progress.</p>';
     } else {
-      histWrap.innerHTML = persisted.history.slice(0, 30).map(function (h) {
+      histWrap.innerHTML = persisted.history.slice(0, historyShown).map(function (h) {
         var dt = new Date(h.date).toLocaleString();
         return '<div class="history-item">' +
           '<div class="history-head"><div><strong>' + esc(h.roleTitle) + '</strong> <span style="font-size:0.78rem;color:var(--muted);margin-left:6px;">' + esc(dt) + '</span></div>' +
@@ -877,8 +1554,20 @@
           '<p style="margin-top:8px;font-weight:700;font-size:0.9rem;">' + esc(h.question) + '</p>' +
           '<p style="margin-top:4px;font-size:0.85rem;color:var(--ink-2);">' + esc(h.answer.slice(0, 260)) + (h.answer.length > 260 ? '…' : '') + '</p>' +
         '</div>';
-      }).join('');
+      }).join('') + historyFooter();
     }
+  }
+
+  var historyShown = 30;
+  function historyFooter() {
+    var n = persisted.history.length;
+    var html = '<p class="history-note">Showing ' + Math.min(historyShown, n) + ' of ' + n + ' saved ' + (n === 1 ? 'answer' : 'answers') + '. History keeps your latest 200 answers.</p>';
+    if (n > historyShown) html += '<button type="button" class="btn btn-outline btn-sm" id="btn-history-more">Show more</button>';
+    setTimeout(function () {
+      var b = $('btn-history-more');
+      if (b) b.addEventListener('click', function () { historyShown += 30; renderHistoryTab(); });
+    }, 0);
+    return html;
   }
 
   function renderProgressChart() {
@@ -958,6 +1647,16 @@
         '<ol class="mini-list">' + qs.map(function (x) { return '<li><strong>[' + esc(x.cat) + ']</strong> ' + esc(x.q) + '</li>'; }).join('') + '</ol>' +
       '</div>' +
 
+      '<div class="prep-sheet-sec"><h3>STAR Reminders</h3>' +
+        '<ul class="mini-list">' +
+          '<li><strong>Situation (15–20 seconds):</strong> Say where and when it happened, and what was at stake.</li>' +
+          '<li><strong>Task (10–15 seconds):</strong> State your specific responsibility, goal, standard, or deadline.</li>' +
+          '<li><strong>Action (45–60 seconds):</strong> Walk through 2–3 concrete steps you personally took, using "I" rather than only "we".</li>' +
+          '<li><strong>Result (15–20 seconds):</strong> Close with the outcome, ideally with a number, time saved, or a before-and-after, plus one takeaway.</li>' +
+          '<li><strong>Length:</strong> Aim for about 120–260 words, roughly 1–2 minutes spoken.</li>' +
+        '</ul>' +
+      '</div>' +
+
       '<div class="prep-sheet-sec"><h3>6 Smart Questions to Ask the Interviewer</h3>' +
         '<ul class="mini-list">' + INTERVIEWER_QUESTIONS.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>' +
       '</div>' +
@@ -968,7 +1667,10 @@
   /* Tabs & Modals */
   function switchTab(tabName) {
     document.querySelectorAll('.sa-tab').forEach(function (t) {
-      t.classList.toggle('active', t.getAttribute('data-tab') === tabName);
+      var on = t.getAttribute('data-tab') === tabName;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.setAttribute('tabindex', on ? '0' : '-1');
     });
     ['setup', 'practice', 'history', 'prepsheet'].forEach(function (id) {
       var el = $('panel-' + id);
@@ -978,16 +1680,83 @@
     if (tabName === 'prepsheet') renderPrepSheet();
   }
 
+  var modalOpener = null;
+  function visibleModal() {
+    var list = document.querySelectorAll('.modal-backdrop');
+    for (var i = 0; i < list.length; i++) if (!list[i].classList.contains('hidden')) return list[i];
+    return null;
+  }
+  function focusables(root) {
+    return Array.prototype.filter.call(root.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select, textarea, [tabindex]:not([tabindex="-1"])'), function (el) {
+      return el.offsetParent !== null || el === document.activeElement;
+    });
+  }
+  function setBackgroundInert(on) {
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el.classList && el.classList.contains('modal-backdrop')) return;
+      if (el.tagName === 'SCRIPT') return;
+      if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert');
+    });
+  }
   function openModal(id) {
     var m = $(id);
     if (!m) return;
     if (id === 'modal-pro') renderProCheckoutArea();
+    if (m.classList.contains('hidden')) modalOpener = document.activeElement;
+    document.querySelectorAll('.modal-backdrop').forEach(function (o) { if (o !== m) o.classList.add('hidden'); });
     m.classList.remove('hidden');
+    setBackgroundInert(true);
+    var card = m.querySelector('.modal-card') || m;
+    var f = focusables(card);
+    var target = f.filter(function (el) { return !el.classList.contains('modal-close'); })[0] || f[0] || card;
+    try { target.focus({ preventScroll: true }); } catch (e) {}
   }
   function closeModal(id) {
     var m = $(id);
     if (m) m.classList.add('hidden');
+    if (id === 'modal-onboarding') { try { localStorage.setItem(ONBOARD_KEY, '1'); } catch (e) {} }
+    if (!visibleModal()) {
+      setBackgroundInert(false);
+      if (modalOpener && modalOpener.focus) { try { modalOpener.focus({ preventScroll: true }); } catch (e) {} }
+      modalOpener = null;
+    }
   }
+  /* First-visit welcome: shown as a non-blocking card so the page stays usable. */
+  function showWelcome() {
+    var m = $('modal-onboarding');
+    if (!m) return;
+    m.classList.add('welcome-nonmodal');
+    m.setAttribute('aria-modal', 'false');
+    m.classList.remove('hidden');
+    var anchor = document.querySelector('.sa-hero .wrap');
+    if (anchor && m.parentNode !== anchor.parentNode) anchor.parentNode.insertBefore(m, anchor.nextSibling);
+  }
+  function hideWelcome() {
+    var m = $('modal-onboarding');
+    if (m) m.classList.add('hidden');
+    try { localStorage.setItem(ONBOARD_KEY, '1'); } catch (e) {}
+  }
+  document.querySelectorAll('#modal-onboarding [data-close-modal]').forEach(function (btn) {
+    btn.addEventListener('click', hideWelcome);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var m = visibleModal();
+    if (!m) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeModal(m.id);
+      return;
+    }
+    if (e.key === 'Tab') {
+      var card = m.querySelector('.modal-card') || m;
+      var f = focusables(card);
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !card.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !card.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    }
+  });
 
   var BUY_LABEL = 'Get SharpAnswer Pro · ' + (CFG.PRICE_DISPLAY || '$19') + ' one-time';
 
@@ -1066,23 +1835,63 @@
 
   function importBackup(file) {
     var reader = new FileReader();
+    var fail = function (msg) {
+      var stErr = $('backup-status');
+      if (stErr) { stErr.textContent = msg || 'Could not read backup file. Make sure it is a SharpAnswer JSON export. Your existing history was not changed.'; stErr.className = 'status-msg err'; }
+    };
     reader.onload = function () {
+      var obj, d;
       try {
-        var obj = JSON.parse(String(reader.result || '{}'));
-        var d = obj.data || obj;
-        if (!Array.isArray(d.history)) throw new Error('Invalid backup format');
-        persisted.history = d.history;
-        persisted.favorites = Array.isArray(d.favorites) ? d.favorites : [];
-        if (d.freeRoleCode) { persisted.freeRoleCode = d.freeRoleCode; persisted.freeRoleTitle = d.freeRoleTitle || ''; }
-        saveState();
-        renderHistoryTab();
-        var st = $('backup-status');
-        if (st) { st.textContent = 'Restored ' + persisted.history.length + ' history entries and ' + persisted.favorites.length + ' favorites.'; st.className = 'status-msg ok'; }
+        obj = JSON.parse(String(reader.result || ''));
       } catch (e) {
-        var stErr = $('backup-status');
-        if (stErr) { stErr.textContent = 'Could not read backup file. Make sure it is a SharpAnswer JSON export.'; stErr.className = 'status-msg err'; }
+        fail('Could not read backup file. It is not valid JSON. Your existing history was not changed.');
+        return;
+      }
+      try {
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('bad');
+        d = (obj.data && typeof obj.data === 'object') ? obj.data : obj;
+        if (obj.app && obj.app !== 'SharpAnswer') throw new Error('bad');
+        if (!Array.isArray(d.history)) throw new Error('bad');
+        if (!d.history.every(isHistoryEntry)) throw new Error('bad entries');
+        if (d.favorites !== undefined && !(Array.isArray(d.favorites) && d.favorites.every(isFavorite))) throw new Error('bad favorites');
+      } catch (e) {
+        fail('This backup file is not a valid SharpAnswer backup, or some entries are damaged. Your existing history was not changed.');
+        return;
+      }
+      // All checks passed: build the replacement, then write it.
+      var disk = readDiskState();
+      var newHist = d.history.map(function (h, i) { var c = Object.assign({}, h); histId(c, i); return c; });
+      var newFavs = Array.isArray(d.favorites) ? d.favorites.slice() : [];
+      var keepIds = {}; newHist.forEach(function (h) { keepIds[String(h.id)] = 1; });
+      var keepFav = {}; newFavs.forEach(function (f) { keepFav[favKey(f)] = 1; });
+      var delH = (persisted.deletedHistory || []).concat(disk.history.concat(persisted.history).map(function (h) { return String(h.id); })).filter(function (id) { return !keepIds[id]; });
+      var delF = (persisted.deletedFavs || []).concat(disk.favorites.concat(persisted.favorites).map(favKey)).filter(function (k) { return !keepFav[k]; });
+      var next = {
+        freeRoleCode: (typeof d.freeRoleCode === 'string' && d.freeRoleCode) ? d.freeRoleCode : persisted.freeRoleCode,
+        freeRoleTitle: (typeof d.freeRoleCode === 'string' && d.freeRoleCode) ? String(d.freeRoleTitle || '') : persisted.freeRoleTitle,
+        history: newHist,
+        favorites: newFavs,
+        backupDismissed: persisted.backupDismissed,
+        deletedHistory: uniq(delH),
+        deletedFavs: uniq(delF),
+        clearedAt: ''
+      };
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(next));
+      } catch (e) {
+        fail('Could not save the restored backup (browser storage is full or blocked). Your existing history was not changed.');
+        return;
+      }
+      persisted = next;
+      renderHistoryTab();
+      updateFreeRoleNotice();
+      var st = $('backup-status');
+      if (st) {
+        st.textContent = 'Restored ' + persisted.history.length + ' history ' + (persisted.history.length === 1 ? 'entry' : 'entries') + ' and ' + persisted.favorites.length + ' ' + (persisted.favorites.length === 1 ? 'favorite' : 'favorites') + '.';
+        st.className = 'status-msg ok';
       }
     };
+    reader.onerror = function () { fail('Could not read that file. Your existing history was not changed.'); };
     reader.readAsText(file);
   }
 
@@ -1201,8 +2010,14 @@
       var qObj = session.questions[session.currentIndex];
       if (!qObj) return;
       var idx = persisted.favorites.findIndex(function (f) { return f.q === qObj.q && f.roleCode === session.roleCode; });
-      if (idx >= 0) persisted.favorites.splice(idx, 1);
-      else persisted.favorites.unshift({ roleCode: session.roleCode, roleTitle: session.roleTitle, cat: qObj.cat, q: qObj.q, source: qObj.source });
+      if (idx >= 0) {
+        var rm = persisted.favorites.splice(idx, 1)[0];
+        if (rm) persisted.deletedFavs.push(favKey(rm));
+      } else {
+        var nf = { roleCode: session.roleCode, roleTitle: session.roleTitle, cat: qObj.cat, q: qObj.q, source: qObj.source };
+        persisted.favorites.unshift(nf);
+        persisted.deletedFavs = persisted.deletedFavs.filter(function (k) { return k !== favKey(nf); });
+      }
       saveState();
       updateFavButton(qObj);
       renderHistoryTab();
@@ -1210,6 +2025,11 @@
 
     // History & Prep & Backup
     $('btn-clear-history').addEventListener('click', function () {
+      if (!persisted.history.length) return;
+      if (!window.confirm('Delete all practice history? This cannot be undone.')) return;
+      persisted = mergeStates(persisted, readDiskState());
+      persisted.history.forEach(function (h) { persisted.deletedHistory.push(String(h.id)); });
+      persisted.clearedAt = new Date().toISOString();
       persisted.history = [];
       saveState();
       renderHistoryTab();
@@ -1225,8 +2045,11 @@
     wireDirectoryLinks();
     await applyDeepLink();
 
-    if (!localStorage.getItem(ONBOARD_KEY) && !urlCode) {
-      // Show onboarding subtly only if user clicks or first visit? Keep first visit super clean—no blocking overlay on initial load so visitors can search immediately!
+    window.addEventListener('storage', onStorageEvent);
+    var onboarded = false;
+    try { onboarded = !!localStorage.getItem(ONBOARD_KEY); } catch (e) {}
+    if (!onboarded && !urlCode) {
+      showWelcome();
     }
   }
 
