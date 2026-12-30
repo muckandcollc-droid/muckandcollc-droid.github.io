@@ -235,24 +235,30 @@ window.CRIBDESK_PDF = (function () {
       doc.text('No tools are flagged as requiring calibration.', 16, y);
     }
     rows.forEach(function (r) {
-      if (y > 190) {
+      doc.setFontSize(8.5);
+      var cells = [
+        { x: 16, lines: doc.splitTextToSize(String(r.sku || '—'), 30) },
+        { x: 48, lines: doc.splitTextToSize(String(r.desc || '—'), 68) },
+        { x: 118, lines: doc.splitTextToSize(String(r.bin || '—'), 22) },
+        { x: 142, lines: [String(r.last || '—')] },
+        { x: 170, lines: [r.interval ? String(r.interval) + ' days' : '—'] },
+        { x: 186, lines: [String(r.due || '—')] },
+        { x: 208, lines: doc.splitTextToSize(String(r.status || '—'), 28) },
+        { x: 238, lines: doc.splitTextToSize(String(r.cert || '—'), 27) }
+      ];
+      var n = Math.max.apply(null, cells.map(function (c) { return c.lines.length; }));
+      var h = n * 4.1 + 3.2;
+      if (y + h > 196) {
         doc.addPage();
         drawHeaderLandscape(doc, 'CALIBRATION DUE REPORT (CONT.)', shopName, todayStr);
         y = 36;
         head();
+        doc.setFontSize(8.5);
       }
-      doc.setFontSize(8.5);
-      doc.text(String(r.sku || '').slice(0, 16), 16, y);
-      doc.text(String(r.desc || '').slice(0, 40), 48, y);
-      doc.text(String(r.bin || '-').slice(0, 13), 118, y);
-      doc.text(String(r.last || '-'), 142, y);
-      doc.text(r.interval ? String(r.interval) + ' days' : '-', 170, y);
-      doc.text(String(r.due || '-'), 186, y);
-      doc.text(String(r.status || '').slice(0, 18), 208, y);
-      doc.text(String(r.cert || '-').slice(0, 18), 238, y);
+      cells.forEach(function (c) { doc.text(c.lines, c.x, y); });
       doc.setDrawColor(226, 221, 211);
-      doc.line(14, y + 2.5, 265, y + 2.5);
-      y += 7.5;
+      doc.line(14, y + (n - 1) * 4.1 + 2.4, 265, y + (n - 1) * 4.1 + 2.4);
+      y += h;
     });
     doc.save('CribDesk-Calibration-Due-' + todayStr + '.pdf');
   }
