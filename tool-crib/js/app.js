@@ -61,6 +61,8 @@
     setCnt('cnt-reorder', lowCount, lowCount > 0);
     setCnt('cnt-machines', s.machines.length, false);
     setCnt('cnt-counts', s.transactions.length, false);
+    var calAttnCount = s.parts.filter(calNeedsAttention).length;
+    setCnt('cnt-calibration', calAttnCount, calAttnCount > 0);
 
     // Backup reminder banner
     var bkBanner = document.getElementById('backup-reminder-banner');
@@ -103,6 +105,74 @@
     else if (activeTab === 'counts') renderCounts(container);
     else if (activeTab === 'machines') renderMachines(container);
     else if (activeTab === 'labels') renderLabels(container);
+    else if (activeTab === 'calibration') renderCalibration(container);
+  }
+
+
+  /* ==================== CALIBRATION TRACKING ==================== */
+  function isoDay(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function todayDay() { return isoDay(new Date()); }
+  function addDaysDay(day, n) {
+    var p = String(day).slice(0, 10).split('-').map(Number);
+    if (p.length !== 3 || !p[0]) return '';
+    var d = new Date(p[0], p[1] - 1, p[2]);
+    d.setDate(d.getDate() + n);
+    return isoDay(d);
+  }
+  function daysBetweenDay(fromDay, toDay) {
+    var a = String(fromDay).split('-').map(Number), b = String(toDay).split('-').map(Number);
+    return Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 86400000);
+  }
+  function calNextDue(p) {
+    if (!p || !p.requiresCal || !p.calLastDate) return '';
+    var iv = Number(p.calIntervalDays) || 0;
+    if (iv <= 0) return '';
+    return addDaysDay(p.calLastDate, iv);
+  }
+  /* status: '' (not tracked), 'out', 'nodate', 'overdue', 'due' (within 30 days), 'ok' */
+  function calStatus(p) {
+    if (!p || !p.requiresCal) return '';
+    if (p.calOut) return 'out';
+    var due = calNextDue(p);
+    if (!due) return 'nodate';
+    var t = todayDay();
+    if (due < t) return 'overdue';
+    if (daysBetweenDay(t, due) <= 30) return 'due';
+    return 'ok';
+  }
+  function calNeedsAttention(p) {
+    var st = calStatus(p);
+    return st === 'overdue' || st === 'due' || st === 'nodate';
+  }
+  function calStatusLabel(p) {
+    var st = calStatus(p);
+    var due = calNextDue(p);
+    if (st === 'out') return 'Out for calibration';
+    if (st === 'nodate') return 'No calibration date';
+    if (st === 'overdue') return 'Overdue since ' + due;
+    if (st === 'due') { var n = daysBetweenDay(todayDay(), due); return n === 0 ? 'Due today' : ('Due in ' + n + ' day' + (n === 1 ? '' : 's')); }
+    if (st === 'ok') return 'Current';
+    return '';
+  }
+  function calPill(p) {
+    var st = calStatus(p);
+    if (!st) return '';
+    var cls = st === 'overdue' ? 'pill-danger' : (st === 'due' || st === 'nodate' ? 'pill-warn' : (st === 'out' ? 'pill-teal' : 'pill-ok'));
+    return '<span class="pill ' + cls + '">' + CD.esc(calStatusLabel(p)) + '</span>';
+  }
+  function calCheckoutBlock(p) {
+    if (p && p.requiresCal && p.calOut) return p.sku + ' is out for calibration and cannot be checked out until it is marked back.';
+    return '';
+  }
+  function calRows(s) {
+    var order = { overdue: 0, nodate: 1, due: 2, out: 3, ok: 4 };
+    return s.parts.filter(function (p) { return !!p.requiresCal; }).sort(function (a, b) {
+      var d = order[calStatus(a)] - order[calStatus(b)];
+      if (d) return d;
+      return String(calNextDue(a) || '9999').localeCompare(String(calNextDue(b) || '9999'));
+    });
   }
 
   /* ==================== TAB 1: DASHBOARD ==================== */
@@ -160,6 +230,13 @@
         '<div class="kpi-card ' + (stockouts.length ? 'danger' : 'ok') + '"><div class="kpi-label">Stockouts / Low</div><div class="kpi-value">' + stockouts.length + ' / ' + lowItems.length + '</div><div class="kpi-sub">' + stockouts.length + ' zero-qty, ' + lowItems.length + ' at/below min</div></div>' +
         '<div class="kpi-card ' + (overdue.length ? 'danger' : 'ok') + '"><div class="kpi-label">Overdue Tools</div><div class="kpi-value">' + overdue.length + '</div><div class="kpi-sub">' + s.checkouts.filter(function (c) { return !c.returnedAt; }).length + ' active check-outs</div></div>' +
         '<div class="kpi-card ' + (deadStock.length ? 'warn' : '') + '"><div class="kpi-label">Dead Stock (' + deadDays + 'd+)</div><div class="kpi-value">' + deadStock.length + '</div><div class="kpi-sub">' + CD.money(deadVal) + ' idle capital</div></div>' +
+        (function () {
+          var calAttn = s.parts.filter(calNeedsAttention);
+          var calOver = calAttn.filter(function (p) { return calStatus(p) === 'overdue' || calStatus(p) === 'nodate'; }).length;
+          var calTracked = s.parts.filter(function (p) { return !!p.requiresCal; }).length;
+          var calOut = s.parts.filter(function (p) { return p.requiresCal && p.calOut; }).length;
+          return '<button type="button" class="kpi-card kpi-btn ' + (calOver ? 'danger' : (calAttn.length ? 'warn' : 'ok')) + '" id="dash-cal-card" style="text-align:left;cursor:pointer;font:inherit;color:inherit"><div class="kpi-label">Calibration Due (30 days)</div><div class="kpi-value">' + calAttn.length + '</div><div class="kpi-sub">' + calOver + ' overdue, ' + (calAttn.length - calOver) + ' due soon · ' + calTracked + ' tracked' + (calOut ? ', ' + calOut + ' out for calibration' : '') + '</div></button>';
+        })() +
         '<div class="kpi-card"><div class="kpi-label">Machine BOMs</div><div class="kpi-value">' + s.machines.length + '</div><div class="kpi-sub">' + s.transactions.length + ' logged txns</div></div>' +
       '</div>' +
 
@@ -241,6 +318,7 @@
     bind('dash-dismiss-onb', function () { s.settings.onboardingDismissed = true; CD.saveState(false); renderAll(); });
     bind('go-reorder-btn', function () { activeTab = 'reorder'; renderAll(); });
     bind('go-checkout-btn', function () { activeTab = 'checkout'; renderAll(); });
+    bind('dash-cal-card', function () { activeTab = 'calibration'; renderAll(); });
     var ddSel = document.getElementById('dead-days-select');
     if (ddSel) ddSel.addEventListener('change', function () {
       s.settings.deadStockDays = Number(ddSel.value) || 90;
@@ -323,7 +401,7 @@
             var qClass = p.qty <= 0 ? 'pill-danger' : (p.qty <= p.min ? 'pill-warn' : 'pill-ok');
             return '<tr>' +
               '<td><strong class="mono">' + CD.esc(p.sku) + '</strong><div style="font-size:.77rem;color:var(--muted)">' + CD.esc((p.mfg || '') + (p.mpn ? ' · ' + p.mpn : '')) + '</div></td>' +
-              '<td><strong>' + CD.esc(p.desc) + '</strong><div style="font-size:.77rem;color:var(--muted)">' + CD.esc(p.category) + ' · ' + (p.type === 'tool' ? 'Reusable Tool' : 'Consumable/Spare') + '</div></td>' +
+              '<td><strong>' + CD.esc(p.desc) + '</strong><div style="font-size:.77rem;color:var(--muted)">' + CD.esc(p.category) + ' · ' + (p.type === 'tool' ? 'Reusable Tool' : 'Consumable/Spare') + '</div>' + (p.requiresCal ? '<div style="margin-top:4px">' + calPill(p) + '</div>' : '') + '</td>' +
               '<td class="mono">' + CD.esc(p.bin || '—') + '</td>' +
               '<td><span class="pill ' + qClass + '">' + p.qty + '</span></td>' +
               '<td class="mono">' + p.min + ' / ' + p.max + '</td>' +
@@ -403,7 +481,7 @@
           '<div class="panel-head"><h2>Check Out Reusable Tool</h2></div>' +
           '<form id="form-checkout" class="form-grid">' +
             '<div class="form-field full"><label>Tool</label><select class="select" id="co-part" required>' +
-              (tools.length ? tools.map(function (t) { return '<option value="' + CD.esc(t.id) + '">' + CD.esc(t.sku + ' — ' + t.desc + ' (Avail: ' + t.qty + ')') + '</option>'; }).join('') : '<option value="">No reusable tools in catalog</option>') +
+              (tools.length ? tools.map(function (t) { return '<option value="' + CD.esc(t.id) + '">' + CD.esc(t.sku + ' — ' + t.desc + ' (Avail: ' + t.qty + ')' + (t.requiresCal && t.calOut ? ' — OUT FOR CALIBRATION' : (calStatus(t) === 'overdue' ? ' — CALIBRATION OVERDUE' : ''))) + '</option>'; }).join('') : '<option value="">No reusable tools in catalog</option>') +
             '</select></div>' +
             '<div class="form-field"><label>Employee / Badge #</label><input class="input" id="co-emp" required placeholder="e.g. D. Kowalski (#118)"></div>' +
             '<div class="form-field"><label>Machine or Work Order</label><input class="input" id="co-target" placeholder="e.g. PRS-02 / WO-4820"></div>' +
@@ -464,6 +542,8 @@
       var pid = val('co-part'), qty = Number(val('co-qty')) || 1;
       var part = s.parts.find(function (p) { return p.id === pid; });
       if (!part) return;
+      var calBlock = calCheckoutBlock(part);
+      if (calBlock) { CD.showToast(calBlock); return; }
       if (part.qty < qty) { CD.showToast('Not enough quantity on hand (' + part.qty + ' available).'); return; }
       part.qty -= qty;
       part.lastMoved = new Date().toISOString();
@@ -681,7 +761,7 @@
           '<div class="view-actions">' +
             '<input type="search" class="input" id="tx-q" placeholder="Filter SKU, person, WO, PO..." value="' + CD.esc(filters.txQ) + '">' +
             '<select class="select" id="tx-type"><option value="">All Types</option>' +
-              ['CHECK_OUT', 'CHECK_IN', 'ISSUE', 'RECEIVE', 'CYCLE_ADJUST', 'IMPORT'].map(function (t) {
+              ['CHECK_OUT', 'CHECK_IN', 'ISSUE', 'RECEIVE', 'CYCLE_ADJUST', 'IMPORT', 'CALIBRATION'].map(function (t) {
                 return '<option value="' + t + '"' + (filters.txType === t ? ' selected' : '') + '>' + t + '</option>';
               }).join('') +
             '</select>' +
@@ -871,6 +951,139 @@
     });
   }
 
+  /* ==================== TAB: CALIBRATION ==================== */
+  function renderCalibration(el) {
+    var s = CD.getState();
+    var pro = CD.isPro();
+    var rows = calRows(s);
+    var attn = rows.filter(calNeedsAttention);
+    var over = rows.filter(function (p) { return calStatus(p) === 'overdue' || calStatus(p) === 'nodate'; }).length;
+    var out = rows.filter(function (p) { return calStatus(p) === 'out'; }).length;
+    el.innerHTML =
+      '<div class="view-head">' +
+        '<div><h1>Calibration Due Report</h1><p>Gages and tools that require calibration, sorted with overdue and soonest due first. Due means within the next 30 days. Mark a tool that requires calibration on its Edit form in Parts &amp; Tools.</p></div>' +
+        '<div class="view-actions">' +
+          '<button type="button" class="btn btn-sm" id="cal-export-csv">Export CSV' + (pro ? '' : '<span class="pro-chip">PRO</span>') + '</button>' +
+          '<button type="button" class="btn btn-sm" id="cal-export-pdf">Export PDF' + (pro ? '' : '<span class="pro-chip">PRO</span>') + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="kpi-grid">' +
+        '<div class="kpi-card"><div class="kpi-label">Tracked Tools</div><div class="kpi-value">' + rows.length + '</div><div class="kpi-sub">Flagged requires calibration</div></div>' +
+        '<div class="kpi-card ' + (over ? 'danger' : 'ok') + '"><div class="kpi-label">Overdue</div><div class="kpi-value">' + over + '</div><div class="kpi-sub">Past due or no date recorded</div></div>' +
+        '<div class="kpi-card ' + (attn.length - over ? 'warn' : '') + '"><div class="kpi-label">Due Within 30 Days</div><div class="kpi-value">' + (attn.length - over) + '</div><div class="kpi-sub">Schedule calibration soon</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Out for Calibration</div><div class="kpi-value">' + out + '</div><div class="kpi-sub">Check-out blocked until back</div></div>' +
+      '</div>' +
+      '<section class="panel">' +
+        '<div class="panel-head"><h2>Calibration List</h2><span style="font-size:.8rem;color:var(--muted)">' + (pro ? 'CSV and PDF export included with Pro' : 'Free: view the list here. CSV and PDF export are Pro.') + '</span></div>' +
+        (rows.length === 0
+          ? '<div class="empty-state"><h3>No tools are flagged for calibration</h3><p>Open Parts &amp; Tools, click Edit on a gage or tool, and check "Requires calibration".</p></div>'
+          : '<div class="table-wrap"><table class="data-table"><thead><tr><th>Tool</th><th>Bin</th><th>Last Calibrated</th><th>Interval</th><th>Next Due</th><th>Status</th><th>Cert / Reference</th><th>Actions</th></tr></thead><tbody>' +
+            rows.map(function (p) {
+              return '<tr>' +
+                '<td><strong class="mono">' + CD.esc(p.sku) + '</strong><div style="font-size:.8rem;color:var(--muted)">' + CD.esc(p.desc) + '</div></td>' +
+                '<td class="mono">' + CD.esc(p.bin || '—') + '</td>' +
+                '<td>' + CD.esc(p.calLastDate || '—') + '</td>' +
+                '<td>' + CD.esc(p.calIntervalDays ? p.calIntervalDays + ' d' : '—') + '</td>' +
+                '<td class="mono">' + CD.esc(calNextDue(p) || '—') + '</td>' +
+                '<td>' + calPill(p) + '</td>' +
+                '<td style="font-size:.82rem">' + CD.esc(p.calCertNote || '—') + '</td>' +
+                '<td style="white-space:nowrap">' +
+                  '<button type="button" class="btn btn-xs btn-teal" data-cal-done="' + CD.esc(p.id) + '">Mark Calibrated</button> ' +
+                  (p.calOut
+                    ? '<button type="button" class="btn btn-xs" data-cal-back="' + CD.esc(p.id) + '">Mark Back</button> '
+                    : '<button type="button" class="btn btn-xs" data-cal-send="' + CD.esc(p.id) + '">Send Out</button> ') +
+                  '<button type="button" class="btn btn-xs" data-edit-part="' + CD.esc(p.id) + '">Edit</button>' +
+                '</td>' +
+              '</tr>';
+            }).join('') +
+            '</tbody></table></div>') +
+      '</section>';
+
+    function logTx(p, note) {
+      s.transactions.unshift({ id: CD.uid('TX'), at: new Date().toISOString(), type: 'CALIBRATION', partId: p.id, sku: p.sku, qtyDelta: 0, actor: 'Crib', target: 'Calibration', unitCost: 0, note: note });
+    }
+    el.querySelectorAll('[data-cal-done]').forEach(function (b) {
+      b.addEventListener('click', function () { openCalibratedModal(b.getAttribute('data-cal-done')); });
+    });
+    el.querySelectorAll('[data-cal-send]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = s.parts.find(function (x) { return x.id === b.getAttribute('data-cal-send'); });
+        if (!p) return;
+        var open = s.checkouts.some(function (c) { return c.partId === p.id && !c.returnedAt; });
+        p.calOut = true;
+        logTx(p, 'Sent out for calibration');
+        CD.saveState(true);
+        renderAll();
+        CD.showToast(p.sku + ' marked out for calibration. Check-out is blocked until it is marked back.' + (open ? ' Note: it is currently checked out; check it in when it returns.' : ''));
+      });
+    });
+    el.querySelectorAll('[data-cal-back]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = s.parts.find(function (x) { return x.id === b.getAttribute('data-cal-back'); });
+        if (!p) return;
+        p.calOut = false;
+        logTx(p, 'Back from calibration');
+        CD.saveState(true);
+        renderAll();
+        CD.showToast(p.sku + ' marked back from calibration. Use Mark Calibrated to record the new calibration date.');
+      });
+    });
+    el.querySelectorAll('[data-edit-part]').forEach(function (b) {
+      b.addEventListener('click', function () { openPartModal(b.getAttribute('data-edit-part')); });
+    });
+    function exportRows() {
+      return rows.map(function (p) { return [p.sku, p.desc, p.bin || '', p.calLastDate || '', p.calIntervalDays || '', calNextDue(p) || '', calStatusLabel(p), p.calCertNote || '']; });
+    }
+    bind('cal-export-csv', function () {
+      if (!CD.isPro()) { openProModal('Calibration Due CSV export is a Pro feature. The list itself is free to view.'); return; }
+      CD.exportCSV('CribDesk-Calibration-Due-' + todayDay() + '.csv',
+        ['SKU', 'Description', 'Bin', 'LastCalibrated', 'IntervalDays', 'NextDue', 'Status', 'CertReference'], exportRows());
+      CD.showToast('Calibration Due CSV exported.');
+    });
+    bind('cal-export-pdf', function () {
+      if (!CD.isPro()) { openProModal('Calibration Due PDF report is a Pro feature. The list itself is free to view.'); return; }
+      window.CRIBDESK_PDF.exportCalibrationPDF(rows.map(function (p) {
+        return { sku: p.sku, desc: p.desc, bin: p.bin, last: p.calLastDate || '', interval: p.calIntervalDays || '', due: calNextDue(p) || '', status: calStatusLabel(p), cert: p.calCertNote || '' };
+      }), s.settings.shopName);
+      CD.showToast('Calibration Due PDF exported.');
+    });
+  }
+
+  function openCalibratedModal(partId) {
+    var s = CD.getState();
+    var p = s.parts.find(function (x) { return x.id === partId; });
+    if (!p) return;
+    CD.openModal('Record Calibration — ' + p.sku,
+      '<form id="cal-done-form" class="form-grid">' +
+        '<div class="form-field"><label for="cal-done-date">Calibration date</label><input type="date" class="input" id="cal-done-date" value="' + todayDay() + '" required></div>' +
+        '<div class="form-field"><label for="cal-done-int">Interval (days)</label><input type="number" min="1" step="1" class="input" id="cal-done-int" value="' + CD.esc(p.calIntervalDays || 365) + '" required></div>' +
+        '<div class="form-field full"><label for="cal-done-cert">Certificate / reference note</label><input class="input" id="cal-done-cert" value="' + CD.esc(p.calCertNote || '') + '"></div>' +
+        (p.calOut ? '<div class="form-field full"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cal-done-back" checked> Mark back from calibration (allows check-out again)</label></div>' : '') +
+      '</form>',
+      '<button type="button" class="btn" id="m-cancel">Cancel</button><button type="submit" form="cal-done-form" class="btn btn-primary">Save Calibration</button>'
+    );
+    bind('m-cancel', CD.closeModal);
+    var f = document.getElementById('cal-done-form');
+    if (f) f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var d = val('cal-done-date').slice(0, 10);
+      var iv = Math.round(Number(val('cal-done-int')) || 0);
+      if (!d || iv <= 0) { CD.showToast('Enter the calibration date and an interval in days.'); return; }
+      if (d > todayDay()) { CD.showToast('The calibration date cannot be in the future.'); return; }
+      p.requiresCal = true;
+      p.calLastDate = d;
+      p.calIntervalDays = iv;
+      p.calCertNote = val('cal-done-cert').trim();
+      var back = document.getElementById('cal-done-back');
+      if (back && back.checked) p.calOut = false;
+      s.transactions.unshift({ id: CD.uid('TX'), at: new Date().toISOString(), type: 'CALIBRATION', partId: p.id, sku: p.sku, qtyDelta: 0, actor: 'Crib', target: 'Calibration', unitCost: 0, note: 'Calibrated ' + d + ', next due ' + calNextDue(p) });
+      CD.saveState(true);
+      CD.closeModal();
+      renderAll();
+      CD.showToast(p.sku + ' calibrated. Next due ' + calNextDue(p) + '.');
+    });
+  }
+
   /* ==================== TAB 7: QR BIN LABELS & SCANNER ==================== */
   function renderLabels(el) {
     var s = CD.getState();
@@ -1035,10 +1248,31 @@
         '<div class="form-field"><label>Criticality</label><select class="select" id="p-crit"><option value="A"' + (p.criticality === 'A' ? ' selected' : '') + '>A — Critical (Line Stop)</option><option value="B"' + (p.criticality === 'B' ? ' selected' : '') + '>B — Important</option><option value="C"' + (p.criticality === 'C' ? ' selected' : '') + '>C — Standard</option></select></div>' +
         '<div class="form-field"><label>Preferred Vendor</label><input class="input" id="p-vendor" value="' + CD.esc(p.vendor) + '" placeholder="e.g. MSC, Grainger, Motion"></div>' +
         '<div class="form-field full"><label>Notes</label><input class="input" id="p-notes" value="' + CD.esc(p.notes) + '"></div>' +
+        '<div class="form-field full" style="border-top:1px solid var(--border);padding-top:10px"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="p-cal-req"' + (p.requiresCal ? ' checked' : '') + '> Requires calibration (gages, torque wrenches, meters)</label></div>' +
+        '<div class="form-field"><label for="p-cal-last">Last calibrated</label><input type="date" class="input" id="p-cal-last" value="' + CD.esc(p.calLastDate || '') + '"></div>' +
+        '<div class="form-field"><label for="p-cal-int">Calibration interval (days)</label><input type="number" min="1" step="1" class="input" id="p-cal-int" value="' + CD.esc(p.calIntervalDays || '') + '" placeholder="e.g. 365"></div>' +
+        '<div class="form-field full"><label for="p-cal-cert">Certificate / reference note</label><input class="input" id="p-cal-cert" value="' + CD.esc(p.calCertNote || '') + '" placeholder="e.g. Cert #, calibration lab, sticker number"></div>' +
+        '<div class="form-field full"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="p-cal-out"' + (p.calOut ? ' checked' : '') + '> Out for calibration (blocks check-out until cleared)</label></div>' +
+        '<div class="form-field full" id="p-cal-next" style="font-size:.84rem;color:var(--muted)"></div>' +
       '</form>',
       '<button type="button" class="btn" id="m-cancel">Cancel</button><button type="submit" form="modal-part-form" class="btn btn-primary">' + (isEdit ? 'Save Changes' : 'Add to Catalog') + '</button>'
     );
     bind('m-cancel', CD.closeModal);
+    (function () {
+      var upd = function () {
+        var out = document.getElementById('p-cal-next');
+        if (!out) return;
+        var last = val('p-cal-last'), iv = Math.round(Number(val('p-cal-int')) || 0);
+        var req = document.getElementById('p-cal-req');
+        if (!req || !req.checked) { out.textContent = 'Calibration tracking is off for this item.'; return; }
+        out.textContent = (last && iv > 0) ? ('Next calibration due: ' + addDaysDay(last, iv)) : 'Enter the last calibrated date and interval to calculate the next due date.';
+      };
+      ['p-cal-last', 'p-cal-int', 'p-cal-req'].forEach(function (id) {
+        var elx = document.getElementById(id);
+        if (elx) { elx.addEventListener('input', upd); elx.addEventListener('change', upd); }
+      });
+      upd();
+    })();
     var form = document.getElementById('modal-part-form');
     if (form) form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1059,8 +1293,17 @@
         vendor: val('p-vendor').trim(),
         leadDays: p.leadDays || 3,
         lastMoved: isEdit ? p.lastMoved : new Date().toISOString(),
-        notes: val('p-notes').trim()
+        notes: val('p-notes').trim(),
+        requiresCal: !!(document.getElementById('p-cal-req') && document.getElementById('p-cal-req').checked),
+        calLastDate: val('p-cal-last').slice(0, 10),
+        calIntervalDays: Math.max(0, Math.round(Number(val('p-cal-int')) || 0)),
+        calCertNote: val('p-cal-cert').trim(),
+        calOut: !!(document.getElementById('p-cal-out') && document.getElementById('p-cal-out').checked)
       };
+      if (obj.requiresCal && (!obj.calLastDate || obj.calIntervalDays <= 0)) {
+        CD.showToast('For a tool that requires calibration, enter the last calibrated date and an interval in days.');
+        return;
+      }
       if (isEdit) {
         var idx = s.parts.findIndex(function (x) { return x.id === p.id; });
         if (idx !== -1) s.parts[idx] = obj;
@@ -1089,6 +1332,7 @@
           '<div style="margin-bottom:8px"><span class="bin-label-loc">' + CD.esc(p.bin || 'NO BIN') + '</span> <span class="pill pill-crit-' + CD.esc(p.criticality) + '">Crit ' + CD.esc(p.criticality) + '</span></div>' +
           '<p style="font-size:.9rem;margin-bottom:6px"><strong>QOH:</strong> ' + p.qty + ' &nbsp;|&nbsp; <strong>Min/Max:</strong> ' + p.min + ' / ' + p.max + ' &nbsp;|&nbsp; <strong>Unit Cost:</strong> ' + CD.money(p.unitCost) + '</p>' +
           '<p style="font-size:.86rem;color:var(--muted)"><strong>Mfg / MPN:</strong> ' + CD.esc((p.mfg || '—') + ' / ' + (p.mpn || '—')) + '<br><strong>Vendor:</strong> ' + CD.esc(p.vendor || '—') + '</p>' +
+          (p.requiresCal ? '<p style="font-size:.86rem;margin-top:6px"><strong>Calibration:</strong> ' + calPill(p) + '<br>Last calibrated: ' + CD.esc(p.calLastDate || '—') + ' · Interval: ' + CD.esc(p.calIntervalDays || '—') + ' days · Next due: ' + CD.esc(calNextDue(p) || '—') + (p.calCertNote ? '<br>Cert / reference: ' + CD.esc(p.calCertNote) : '') + '</p>' : '') +
           (linkedMachines.length ? '<p style="font-size:.84rem;margin-top:6px"><strong>Used on Machines:</strong> ' + linkedMachines.map(function (m) { return '<span class="pill pill-teal">' + CD.esc(m.code) + '</span>'; }).join(' ') + '</p>' : '') +
         '</div>' +
       '</div>' +
@@ -1285,6 +1529,7 @@
             '<li>Full CSV exports (Catalog, Reorder List, Cycle Count Variance, History, Machine BOMs)</li>' +
             '<li>Unlimited printable QR bin label sheets</li>' +
             '<li>Unlimited Machine BOMs (Plan for Every Part) &amp; Cycle Count Variance PDFs</li>' +
+            '<li>Calibration Due report CSV &amp; PDF export</li>' +
             '<li>14-day refund policy · Support at ' + CD.esc(CFG.SUPPORT_EMAIL) + '</li>' +
           '</ul>' +
           '<div style="margin-bottom:16px">' +

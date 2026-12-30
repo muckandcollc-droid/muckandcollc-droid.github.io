@@ -535,3 +535,7 @@ table.data-table tbody tr:hover { background: var(--surface-alt); }
   .label-grid { grid-template-columns: 1fr; }
   .app-shop-pill { display: none; }
 }
+
+/* Calibration dashboard card is a button */
+button.kpi-card { appearance: none; -webkit-appearance: none; width: 100%; display: block; }
+button.kpi-card:focus-visible { outline: 3px solid var(--accent, #0d9488); outline-offset: 2px; }

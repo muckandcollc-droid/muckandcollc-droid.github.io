@@ -259,6 +259,11 @@
             <h3>CSV Import &amp; JSON Backup</h3>
             <p>Bring your existing spreadsheet in immediately and download full JSON backups anytime to keep your data portable.</p>
           </article>
+          <article class="cd-feat">
+            <span class="cd-feat-badge">Calibration</span>
+            <h3>Gage Calibration Tracking</h3>
+            <p>Flag tools that require calibration, record the last calibrated date, interval and certificate reference, and see the next due date. The dashboard shows what is overdue or due within 30 days, and a tool marked out for calibration cannot be checked out.</p>
+          </article>
         </div>
       </div>
     </section>
@@ -283,6 +288,7 @@
               <li>Purchase Requisition PDF (watermarked)</li>
               <li>Up to 4 printable QR bin labels + scanner lookup</li>
               <li>CSV import (up to 50-item cap) &amp; JSON backup/restore</li>
+              <li>Calibration tracking &amp; Calibration Due list</li>
             </ul>
             <button type="button" class="btn" id="pricing-free-btn">Start Free in Browser</button>
           </div>
@@ -297,6 +303,7 @@
               <li><strong>Full CSV exports:</strong> Catalog, Reorder List, Cycle Count Variance, Transaction History &amp; Machine BOMs</li>
               <li><strong>Unlimited</strong> printable QR bin label sheets</li>
               <li><strong>Unlimited</strong> Machine BOMs (PFEP) &amp; Cycle Count Variance PDFs</li>
+              <li><strong>Calibration Due report</strong> CSV &amp; PDF export</li>
               <li>Restore Pro link for moving to another shop computer or tablet</li>
               <li>Direct support at muckandcollc@gmail.com</li>
             </ul>
@@ -429,6 +436,7 @@
       <button type="button" class="tab-btn" data-tab="reorder">Reorder &amp; Receive <span class="tab-count" id="cnt-reorder">0</span></button>
       <button type="button" class="tab-btn" data-tab="counts">Cycle Counts &amp; History <span class="tab-count" id="cnt-counts">0</span></button>
       <button type="button" class="tab-btn" data-tab="machines">Machine BOMs <span class="tab-count" id="cnt-machines">0</span></button>
+      <button type="button" class="tab-btn" data-tab="calibration">Calibration <span class="tab-count" id="cnt-calibration">0</span></button>
       <button type="button" class="tab-btn" data-tab="labels">QR Labels &amp; Scan</button>
     </div>
   </nav>

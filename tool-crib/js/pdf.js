@@ -153,8 +153,58 @@ window.CRIBDESK_PDF = (function () {
     doc.save('CribDesk-Cycle-Count-' + today + '.pdf');
   }
 
+
+  function exportCalibrationPDF(rows, shopName) {
+    var jsPDF = getJsPDF();
+    if (!jsPDF) return;
+    var doc = new jsPDF({ unit: 'mm', format: 'letter' });
+    var today = new Date();
+    var todayStr = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    drawHeader(doc, 'CALIBRATION DUE REPORT', shopName, 'Date: ' + todayStr);
+
+    var y = 34;
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.setFillColor(241, 238, 231);
+    doc.rect(14, y - 5, 182, 8, 'F');
+    doc.text('SKU', 16, y);
+    doc.text('Description', 44, y);
+    doc.text('Bin', 96, y);
+    doc.text('Last Cal.', 116, y);
+    doc.text('Next Due', 136, y);
+    doc.text('Status', 156, y);
+    doc.text('Cert / Ref.', 180, y);
+
+    y += 7;
+    doc.setFont('helvetica', 'normal');
+    if (!rows.length) {
+      doc.setFontSize(9);
+      doc.text('No tools are flagged as requiring calibration.', 16, y);
+    }
+    rows.forEach(function (r) {
+      if (y > 250) {
+        doc.addPage();
+        drawHeader(doc, 'CALIBRATION DUE REPORT (CONT.)', shopName, todayStr);
+        y = 36;
+      }
+      doc.setFontSize(8);
+      doc.text(String(r.sku || '').slice(0, 14), 16, y);
+      doc.text(String(r.desc || '').slice(0, 28), 44, y);
+      doc.text(String(r.bin || '-').slice(0, 11), 96, y);
+      doc.text(String(r.last || '-'), 116, y);
+      doc.text(String(r.due || '-'), 136, y);
+      doc.text(String(r.status || '').slice(0, 14), 156, y);
+      doc.text(String(r.cert || '-').slice(0, 12), 180, y);
+      doc.setDrawColor(226, 221, 211);
+      doc.line(14, y + 2.5, 196, y + 2.5);
+      y += 7.5;
+    });
+    doc.save('CribDesk-Calibration-Due-' + todayStr + '.pdf');
+  }
+
   return {
     exportPurchaseRequisition: exportPurchaseRequisition,
-    exportCycleCountPDF: exportCycleCountPDF
+    exportCycleCountPDF: exportCycleCountPDF,
+    exportCalibrationPDF: exportCalibrationPDF
   };
 })();
