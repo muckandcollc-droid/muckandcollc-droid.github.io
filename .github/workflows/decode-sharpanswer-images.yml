@@ -1,0 +1,51 @@
+name: Decode SharpAnswer share images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'interview-coach/*.png.b64'
+      - '.github/workflows/decode-sharpanswer-images.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Decode base64 share images into real PNG binaries
+        run: |
+          set -euo pipefail
+          decode() {
+            src="$1"; dst="$2"; want="$3"
+            if [ -f "$src" ]; then
+              base64 -d "$src" > "$dst"
+              got="$(sha256sum "$dst" | cut -d' ' -f1)"
+              if [ "$got" != "$want" ]; then
+                echo "Checksum mismatch for $dst: $got"
+                exit 1
+              fi
+              file "$dst"
+              rm -f "$src"
+            fi
+          }
+          decode interview-coach/og-sharpanswer.png.b64 interview-coach/og-sharpanswer.png 1be7a9c2b79118b9d9d7de6a48855d258f2278120ea57aa40cccf7fb1137cd9f
+          decode interview-coach/og-interview-guides.png.b64 interview-coach/og-interview-guides.png de650fc89d5b639d4e6a4bcfd84bd26938779a9c824d9b68eb9eeb431909a4ec
+      - name: Commit the binary PNGs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A interview-coach/og-sharpanswer.png interview-coach/og-interview-guides.png interview-coach/og-sharpanswer.png.b64 interview-coach/og-interview-guides.png.b64
+          if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
+          git commit -m "SharpAnswer: store share images as real PNG binaries and remove base64 sources"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
