@@ -9,7 +9,7 @@
     APP_NAME: 'FacilityDesk',
     APP_URL: 'https://muckandcollc.com/facility-maintenance/',
     PRICE_DISPLAY: '$29',
-    STRIPE_PAYMENT_LINK: 'https://buy.stripe.com/REPLACE_WITH_LIVE_PAYMENT_LINK',
+    STRIPE_PAYMENT_LINK: 'https://buy.stripe.com/5kQ4gzbUMcP6e6ieyvcfK06',
     PRO_UNLOCK_CODE_HASHES: [],
     FREE_MAX_BUILDINGS: 1,
     FREE_MAX_ASSETS: 15,
