@@ -1,0 +1,57 @@
+name: Decode FacilityDesk and BayDesk preview images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/commercial/*.webp.b64'
+      - '.github/workflows/decode-commercial-previews.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Decode base64 previews into real WebP binaries
+        run: |
+          set -euo pipefail
+          decode() {
+            src="$1"; dst="$2"; want="$3"
+            if [ -f "$src" ]; then
+              base64 -d "$src" > "$dst"
+              got="$(sha256sum "$dst" | cut -d' ' -f1)"
+              if [ "$got" != "$want" ]; then
+                echo "Checksum mismatch for $dst: $got"
+                exit 1
+              fi
+              file "$dst"
+              rm -f "$src"
+            fi
+          }
+          decode assets/commercial/app-baydesk-1-640.webp.b64 assets/commercial/app-baydesk-1-640.webp 08e943c8b4c1553ff0ddbd86e810bfd51f2afe5b0393560577db0ad894352a80
+          decode assets/commercial/app-baydesk-1.webp.b64 assets/commercial/app-baydesk-1.webp 13d8f061fe4a4eb5f07ff38ac653954f1969e6344a400aae1b30ce4899e265c8
+          decode assets/commercial/app-baydesk-2-640.webp.b64 assets/commercial/app-baydesk-2-640.webp 0e7a87d2d981411d13aa243c970e1e641fd3ed6c4ab5fd7ffb4b0ad4d846bf00
+          decode assets/commercial/app-baydesk-2.webp.b64 assets/commercial/app-baydesk-2.webp e2c6a029e7d16f9b753b0d06382602dfc85b9ef517100bfde1f154454c5a22a8
+          decode assets/commercial/app-facilitydesk-1-640.webp.b64 assets/commercial/app-facilitydesk-1-640.webp e1983874353bba295c319e8057e106bbbed7413aa0426d492a38f3522412a1f8
+          decode assets/commercial/app-facilitydesk-1.webp.b64 assets/commercial/app-facilitydesk-1.webp 28fb3d403d35bbf72d9f4648f135db8ec062971f7a09e2dd07dffe02063a088c
+          decode assets/commercial/app-facilitydesk-2-640.webp.b64 assets/commercial/app-facilitydesk-2-640.webp c772e1aeb240e31bbb87f116f0b72b6099b4db6a47a1d6ca9ae78cbf9a2f2122
+          decode assets/commercial/app-facilitydesk-2.webp.b64 assets/commercial/app-facilitydesk-2.webp 01c16d836e647d4f9c86fb7f1d8e4a8cc8220b4ea6caa9cc0069f60533eadcbf
+      - name: Commit the binary WebP images
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- assets/commercial/app-baydesk-1-640.webp assets/commercial/app-baydesk-1-640.webp.b64 assets/commercial/app-baydesk-1.webp assets/commercial/app-baydesk-1.webp.b64 assets/commercial/app-baydesk-2-640.webp assets/commercial/app-baydesk-2-640.webp.b64 assets/commercial/app-baydesk-2.webp assets/commercial/app-baydesk-2.webp.b64 assets/commercial/app-facilitydesk-1-640.webp assets/commercial/app-facilitydesk-1-640.webp.b64 assets/commercial/app-facilitydesk-1.webp assets/commercial/app-facilitydesk-1.webp.b64 assets/commercial/app-facilitydesk-2-640.webp assets/commercial/app-facilitydesk-2-640.webp.b64 assets/commercial/app-facilitydesk-2.webp assets/commercial/app-facilitydesk-2.webp.b64
+          if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
+          git commit -m "Store clean FacilityDesk and BayDesk previews as WebP binaries"
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
